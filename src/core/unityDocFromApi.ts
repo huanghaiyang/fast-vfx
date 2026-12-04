@@ -1073,6 +1073,11 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
     // 两通道全 0 时 L925 的 branch 走 1.0、加法项为 0，等价于不参与。
     detailMul: m0.c_DetailMultiplyChannel || null,
     detailAdd: m0.c_DetailAdditiveChannel || null,
+    // Unity HLSL L925：mulTerm = Saturation(noise×mask, 1 − _MultiplyNoiseDesaturation)
+    // desat=0 → 恒等（直接乘）；desat=1 → 完全去饱和（luma 标量广播，避免单通道 mask 把 RGB 卡死）。
+    // silver idx12 Clair_Coaster_Offset.mat 的 desat=1.0 + mask.b=0 → Unity B 通道不死、Web 死 → cyanPx=0。
+    // 全库 1305 .mat：749 非零（640=1.0），默认 0（未导出时保守假设恒等）。
+    detailMulDesat: Number(m0.f_MultiplyNoiseDesaturation) || 0,
     // Unity HLSL L1050 左右：_DetailVertexOffsetChannel 是 DetailNoise 采样通道掩码（float4）。
     // 非默认值的材质：[0,1,0.5,0] 约占一半，[0,1,0,0] 占另一半——Y 通道主导、Z 半偏移。
     // 全库 143 材质非默认，分布在 ~15 preset。默认 [1,0,0,0] 等价于取 DetailNoise.r 偏移 X 方向。
