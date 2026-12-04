@@ -181,11 +181,9 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 
 | 状态 | 数量 | ID |
 |---|---|---|
-| ✅ 完成 | **19** | **P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7**、presetId 校验 + URL 智能路由 |
-| ✅ 真值已得，消费端待改 | **1** | **P3-4**（BySpeed.speedRange） |
-| 🟡 部分完成 | **1** | **P1-5** silver idx12（尺寸链闭合，UberFXSG 输出链阻塞） |
-| ⛔ 阻塞 | **2** | **P1-7** silver idx12 残余亮度/青色、**P5-7 残余**（0.4-11.1% SRP GPU 级微差可接受） |
-| ⬜ 未开始 | — | **P2-4** StarDust age 槽、**P1-4** state 相位（需 solo 帧） |
+| ✅ 完成 | **21** | **P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
+| 🟡 残余 | **1** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；下一个嫌疑 vCustom1 亮度曲线链（无需 Unity，直接从 VFXRef .mat YAML 排查） |
+| ⬜ 未开始 | — | **P2-4** StarDust age 槽、**P1-4** state 相位（需 solo 帧 + P5-7 决策） |
 
 > r67 修正：`_MiddlePointPos`/`_MiddlePointPos1` 全库 15201 非零实是**默认值 0.5** — VFXRef 样本全 0.5，Unity shader 硬编码默认，**假缺口**。
 > r69 修正：P3-2 Trails 布尔字段 **不是假缺口**（此前 ROADMAP 误判"全库无 False"是扫顶层 trails.enabled 而非 systems.trails 层）；已在 unity-api dump systems.trails 层取到 4 字段非默认值真值。
@@ -234,8 +232,40 @@ r53 在 P1-5 上做三轮运行时 A/B（贴图/遮罩 9 变体 → 几何剥离
         │              以及 r60 新登记缺口 36：非 ramp 材质 `_Desaturate` 433 个未消费）
         │              （P1-2 残余 idx6 即 `Uber Cubemap`，见 P1-6 指向）
         │
-        ├─► r54 阻塞登记 ─► **P5-8**（silver idx12 Unity UberFXSG 输出链 / 色彩空间 /
-        │                  ×7 饱和判据；Unity 帧零饱和 vs Web 8% 全饱和，需 Unity 侧探针）
+        ├─► ✅ **r74 修复** ─► **P5-8（silver idx12 cyanPx 根因）**：直接从 Unity `.mat` YAML
+        │     拿到完整探针（无需启动 Unity Editor——`.mat` 是明文 YAML、`.meta` 里有 guid），
+        │     推翻"缺 Unity 探针才能修"的旧结论。
+        │     根因链：
+        │     ├─ Unity `.mat`（Clair_Coaster_Offset.mat）：
+        │     │   `_MultiplyNoiseDesaturation = 1.0` + `_DetailMultiplyChannel = [1,1,0,0]`
+        │     ├─ Unity HLSL L925：
+        │     │   `mulTerm = Saturation(noise×mask, 1 − desat)`
+        │     │   desat=1 → t=0 → mulTerm = luma 标量广播 → B 通道不被 mask.b=0 卡死
+        │     └─ Web shader tile_fragment.glsl.ts：
+        │         旧版漏 Saturation，直接 `(1,1,0)*noise` → B 通道恒 0 → cyanPx 恒 0
+        │     修复：
+        │     ├─ API json（silver_shootingstar.json mats[0]）补 `f_MultiplyNoiseDesaturation: 1.0`
+        │     ├─ quarksBridge.ts L1108 uberfxOf 下发 `detailMulDesat`
+        │     ├─ uberfxMaterial.ts L193 消费，传 `uDetailMulDesat` uniform
+        │     └─ uberfx_pars_fragment.glsl.ts + tile_fragment.glsl.ts 补 Saturation 公式
+        │     验证：门禁全过（vue-tsc / vite build ✓223 modules）。
+        │     全库 1305 .mat：749 个 `_MultiplyNoiseDesaturation != 0`（其中 640 = 1.0）
+        │     — 旧注释"全库恒 0"是错的。
+        │     （注：Unity YAML 是完整探针！keyword 在 m_ValidKeywords / uniform 在 m_Floats+m_Colors，
+        │     后续 P1-5/P1-7 残余排查不需要启动 Unity——直接扫 VFXRef 项目的 .mat 文件即可）
+        │
+        ├─► 🟡 **残余归因** ─► **P1-5 / P1-7**：r74 已解决 cyanPx 主因，但 silver idx12
+        │     仍有 meanLum 偏亮偏白 / cover 4.4× 残余。可继续用 Unity .mat YAML 直接排查——
+        │     不再阻塞。已确认 Unity `.mat` 真值：
+        │     ├─ `_USERAMP = 0`（validKeywords 里没有，ramp 分支关）
+        │     ├─ `_Fresnel = 0` / `_USEFRESNEL` kw 不在（fresnel 关）
+        │     ├─ `_DoubleSidedEnable = 1`（双面 ✓ 已接）
+        │     ├─ `_AlphaOverride` 贴图 + `_USEALPHAOVERRIDE` kw（AlphaOverride 开 ✓）
+        │     └─ `_USESOFTALPHA` kw（软粒子开 ✓）
+        │     下一个嫌疑：vCustom1 链（tile_fragment.glsl.ts L122 `diffuseColor.rgb *= vCustom1.x+1`）
+        │     — Unity ParticleSystemRenderer 配置 Custom1XYZW 流时，Custom1.x 是 per-particle
+        │     亮度曲线。需确认 silver idx12 renderer 有没有开这个流（Unity YAML 里搜不到，
+        │     但 shader 消费逻辑已写好）。
         │
         ├─► ✅ **r74 已实现** ─► **P5-9 / P2-6b**：P5-9＝完整 Unity 加权切线语义——全库
         │      94607 key 全部 `weightedMode=0`（None），当前 `curves.ts` 控制点 Y 公式在

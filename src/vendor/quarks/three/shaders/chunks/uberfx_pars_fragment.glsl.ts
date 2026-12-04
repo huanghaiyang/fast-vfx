@@ -80,9 +80,13 @@ uniform float uDisolveTime;
 #ifdef UBERFX_DETAIL
 // Unity HLSL L914-953：_DetailMultiplyChannel / _DetailAdditiveChannel 作用于主体 RGB。
 // 采样与扰动/侵蚀共用同一张 _DetailNoise，UV = (uv0 + pan·t) × ST + OF。
+// L925: mulTerm = Saturation(noise × detailMul, 1 − _MultiplyNoiseDesaturation)
+//   Saturation(c, t) = mix(lum(c), c, t)  lum 权重 0.2126729/0.7151522/0.0721750
+// desat=0 → 恒等（直接乘）；desat=1 → luma 标量广播（B 通道不被 mask.b=0 卡死）
 uniform sampler2D uDetailMap;
 uniform vec4 uDetailMul;
 uniform vec4 uDetailAdd;
+uniform float uDetailMulDesat;
 uniform vec2 uDetailPan;
 uniform vec2 uDetailST;
 uniform vec2 uDetailOff;

@@ -187,6 +187,11 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         const dav = da || [0, 0, 0, 0];
         uniforms['uDetailMul'] = new Uniform(new ThreeVector4(dmv[0], dmv[1], dmv[2], dmv[3]));
         uniforms['uDetailAdd'] = new Uniform(new ThreeVector4(dav[0], dav[1], dav[2], dav[3]));
+        // Unity HLSL L925: mulTerm = Saturation(noise×detailMul, 1 − _MultiplyNoiseDesaturation)。
+        // silver idx12 desat=1 → 完全去饱和 → mulTerm = luma 标量广播（B 通道不被 mask.b=0 卡死）。
+        // Web shader 里 mulTerm 直接乘没 Saturation，导致 cyanPx 恒 0（mask.b=0）。
+        const mulDesat = Number(uf.detailMulDesat) || 0;
+        uniforms['uDetailMulDesat'] = new Uniform(mulDesat);
         // 与扰动/侵蚀同一张 _DetailNoise 槽：panning / ST / OF 共用真值。
         const dpn = uf.distortPan || [0, 0];
         uniforms['uDetailPan'] = new Uniform(new Vector2(dpn[0] || 0, dpn[1] || 0));

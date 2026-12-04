@@ -77,14 +77,21 @@ export default /* glsl */ `
         #ifdef UBERFX_DETAIL
             // Unity HLSL L914-953：细节乘/加链（_DetailMultiplyChannel / _DetailAdditiveChannel）。
             // 采样与扰动/侵蚀共用同一张 _DetailNoise，UV = (uv0 + pan·t) × ST + OF（L825-830）。
-            // 全库 _MultiplyNoiseDesaturation / _Desaturate 恒为 0，故：
-            //   乘链 = Σmask>0 ? noise.rgb×mask.rgb : 1（Saturation(…,1) 是恒等）
-            //   加链 = Saturation(noise.rgb×mask.rgb, 0) = luma 标量广播
+            // L925 mulTerm = Saturation(noise×mask, 1 − _MultiplyNoiseDesaturation)
+            //   Saturation(c, t) = mix(lum(c), c, t)  lum 权重 0.2126729/0.7151522/0.0721750
+            //   desat=0 → t=1 恒等（直接乘）；desat=1 → t=0 完全去饱和（luma 标量广播）
+            // silver idx12 desat=1.0 / mask.b=0 → Unity mulTerm=luma 广播（B 通道不死）
+            //   Web 旧版漏了 Saturation，直接乘 → mask.b=0 把 B 通道卡死 → cyanPx 恒 0
             vec2 detUv = ( vUv + uDetailPan * uDetailTime ) * uDetailST + uDetailOff;
             vec4 detSample = texture2D( uDetailMap, detUv );
             vec3 detMul = uDetailMul.rgb * detSample.rgb;
-            vec3 detMulTerm = ( uDetailMul.r + uDetailMul.g + uDetailMul.b + uDetailMul.a ) > 0.0
-                ? detMul : vec3( 1.0 );
+            vec3 detMulTerm;
+            if ( uDetailMul.r + uDetailMul.g + uDetailMul.b + uDetailMul.a > 0.0 ) {
+                float detMulLum = dot( detMul, vec3( 0.2126729, 0.7151522, 0.0721750 ) );
+                detMulTerm = mix( vec3( detMulLum ), detMul, 1.0 - uDetailMulDesat );
+            } else {
+                detMulTerm = vec3( 1.0 );
+            }
             vec3 detAddRaw = uDetailAdd.rgb * detSample.rgb;
             vec3 detAddTerm = vec3( dot( detAddRaw, vec3( 0.2126729, 0.7151522, 0.0721750 ) ) );
             chRGB = chRGB * detMulTerm + detAddTerm;

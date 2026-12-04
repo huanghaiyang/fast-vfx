@@ -1102,6 +1102,10 @@ function uberfxOf(doc: AnyDoc, texelAlpha = false) {
     // 这些材质不启用 detail 链（保持原行为），避免用未实现分支的中间值冒充真值。
     detailMul: Array.isArray((m as any).detailMul) ? (m as any).detailMul : null,
     detailAdd: Array.isArray((m as any).detailAdd) ? (m as any).detailAdd : null,
+    // Unity HLSL L925：mulTerm = Saturation(noise × detailMul, 1 − _MultiplyNoiseDesaturation)。
+    // API 导出的 mat 文件里有此字段（unity-api/*.json → mats[].f_MultiplyNoiseDesaturation）。
+    // 值范围 0（恒等，不过去饱和）~ 1（完全去饱和成 luma 标量）。默认 0（未导出时保守假设）。
+    detailMulDesat: Number((m as any).f_MultiplyNoiseDesaturation) || 0,
     detailColor: !String(m.kw || '').includes('_USERAMP'),
     // Unity HLSL L1050 的顶点级扰动通道掩码：DetailNoise × channel → quad 顶点偏移量。
     // 143 材质非默认（[0,1,0.5,0] 占一半），分布在 ~15 preset（waterdrill/necrorain 等）。
