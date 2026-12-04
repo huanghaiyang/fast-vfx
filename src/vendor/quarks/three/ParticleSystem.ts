@@ -897,6 +897,7 @@ export class ParticleSystem implements IParticleSystem {
                     trail.memory,
                     emissionState.time / this.duration,
                 );
+                trail.baseLength = trail.length;
             }
 
             this.emitterShape.initialize(particle, emissionState);
@@ -1054,8 +1055,18 @@ export class ParticleSystem implements IParticleSystem {
         }
 
         if (this.rendererSettings.renderMode === RenderMode.Trail) {
+            const sizeAffects = (this.rendererEmitterSettings as TrailSettings).sizeAffectsLifetime;
             for (let i = 0; i < this.particleNum; i++) {
                 const particle = this.particles[i] as TrailParticle;
+                // Unity TrailModule.sizeAffectsLifetime（默认 false）：粒子尺寸 Y 分量
+                // 按比例缩放 trail length。在 sizeOverLifetime / 其他行为更新 particle.size
+                // 之后、TrailParticle.update() 之前执行，利用 update() 自身的 dequeue
+                // 自动收缩（length 变小 → previous 队列被裁掉最旧点）。
+                if (sizeAffects) {
+                    const startY = particle.startSize.y || 1;
+                    const sizeRatio = Math.max(0.001, particle.size.y / startY);
+                    particle.length = Math.max(1, Math.round(particle.baseLength * sizeRatio));
+                }
                 particle.update();
             }
         }

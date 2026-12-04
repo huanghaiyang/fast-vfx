@@ -332,6 +332,13 @@ export class TrailParticle implements Particle {
      */
     length = 100;
     /**
+     * Captured at spawn: the base (unscaled) trail length. Used by
+     * TrailSettings.sizeAffectsLifetime to recompute `length` every frame as
+     * `baseLength * (particle.size.y / particle.startSize.y)`.
+     * @type {number}
+     */
+    baseLength = 100;
+    /**
      * Speed modifier of the particle.
      * @type {number}
      */

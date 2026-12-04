@@ -181,8 +181,8 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 
 | 状态 | 数量 | ID |
 |---|---|---|
-| ✅ 完成 | **18** | **P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7**、presetId 校验 + URL 智能路由 |
-| ✅ 真值已得，消费端待改 | **2** | **P3-2**（Trails: dieWithParticles=24 / sizeAffectsWidth=45 / inheritParticleColor=83 / sizeAffectsLifetime=15 非默认）、**P3-4**（BySpeed.speedRange） |
+| ✅ 完成 | **19** | **P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7**、presetId 校验 + URL 智能路由 |
+| ✅ 真值已得，消费端待改 | **1** | **P3-4**（BySpeed.speedRange） |
 | 🟡 部分完成 | **1** | **P1-5** silver idx12（尺寸链闭合，UberFXSG 输出链阻塞） |
 | ⛔ 阻塞 | **2** | **P1-7** silver idx12 残余亮度/青色、**P5-7 残余**（0.4-11.1% SRP GPU 级微差可接受） |
 | ⬜ 未开始 | — | **P2-4** StarDust age 槽、**P1-4** state 相位（需 solo 帧） |

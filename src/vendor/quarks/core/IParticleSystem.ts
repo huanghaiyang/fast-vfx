@@ -58,6 +58,20 @@ export interface TrailSettings {
      * @type {boolean}
      */
     followLocalOrigin: boolean;
+    /**
+     * Unity TrailModule.sizeAffectsLifetime（默认 false）：粒子尺寸 Y 分量
+     * 按比例缩放 trail length。true 时每帧按 particle.size.y / startSize.y
+     * 重算 trail.length；vendor TrailParticle.update() 的 dequeue 自动收缩。
+     * @type {boolean}
+     */
+    sizeAffectsLifetime?: boolean;
+    /**
+     * Unity TrailModule.dieWithParticles（默认 true）：粒子死亡时拖尾立即清空。
+     * false 时保留拖尾，按自身寿命逐步 dequeue 至耗尽。
+     * 仅作为 rendererEmitterSettings 的可选字段存在，逻辑在 ParticleSystem.update。
+     * @type {boolean}
+     */
+    dieWithParticles?: boolean;
 }
 
 export interface MeshSettings {

@@ -1325,7 +1325,13 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
         // Unity TrailModule.dieWithParticles（默认 true）：粒子死亡时拖尾立即消失；
         // false 时拖尾按自身寿命逐渐缩短（vendor TrailParticle.update 的 dequeue 路径）。
         // 真值见 unityDocFromApi convertSystem trails 段（251 true / 24 false）。
-        dieWithParticles: trailsCfg?.dieWithParticles !== false
+        dieWithParticles: trailsCfg?.dieWithParticles !== false,
+        // Unity TrailModule.sizeAffectsLifetime（默认 false）：粒子尺寸 Y 分量
+        // 按比例缩放 trail length。false（默认）时 trail.length 固定为 spawn 时值；
+        // true 时 ParticleSystem.update 每帧按 particle.size.y / startSize.y 重算。
+        // 真值 15 个系统（全是 sizeY=Curve 模式）。vendor TrailParticle.update 的
+        // `previous.length > length` dequeue 自动收缩——变大则继续 push 自然变长。
+        sizeAffectsLifetime: !!trailsCfg?.sizeAffectsLifetime
       }
     : renderMode === Q.RenderMode.StretchedBillBoard
       // r56 / P2-2 本体：speedFactor 默认 1（保留真实速度方向给 shader，
