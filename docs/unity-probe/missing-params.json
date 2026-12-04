@@ -1,0 +1,2888 @@
+{
+  "preset": {
+    "prefab": "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Pickups Auras and Buffs/Character VFX/Looping Version/1) Character Speed Buff Loop.prefab",
+    "id": "1_character_speed_buff_loop",
+    "systemCount": 11,
+    "shader": "Piloto Studio/UberFXSG",
+    "hlsl": "docs/uberfxsg.hlsl"
+  },
+  "probe": {
+    "script": "Assets/Editor/BatchRenderVFX.cs (VFXBatchRenderer.DumpSystems / DumpParticles)",
+    "methods": [
+      "DumpSystems",
+      "DumpParticles"
+    ],
+    "note": "headless 探针只读资产；本次仅在探针 C# 内新增导出字段，未改 src/ tools/ effects/。"
+  },
+  "shapeOrbitalOffset": {
+    "supported": false,
+    "reason": "Unity ParticleSystem.ShapeModule 公共 API 不存在 orbitalOffset 属性；prefab m_ShapeModule 序列化字段中也无该字段。轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z（见 velocityOL）。",
+    "evidence": {
+      "apiReflection": "探针 typeof(ParticleSystem.ShapeModule).GetProperty(\"orbitalOffset\") = null；含 orbit 的公共属性列表 apiOrbitProperties=[]（11 系统一致）。",
+      "yaml": "prefab m_ShapeModule 段字段为 type/angle/length/boxThickness/radiusThickness/donutRadius/m_Position/m_Rotation/m_Scale/.../radius/arc，无 orbitalOffset。"
+    }
+  },
+  "shapeFields": [
+    {
+      "index": 0,
+      "name": "1) Character Speed Buff Loop",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 1,
+      "name": "DefaultHDParticleMaterial",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 2,
+      "name": "Radial_Flare2_add",
+      "shapeTypeName": "Sphere",
+      "type": 0,
+      "radius": 0.85,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 3,
+      "name": "FuzzAlpha",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 4,
+      "name": "FuzzAlpha_Soft",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 5,
+      "name": "1",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 6,
+      "name": "DefaultHDParticleMaterial",
+      "shapeTypeName": "Cone",
+      "type": 4,
+      "radius": 1,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 7,
+      "name": "Wind_Blade_Pickbook_Add",
+      "shapeTypeName": "SingleSidedEdge",
+      "type": 12,
+      "radius": 0.0001,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0.7,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 8,
+      "name": "Desat_Ice_Shockwave_wide_add_Soft_1",
+      "shapeTypeName": "Sphere",
+      "type": 0,
+      "radius": 0.2,
+      "radiusThickness": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.1,
+        0.1,
+        0.2
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 9,
+      "name": "CS_Trail_Wind_soft",
+      "shapeTypeName": "Hemisphere",
+      "type": 2,
+      "radius": 0.0001,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    },
+    {
+      "index": 10,
+      "name": "Smoke_loop_flipbook_thingy_Clean_alpha_soft",
+      "shapeTypeName": "Sphere",
+      "type": 0,
+      "radius": 0.5,
+      "radiusThickness": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "orbitalOffset": {
+        "supported": false,
+        "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+        "apiOrbitProperties": []
+      }
+    }
+  ],
+  "velocityOL": {
+    "spaceEnum": {
+      "0": "Local",
+      "1": "World"
+    },
+    "curveSchema": {
+      "mode": {
+        "0": "Constant",
+        "1": "Curve",
+        "2": "TwoCurves",
+        "3": "TwoConstants"
+      },
+      "fields": [
+        "x",
+        "y",
+        "z",
+        "orbitalX",
+        "orbitalY",
+        "orbitalZ",
+        "orbitalOffsetX",
+        "orbitalOffsetY",
+        "orbitalOffsetZ",
+        "radial",
+        "speedModifier"
+      ],
+      "curve": [
+        "mode",
+        "min",
+        "max",
+        "mult",
+        "keys: [[t, v, inTan, outTan], ...]"
+      ]
+    },
+    "systems": [
+      {
+        "index": 0,
+        "name": "1) Character Speed Buff Loop",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 1,
+        "name": "DefaultHDParticleMaterial",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 2,
+        "name": "Radial_Flare2_add",
+        "enabled": true,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": -10,
+            "max": 10,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 5,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 1,
+            "modeName": "Curve",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": [
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                -2,
+                -2
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 3,
+        "name": "FuzzAlpha",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 4,
+        "name": "FuzzAlpha_Soft",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 5,
+        "name": "1",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 6,
+        "name": "DefaultHDParticleMaterial",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 7,
+        "name": "Wind_Blade_Pickbook_Add",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 8,
+        "name": "Desat_Ice_Shockwave_wide_add_Soft_1",
+        "enabled": false,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 25,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 9,
+        "name": "CS_Trail_Wind_soft",
+        "enabled": true,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 1,
+            "modeName": "Curve",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      },
+      {
+        "index": 10,
+        "name": "Smoke_loop_flipbook_thingy_Clean_alpha_soft",
+        "enabled": true,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 3,
+            "modeName": "TwoConstants",
+            "min": 1,
+            "max": 0.5,
+            "mult": 1,
+            "keys": []
+          },
+          "speedModifier": {
+            "mode": 1,
+            "modeName": "Curve",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": [
+              [
+                0,
+                1,
+                -3.627364,
+                -3.627364
+              ],
+              [
+                1,
+                0.027779,
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "csTrailTruth": {
+    "system": "CS_Trail_Wind_soft",
+    "systemIndex": 9,
+    "config": {
+      "simSpace": "Local",
+      "startLifetime": {
+        "mode": 0,
+        "min": 0,
+        "max": 0.5
+      },
+      "startSpeed": {
+        "mode": 0,
+        "min": 0,
+        "max": 0
+      },
+      "startSize": {
+        "mode": 0,
+        "min": 0,
+        "max": 1
+      },
+      "shape": {
+        "index": 9,
+        "name": "CS_Trail_Wind_soft",
+        "shapeTypeName": "Hemisphere",
+        "type": 2,
+        "radius": 0.0001,
+        "radiusThickness": 1,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "orbitalOffset": {
+          "supported": false,
+          "reason": "ShapeModule 公共 API 无 orbitalOffset 属性；轨道中心偏移属于 VelocityModule.orbitalOffsetX/Y/Z",
+          "apiOrbitProperties": []
+        }
+      },
+      "velocityOL": {
+        "index": 9,
+        "name": "CS_Trail_Wind_soft",
+        "enabled": true,
+        "space": 0,
+        "spaceName": "Local",
+        "curves": {
+          "x": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "y": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "z": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetX": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetY": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "orbitalOffsetZ": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": []
+          },
+          "radial": {
+            "mode": 1,
+            "modeName": "Curve",
+            "min": 0,
+            "max": 0,
+            "mult": 1,
+            "keys": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "speedModifier": {
+            "mode": 0,
+            "modeName": "Constant",
+            "min": 0,
+            "max": 1,
+            "mult": 1,
+            "keys": []
+          }
+        }
+      }
+    },
+    "frames": [
+      {
+        "t": 0.2,
+        "alive": 2,
+        "count": 2,
+        "posMin": [
+          -0.000033,
+          0.999919,
+          0.000015
+        ],
+        "posMax": [
+          0.000036,
+          0.999992,
+          0.000025
+        ],
+        "posSize": [
+          0.000069,
+          0.000073,
+          0.00001
+        ],
+        "velocity": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "speed": {
+          "min": 0,
+          "mean": 0,
+          "max": 0
+        },
+        "rotation": {
+          "min": 78.1125,
+          "mean": 90.75195,
+          "max": 103.3914
+        },
+        "colorMean": [
+          0.372549,
+          0.494118,
+          0.631373,
+          0.978431
+        ],
+        "size": {
+          "min": 0.248889,
+          "mean": 0.355556,
+          "max": 0.462222
+        }
+      },
+      {
+        "t": 0.5,
+        "alive": 7,
+        "count": 7,
+        "posMin": [
+          -0.000024,
+          0.999928,
+          -0.000065
+        ],
+        "posMax": [
+          0.000078,
+          0.999973,
+          0.000075
+        ],
+        "posSize": [
+          0.000102,
+          0.000045,
+          0.00014
+        ],
+        "velocity": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "speed": {
+          "min": 0,
+          "mean": 0,
+          "max": 0
+        },
+        "rotation": {
+          "min": 30.38252,
+          "mean": 252.2763,
+          "max": 320.0672
+        },
+        "colorMean": [
+          0.372549,
+          0.494118,
+          0.631373,
+          0.844818
+        ],
+        "size": {
+          "min": 0.052623,
+          "mean": 0.600178,
+          "max": 0.969956
+        }
+      },
+      {
+        "t": 0.9,
+        "alive": 7,
+        "count": 7,
+        "posMin": [
+          -0.00005,
+          0.999941,
+          -0.000013
+        ],
+        "posMax": [
+          0.000073,
+          0.999996,
+          0.000041
+        ],
+        "posSize": [
+          0.000123,
+          0.000055,
+          0.000054
+        ],
+        "velocity": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "mean": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "speed": {
+          "min": 0,
+          "mean": 0,
+          "max": 0
+        },
+        "rotation": {
+          "min": 24.32777,
+          "mean": 186.7055,
+          "max": 310.7081
+        },
+        "colorMean": [
+          0.372549,
+          0.494118,
+          0.631373,
+          0.870028
+        ],
+        "size": {
+          "min": 0.128888,
+          "mean": 0.644444,
+          "max": 0.982222
+        }
+      }
+    ],
+    "attribution": {
+      "clusteredAtOrigin": true,
+      "cause": "shape radius≈0（Hemisphere radius=0.0001），发射面退化为点；不是 orbitalOffset 造成。",
+      "orbitalOffsetRole": "ShapeModule 无 orbitalOffset；VelocityModule orbitalOffsetX/Y/Z 全 0。orbitalY=1 是绕轴角速度，但粒子到旋转中心力臂≈0（发射点在中心），切向速度≈0；startSpeed=0、x/y/z=0、radial=0，故三时刻实测速度全 0。粒子只在原地自转（rotation 随生命变化），视觉展开来自 SpiralMesh 渲染尺寸，不是位置扩散。",
+      "velocityObserved": "三时刻 velocity min/mean/max 与 speed 均为 0；posSize 三轴 ≤1.4e-4。"
+    }
+  },
+  "alphaOverridePanning": {
+    "slots": {
+      "main": "pan ← _MainTexturePanning（主贴图 UV 平移，×时间后加进 MainTex UV）",
+      "alpha": "alphaOverridePan ← _AlphaOverridePanning（alpha 遮罩 UV 平移，×时间后加进 AlphaOverride UV）",
+      "detail": "detailNoisePan ← _DetailNoisePanning（DetailNoise UV 平移，×时间后加进 DetailNoise UV）"
+    },
+    "allAlphaOverridePanZero": true,
+    "materials": [
+      {
+        "systemIndex": 2,
+        "materialName": "Radial_Flare2_add",
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ]
+      },
+      {
+        "systemIndex": 3,
+        "materialName": "FuzzAlpha",
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ]
+      },
+      {
+        "systemIndex": 4,
+        "materialName": "FuzzAlpha_Soft",
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ]
+      },
+      {
+        "systemIndex": 7,
+        "materialName": "Wind_floor_chunk_add_Soft",
+        "mainPan": [
+          -1.5,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          1,
+          0
+        ]
+      },
+      {
+        "systemIndex": 8,
+        "materialName": "SpeedBuff_Radial_disk_add_Soft",
+        "mainPan": [
+          0,
+          2
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          3
+        ]
+      },
+      {
+        "systemIndex": 9,
+        "materialName": "Wind_Stuff_something_idk_1_add_Soft 1",
+        "mainPan": [
+          -0.5,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ]
+      },
+      {
+        "systemIndex": 10,
+        "materialName": "Smoke_loop_flipbook_thingy_Clean_alpha_soft",
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0.04,
+          0.04
+        ]
+      }
+    ]
+  },
+  "detailChannels": {
+    "hlslProperties": {
+      "_DetailNoise": "L428 TEXTURE2D 声明；L407 TexelSize；采样 L755(vertex)/L830(fragment)",
+      "_DetailNoise_ST": "L408 CBUFFER；= _DetailNoise texenv m_Scale/m_Offset，经 GetTransformedUV 作用于 DetailNoise UV",
+      "_DetailMultiplyChannel": "L411；L914 读取，L919–938 乘到 base RGB",
+      "_DetailAdditiveChannel": "L413；L939 读取，L941–953 加到 base RGB",
+      "_DetailVertexOffsetChannel": "L415；L761 读取，L764–779 顶点偏移",
+      "_DetailDistortionChannel": "L409；L835 读取，L838–841 选 DetailNoise 通道乘 _DistortionIntensity",
+      "_DetailNoisePanning": "L418；L746/L824 读取，×时间后加进 DetailNoise UV",
+      "_DetailMask": "HLSL 未声明（无 TEXTURE2D/CBUFFER），7 材质 texenv 均未绑定 → unsupported"
+    },
+    "materials": [
+      {
+        "systemIndex": 2,
+        "materialName": "Radial_Flare2_add",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_DISABLE_SSR_TRANSPARENT",
+          "_ENABLE_FOG_ON_TRANSPARENT",
+          "_NORMALMAP_TANGENT_SPACE",
+          "_TRANSPARENT_WRITES_MOTION_VEC"
+        ],
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ],
+        "detailNoise": {
+          "name": null,
+          "guid": null
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "softAlphaKeyword": false,
+        "f_SoftFadeFactor": 0.33,
+        "f_DistortionIntensity": 0,
+        "yaml": {
+          "useSoftAlpha": 0,
+          "distortionEnable": 0,
+          "distortionIntensity": 0,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 3,
+        "materialName": "FuzzAlpha",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_DOUBLESIDED_ON"
+        ],
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ],
+        "detailNoise": {
+          "name": "Default-Particle",
+          "guid": "0000000000000000f000000000000000",
+          "st": [
+            1,
+            1
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "softAlphaKeyword": false,
+        "f_SoftFadeFactor": 0,
+        "f_DistortionIntensity": 0,
+        "yaml": {
+          "useSoftAlpha": 0,
+          "distortionEnable": 0,
+          "distortionIntensity": 0,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 4,
+        "materialName": "FuzzAlpha_Soft",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_USESOFTALPHA",
+          "_DOUBLESIDED_ON"
+        ],
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ],
+        "detailNoise": {
+          "name": "Default-Particle",
+          "guid": "0000000000000000f000000000000000",
+          "st": [
+            1,
+            1
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "softAlphaKeyword": true,
+        "f_SoftFadeFactor": 1,
+        "f_DistortionIntensity": 0,
+        "yaml": {
+          "useSoftAlpha": 1,
+          "distortionEnable": 0,
+          "distortionIntensity": 0,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 7,
+        "materialName": "Wind_floor_chunk_add_Soft",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_USEALPHAOVERRIDE",
+          "_USESOFTALPHA",
+          "_USEUVOFFSET",
+          "_DOUBLESIDED_ON"
+        ],
+        "mainPan": [
+          -1.5,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          1,
+          0
+        ],
+        "detailNoise": {
+          "name": "Tx_Noise_31",
+          "guid": "8c59664edcd72924095332b24780f140",
+          "st": [
+            3,
+            1
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "softAlphaKeyword": true,
+        "f_SoftFadeFactor": 3,
+        "f_DistortionIntensity": 0.1,
+        "yaml": {
+          "useSoftAlpha": 0,
+          "distortionEnable": 0,
+          "distortionIntensity": 0.1,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              3,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            -1.5,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 8,
+        "materialName": "SpeedBuff_Radial_disk_add_Soft",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_USEALPHAOVERRIDE",
+          "_USESOFTALPHA",
+          "_USEUVOFFSET",
+          "_DOUBLESIDED_ON"
+        ],
+        "mainPan": [
+          0,
+          2
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          3
+        ],
+        "detailNoise": {
+          "name": "Tx_Noise_31",
+          "guid": "8c59664edcd72924095332b24780f140",
+          "st": [
+            1,
+            0.2
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "softAlphaKeyword": true,
+        "f_SoftFadeFactor": 3,
+        "f_DistortionIntensity": 0.1,
+        "yaml": {
+          "useSoftAlpha": 0,
+          "distortionEnable": 0,
+          "distortionIntensity": 0.1,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              1,
+              0.2
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0,
+            3,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 9,
+        "materialName": "Wind_Stuff_something_idk_1_add_Soft 1",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_USEALPHAOVERRIDE",
+          "_USESOFTALPHA",
+          "_USEUVOFFSET",
+          "_DOUBLESIDED_ON"
+        ],
+        "mainPan": [
+          -0.5,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0,
+          0
+        ],
+        "detailNoise": {
+          "name": "Tx_Noise_31",
+          "guid": "8c59664edcd72924095332b24780f140",
+          "st": [
+            1,
+            1
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "softAlphaKeyword": true,
+        "f_SoftFadeFactor": 3,
+        "f_DistortionIntensity": 0,
+        "yaml": {
+          "useSoftAlpha": 0,
+          "distortionEnable": 0,
+          "distortionIntensity": 0,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            -0.5,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "systemIndex": 10,
+        "materialName": "Smoke_loop_flipbook_thingy_Clean_alpha_soft",
+        "shader": "Piloto Studio/UberFXSG",
+        "kw": [
+          "_SURFACE_TYPE_TRANSPARENT",
+          "_USEALPHAOVERRIDE",
+          "_USESOFTALPHA"
+        ],
+        "mainPan": [
+          0,
+          0
+        ],
+        "alphaPan": [
+          0,
+          0
+        ],
+        "detailNoisePan": [
+          0.04,
+          0.04
+        ],
+        "detailNoise": {
+          "name": "Tx_Noise_12",
+          "guid": "25d16a8de8ba7cd49b83318a8f59124c",
+          "st": [
+            5,
+            5
+          ],
+          "of": [
+            0,
+            0
+          ]
+        },
+        "detailMask": null,
+        "c_DetailMultiplyChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailAdditiveChannel": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "c_DetailVertexOffsetChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDistortionChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "c_DetailDisolveChannel": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "softAlphaKeyword": true,
+        "f_SoftFadeFactor": 0.297,
+        "f_DistortionIntensity": 0.03,
+        "yaml": {
+          "useSoftAlpha": 1,
+          "distortionEnable": 0,
+          "distortionIntensity": 0.03,
+          "distortionOnly": 0,
+          "detailNoiseST": {
+            "scale": [
+              5,
+              5
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          },
+          "detailNoisePanning": [
+            0.04,
+            0.04,
+            0,
+            0
+          ],
+          "mainTexturePanning": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "alphaOverridePanning": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "detailHlsl": {
+    "vertexOffset": {
+      "stage": "vertex",
+      "lines": "L743 绑定 _DetailNoise；L746 取 _DetailNoisePanning；L748 pan×time；L749–751 TilingAndOffset；L755 采样；L761 取 _DetailVertexOffsetChannel；L764 ChannelPickerClamped；L774 选中 RGB × uv1.b；L776 × ObjectSpaceNormal；L778 ObjectSpacePosition + 偏移；L779 description.Position",
+      "formula": "posOS += ObjectSpaceNormal * uv1.b * SaturateClamped(DetailNoise.rgba · _DetailVertexOffsetChannel).rgb"
+    },
+    "distortion": {
+      "stage": "fragment",
+      "lines": "L821–830 重采样 DetailNoise；L835 取 _DetailDistortionChannel；L838 ChannelPickerClamped；L839 取 _DistortionIntensity；L841 通道值 × intensity；L843 与 uv1.rg 合并；L844–848 _USEUVOFFSET 分支；L850 主 UV = uv0 + offset；L857 采样 MainTex",
+      "formula": "distort = SaturateClamped(DetailNoise.rgba · _DetailDistortionChannel).rgba.xy × _DistortionIntensity；offset = _USEUVOFFSET ? (uv1.rg + distort.xy) : distort.xy；mainUV = uv0 + offset"
+    },
+    "multiply": {
+      "stage": "fragment",
+      "lines": "L914 取 _DetailMultiplyChannel；L919–926 通道掩码求和>0 分支；L928 channelVec·DetailNoise；L933 Saturate(_MultiplyNoiseDesaturation)；L936 掩码全 0 时取白(1,1,1)；L938 baseRGB × Dmul",
+      "formula": "Dmul = (sum(chMul) > 0) ? Saturate(DetailNoise.rgba · chMul, desat) : 1；C_mul = C_ramp × Dmul"
+    },
+    "additive": {
+      "stage": "fragment",
+      "lines": "L939 取 _DetailAdditiveChannel；L941 channelVec·DetailNoise；L951 Saturate(0)；L953 C_mul + Dadd",
+      "formula": "Dadd = Saturate(DetailNoise.rgba · chAdd)；C_add = C_mul + Dadd"
+    },
+    "uvOffsetRelation": {
+      "lines": "L844–848 #if defined(_USEUVOFFSET)；DetailNoise 采样 L755/L830 均经 GetTransformedUV（应用 _DetailNoise_ST）",
+      "relation": "_USEUVOFFSET 只决定扭曲 offset 是否叠加 uv1.rg，不控制 DetailNoise 采样；DetailNoise 的 ST/平移由 _DetailNoise_ST 与 _DetailNoisePanning 独立决定。GetTransformedUV 即贴图内置 ST（tiling/offset）变换。"
+    },
+    "rgbOrder": [
+      {
+        "step": 1,
+        "line": "L857 采样 MainTex；L862 ChannelPicker；L869 Saturate(desat)",
+        "op": "MainTex RGBA → _MainTextureChannel(ChannelPicker) → Saturate(desat)",
+        "out": "C0"
+      },
+      {
+        "step": 2,
+        "line": "L873–901",
+        "op": "Last/Mid/White 三段 ramp remap，按 MiddlePointPos 与 C0 Lerp",
+        "out": "C_ramp"
+      },
+      {
+        "step": 3,
+        "line": "L914–938",
+        "op": "DetailMultiply：C_mul = C_ramp × Dmul（掩码全 0 时 Dmul=1，不乘）",
+        "out": "C_mul"
+      },
+      {
+        "step": 4,
+        "line": "L939–953",
+        "op": "DetailAdditive：C_add = C_mul + Dadd（无额外 saturate；Dadd 内部已 Saturate）",
+        "out": "C_add"
+      },
+      {
+        "step": 5,
+        "line": "L954–958",
+        "op": "_USERAMP ? C_ramp : C_add",
+        "out": "C_rampOn"
+      },
+      {
+        "step": 6,
+        "line": "L960",
+        "op": "× VertexColor.rgb",
+        "out": "C_vcol"
+      },
+      {
+        "step": 7,
+        "line": "L967–970",
+        "op": "× (uv0.b + 1)",
+        "out": "C_uvb"
+      },
+      {
+        "step": 8,
+        "line": "L973–991",
+        "op": "Fresnel：lerp(C_uvb, FresnelColor×vcolBranch, saturate(fresnel)×_FresnelScale)",
+        "out": "C_final"
+      },
+      {
+        "step": 9,
+        "line": "L1085–1092",
+        "op": "RGB ×= A_final.xyz（A_final = erosion × VertexColor.a）",
+        "out": "surface.BaseColor L1101"
+      }
+    ],
+    "saturateNote": "Detail 乘/加通道各自在 ChannelPicker/Desaturation 节点内 saturate；最终 RGB 链无全局 saturate；alpha 链除 erosion 分支外无额外 saturate。"
+  },
+  "softAlpha": {
+    "gate": "keyword _USESOFTALPHA（pragma L66；#if defined(_USESOFTALPHA) L1078）。浮点 _UseSoftAlpha 未被 HLSL 引用（inspector 镜像），不作为门控。",
+    "materials": [
+      {
+        "systemIndex": 2,
+        "materialName": "Radial_Flare2_add",
+        "softAlphaKeyword": false,
+        "useSoftAlphaFloatYaml": 0,
+        "softFadeFactor": 0.33
+      },
+      {
+        "systemIndex": 3,
+        "materialName": "FuzzAlpha",
+        "softAlphaKeyword": false,
+        "useSoftAlphaFloatYaml": 0,
+        "softFadeFactor": 0
+      },
+      {
+        "systemIndex": 4,
+        "materialName": "FuzzAlpha_Soft",
+        "softAlphaKeyword": true,
+        "useSoftAlphaFloatYaml": 1,
+        "softFadeFactor": 1
+      },
+      {
+        "systemIndex": 7,
+        "materialName": "Wind_floor_chunk_add_Soft",
+        "softAlphaKeyword": true,
+        "useSoftAlphaFloatYaml": 0,
+        "softFadeFactor": 3
+      },
+      {
+        "systemIndex": 8,
+        "materialName": "SpeedBuff_Radial_disk_add_Soft",
+        "softAlphaKeyword": true,
+        "useSoftAlphaFloatYaml": 0,
+        "softFadeFactor": 3
+      },
+      {
+        "systemIndex": 9,
+        "materialName": "Wind_Stuff_something_idk_1_add_Soft 1",
+        "softAlphaKeyword": true,
+        "useSoftAlphaFloatYaml": 0,
+        "softFadeFactor": 3
+      },
+      {
+        "systemIndex": 10,
+        "materialName": "Smoke_loop_flipbook_thingy_Clean_alpha_soft",
+        "softAlphaKeyword": true,
+        "useSoftAlphaFloatYaml": 1,
+        "softFadeFactor": 0.297
+      }
+    ],
+    "hlsl": {
+      "function": "SG_SoftParticle_18a1e76f... L679；场景深度 Unity_SceneDepth_Eye_float L639",
+      "inputs": {
+        "depth": "sceneDepth = SHADERGRAPH_SAMPLE_SCENE_DEPTH(NDCPosition.xy)，L682；LinearEyeDepth L643/647",
+        "particleDepth": "particleEyeZ = 1/(_ZBufferParams.z×screenPos.z/w + _ZBufferParams.w)，L685（EyeZW 自定义函数）",
+        "bias": "_DepthFadeBias = _SoftFadeFactor，L690"
+      },
+      "formula": "diff = sceneDepthEye - particleEyeZ（L687）；fade = clamp(diff / max(0, _SoftFadeFactor), 0, 1)（L690–694）；A_soft = fade × A（L1077）；gate L1078–1082",
+      "inputType": "场景深度纹理（soft particle 深度差），不是相机距离衰减。",
+      "needsDepthTexture": true,
+      "feasibility": "我方当前 WebGL/WebGPU 管线无场景深度纹理/深度 prepass，无法复现该 soft fade；需先接入后台深度缓冲（或深度采样节点）后才能实现。未接深度前，softAlphaKeyword=true 的材质应按 A_soft=A（跳过 fade）处理。"
+    }
+  },
+  "distortionMapping": {
+    "currentConverter": {
+      "file": "tools/unity-apply-api.mjs",
+      "line": 477,
+      "current": "distort: m.f_DistortionEnable ?? 0",
+      "bug": "把强度错挂到 enable 开关；f_DistortionEnable 在本批全 0，导致 distort 恒落 0，f_DistortionIntensity 的 0.1/0.03 未被消费。"
+    },
+    "correctMapping": [
+      {
+        "ourField": "distort（扭曲强度）",
+        "source": "f_DistortionIntensity ← YAML _DistortionIntensity",
+        "hlsl": "L410 CBUFFER；L839 读取；L841 乘到 DetailDistortionChannel 选中的 DetailNoise 值",
+        "note": "这是真正的扭曲强度标量。"
+      },
+      {
+        "ourField": "distortEnable（可选标志）",
+        "source": "f_DistortionEnable ← YAML _DistortionEnable",
+        "hlsl": "HLSL CBUFFER/代码 0 处引用（grep 0 命中）",
+        "note": "inspector 启用开关；编译后变体未接该分支。7 材质全 0。可作为元数据保留，不能当强度。"
+      },
+      {
+        "ourField": "distortOnly（可选标志）",
+        "source": "f_DistortionOnly ← YAML _DistortionOnly",
+        "hlsl": "HLSL 0 处引用",
+        "note": "inspector “仅扭曲、不叠加颜色”开关；7 材质全 0，本批无真值启用。"
+      },
+      {
+        "ourField": "distortChannel",
+        "source": "c_DetailDistortionChannel ← YAML _DetailDistortionChannel",
+        "hlsl": "L409；L835/L838 选 DetailNoise 通道",
+        "note": "扭曲采样通道权重。"
+      }
+    ]
+  },
+  "unsupported": [
+    {
+      "item": "ShapeModule.orbitalOffset",
+      "status": "unsupported",
+      "reason": "公共 API 无此属性，prefab m_ShapeModule 序列化字段也无；轨道中心偏移在 VelocityModule.orbitalOffsetX/Y/Z（已导出）。"
+    },
+    {
+      "item": "_DetailMask 贴图槽",
+      "status": "unsupported",
+      "reason": "HLSL 未声明 _DetailMask 采样器/CBUFFER；7 材质 texenv 均未绑定（api detailMask=null）。"
+    },
+    {
+      "item": "_DetailVertexOffsetChannel 顶点偏移（部分材质）",
+      "status": "unsupported",
+      "reason": "通道绑定存在，但我方顶点阶段未实现 Detail 噪声顶点位移；#7/#8/#9 通道为 0000（本就关闭），#2/#3/#4/#10 为 R 通道。需顶点噪声位移管线才能落地。"
+    },
+    {
+      "item": "_UseSoftAlpha 浮点开关语义",
+      "status": "unsupported",
+      "reason": "HLSL 未引用 _UseSoftAlpha；门控只认 keyword _USESOFTALPHA。YAML 浮点（#4/#10=1，#7/#8/#9=0）仅为 inspector 镜像，不能作为着色分支依据。"
+    },
+    {
+      "item": "_DistortionEnable / _DistortionOnly 编译期分支",
+      "status": "unsupported",
+      "reason": "HLSL 未声明、未引用；仅存于材质序列化浮点。本批全 0，无可观测真值行为。"
+    },
+    {
+      "item": "soft fade（soft particle 深度衰减）运行时复现",
+      "status": "unsupported",
+      "reason": "需要场景深度纹理/深度 prepass；我方管线当前无深度采样。"
+    },
+    {
+      "item": "Inspector-only 浮点经 API 读取",
+      "status": "unsupported",
+      "reason": "m.HasProperty 对未进 shader 声明的浮点返回 false，探针 GetFloat 取不到；本批 _DistortionEnable/_DistortionOnly/_UseSoftAlpha 只能从材质 YAML 读取，已在 yaml 段记录。"
+    }
+  ]
+}

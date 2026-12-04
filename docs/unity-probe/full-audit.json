@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-11-26T12:06:55.043Z",
+  "files": 674,
+  "systems": 17621,
+  "comparedFiles": 669,
+  "keepSlugs": [],
+  "drift": {
+    "total": 452,
+    "meshRelated": 452,
+    "other": 0,
+    "otherSample": [],
+    "meshClass": {
+      "empty": 0,
+      "realGuidLost": 0,
+      "realSample": []
+    }
+  },
+  "mesh": {
+    "oldSystems": 3549,
+    "newSystems": 4120,
+    "lost": 0,
+    "lostSample": []
+  },
+  "curveStat": {
+    "total": 1145365,
+    "byMode": {
+      "Constant": 777816,
+      "Curve": 238702,
+      "TwoConstants": 128140,
+      "TwoCurves": 707
+    },
+    "curveWithKeys": 239394,
+    "twoCurves": 707,
+    "twoCurvesMinKeys": 701,
+    "twoCurvesMaxKeys": 707,
+    "constantNoCurve": 777816,
+    "missingWrap": 0,
+    "missingWeights": 0
+  },
+  "gradStat": {
+    "total": 88105,
+    "byMode": {
+      "Color": 51325,
+      "Gradient": 35667,
+      "TwoGradients": 275,
+      "TwoColors": 769,
+      "RandomColor": 69
+    },
+    "fullColorKeys": 36011,
+    "fullAlphaKeys": 36011,
+    "twoGradients": 275,
+    "oldGradKept": 36011
+  },
+  "moduleEnabled": {
+    "emission": 16019,
+    "shape": 5907,
+    "colorOverLifetime": 15230,
+    "sizeOverLifetime": 12452,
+    "rotationOverLifetime": 2870,
+    "velocityOverLifetime": 6860,
+    "forceOverLifetime": 4,
+    "limitVelocityOverLifetime": 703,
+    "trails": 275,
+    "textureSheetAnimation": 4649,
+    "rotationBySpeed": 194,
+    "sizeBySpeed": 0,
+    "colorBySpeed": 0,
+    "noise": 1811
+  }
+}

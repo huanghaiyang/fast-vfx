@@ -1,0 +1,740 @@
+{
+ "samples": [
+  {
+   "grayIndexCount": 34,
+   "deriveCount": 33,
+   "whitelist": [
+    "GhostTrail_Clamped2"
+   ],
+   "grayCached": 33,
+   "single": {
+    "texture": "FX_Circle_Thin",
+    "size": "1024x1024",
+    "repsMs": [
+     8.299999982118607,
+     8.300000011920929,
+     7.799999982118607,
+     8.400000005960464,
+     7.0999999940395355,
+     8,
+     8.100000023841858
+    ],
+    "medianMs": 8.1
+   },
+   "concurrent8": {
+    "roundsMs": [
+     63.1,
+     46.5,
+     51.1
+    ],
+    "medianMs": 51.1
+   },
+   "perTexture": [
+    {
+     "name": "Beam_Upwards",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.6,
+     "reps": [
+      0.699999988079071,
+      0.5,
+      0.5999999940395355,
+      0.6000000238418579,
+      0.5
+     ]
+    },
+    {
+     "name": "Circle_ChunkyBorder",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.7,
+     "reps": [
+      0.5,
+      0.699999988079071,
+      0.9000000059604645,
+      0.7000000178813934,
+      0.699999988079071
+     ]
+    },
+    {
+     "name": "CrystalNoise",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.7,
+     "reps": [
+      0.800000011920929,
+      0.8999999761581421,
+      0.7000000178813934,
+      0.699999988079071,
+      0.7000000178813934
+     ]
+    },
+    {
+     "name": "FX_Flare_Ultrawide_Rotated_T",
+     "w": 256,
+     "h": 512,
+     "medianMs": 1,
+     "reps": [
+      0.8999999761581421,
+      1.2000000178813934,
+      0.9000000059604645,
+      1,
+      1.0999999940395355
+     ]
+    },
+    {
+     "name": "FX_Circle_Thin",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 9.1,
+     "reps": [
+      9.099999994039536,
+      10.300000011920929,
+      12.699999988079071,
+      7.0999999940395355,
+      7.5
+     ]
+    },
+    {
+     "name": "FX_Magic_Ring_001_T",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 7.6,
+     "reps": [
+      6.100000023841858,
+      7.299999982118607,
+      7.700000017881393,
+      9.099999994039536,
+      7.5999999940395355
+     ]
+    },
+    {
+     "name": "FX_Snake_Teeth",
+     "w": 512,
+     "h": 512,
+     "medianMs": 2.4,
+     "reps": [
+      5.9000000059604645,
+      4.0999999940395355,
+      2.4000000059604645,
+      1.7999999821186066,
+      2
+     ]
+    },
+    {
+     "name": "FX_Magic_Ring_Hit_T",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 7.6,
+     "reps": [
+      7.600000023841858,
+      7.799999982118607,
+      8.599999994039536,
+      7.100000023841858,
+      7.299999982118607
+     ]
+    },
+    {
+     "name": "FX_Tech_Square_Edge_02_T",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 8.2,
+     "reps": [
+      8,
+      7.600000023841858,
+      8.899999976158142,
+      8.200000017881393,
+      9.099999994039536
+     ]
+    },
+    {
+     "name": "FX_Tech_Circle_Edge_03_T",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 9,
+     "reps": [
+      7.9000000059604645,
+      9,
+      9.300000011920929,
+      13.5,
+      7.899999976158142
+     ]
+    },
+    {
+     "name": "Flare_FatDot",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.5,
+     "reps": [
+      0.800000011920929,
+      0.5,
+      0.4000000059604645,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "name": "Flare_Cross",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.5,
+     "reps": [
+      0.5,
+      0.5,
+      0.5999999940395355,
+      0.4000000059604645,
+      0.5
+     ]
+    },
+    {
+     "name": "Flare_Glowdot",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.6,
+     "reps": [
+      0.5999999940395355,
+      0.5,
+      0.699999988079071,
+      0.5,
+      0.6000000238418579
+     ]
+    },
+    {
+     "name": "Flare_Glint",
+     "w": 128,
+     "h": 128,
+     "medianMs": 0.2,
+     "reps": [
+      0.19999998807907104,
+      0.20000001788139343,
+      0.29999998211860657,
+      0.09999999403953552,
+      0.20000001788139343
+     ]
+    },
+    {
+     "name": "Flare_SoftCross",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.7,
+     "reps": [
+      0.5999999940395355,
+      1.5999999940395355,
+      1,
+      0.5999999940395355,
+      0.7000000178813934
+     ]
+    },
+    {
+     "name": "FireQuad_Stylized",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 10.5,
+     "reps": [
+      7.199999988079071,
+      10.5,
+      8,
+      15.400000005960464,
+      11.800000011920929
+     ]
+    },
+    {
+     "name": "Flare_Ultrawide",
+     "w": 512,
+     "h": 128,
+     "medianMs": 0.5,
+     "reps": [
+      0.5999999940395355,
+      0.5,
+      0.4000000059604645,
+      0.3999999761581421,
+      0.5
+     ]
+    },
+    {
+     "name": "Glowing_Soft_02",
+     "w": 512,
+     "h": 512,
+     "medianMs": 1.8,
+     "reps": [
+      2.5,
+      1.7000000178813934,
+      1.5999999940395355,
+      1.800000011920929,
+      2.2999999821186066
+     ]
+    },
+    {
+     "name": "GhostTrail",
+     "w": 512,
+     "h": 256,
+     "medianMs": 1,
+     "reps": [
+      1.300000011920929,
+      1.0999999940395355,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Glowdots_Speckles",
+     "w": 512,
+     "h": 512,
+     "medianMs": 1.8,
+     "reps": [
+      1.5999999940395355,
+      1.800000011920929,
+      1.800000011920929,
+      2,
+      2.199999988079071
+     ]
+    },
+    {
+     "name": "Impact_Lightrays",
+     "w": 256,
+     "h": 256,
+     "medianMs": 0.7,
+     "reps": [
+      0.9000000059604645,
+      0.699999988079071,
+      0.5999999940395355,
+      0.800000011920929,
+      0.5999999940395355
+     ]
+    },
+    {
+     "name": "GroundCrack_RadialPostExplody",
+     "w": 512,
+     "h": 512,
+     "medianMs": 2.6,
+     "reps": [
+      2.5,
+      2.5999999940395355,
+      2.5,
+      2.7000000178813934,
+      2.7999999821186066
+     ]
+    },
+    {
+     "name": "LightFlash",
+     "w": 512,
+     "h": 512,
+     "medianMs": 2.6,
+     "reps": [
+      2.699999988079071,
+      2.300000011920929,
+      2.399999976158142,
+      2.800000011920929,
+      2.5999999940395355
+     ]
+    },
+    {
+     "name": "RibbonTwirly",
+     "w": 256,
+     "h": 128,
+     "medianMs": 0.4,
+     "reps": [
+      0.5999999940395355,
+      0.30000001192092896,
+      0.4000000059604645,
+      0.4000000059604645,
+      0.3999999761581421
+     ]
+    },
+    {
+     "name": "Speckle_Cluster",
+     "w": 256,
+     "h": 256,
+     "medianMs": 1,
+     "reps": [
+      0.800000011920929,
+      1,
+      1.5,
+      0.800000011920929,
+      3.5
+     ]
+    },
+    {
+     "name": "ImpactSmoke_Flipbook",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 9.4,
+     "reps": [
+      9.399999976158142,
+      10.100000023841858,
+      9,
+      8.900000005960464,
+      10
+     ]
+    },
+    {
+     "name": "SwordSlash_Anime_Square",
+     "w": 512,
+     "h": 512,
+     "medianMs": 2.6,
+     "reps": [
+      2.699999988079071,
+      2.5999999940395355,
+      2.2999999821186066,
+      2.5,
+      2.800000011920929
+     ]
+    },
+    {
+     "name": "Tx_SmokeTrail_02_Clamped",
+     "w": 512,
+     "h": 256,
+     "medianMs": 1.4,
+     "reps": [
+      1.9000000059604645,
+      1.4000000059604645,
+      1.4000000059604645,
+      1.199999988079071,
+      1.4000000059604645
+     ]
+    },
+    {
+     "name": "Paladin_Noises_Packed_T",
+     "w": 512,
+     "h": 512,
+     "medianMs": 3.5,
+     "reps": [
+      3.5,
+      3.4000000059604645,
+      4.299999982118607,
+      3.5,
+      3.600000023841858
+     ]
+    },
+    {
+     "name": "Tx_SmokeTrail_06_Clamped",
+     "w": 512,
+     "h": 256,
+     "medianMs": 1.2,
+     "reps": [
+      1.399999976158142,
+      1.300000011920929,
+      1,
+      1,
+      1.2000000178813934
+     ]
+    },
+    {
+     "name": "Tx_Trail_04",
+     "w": 1024,
+     "h": 512,
+     "medianMs": 4,
+     "reps": [
+      4.799999982118607,
+      4,
+      3.5,
+      3.5,
+      4.600000023841858
+     ]
+    },
+    {
+     "name": "T_Splash",
+     "w": 1024,
+     "h": 1024,
+     "medianMs": 9.5,
+     "reps": [
+      8.099999994039536,
+      9.5,
+      11,
+      10.699999988079071,
+      9.300000011920929
+     ]
+    },
+    {
+     "name": "WindBlades_Animated",
+     "w": 512,
+     "h": 512,
+     "medianMs": 1.6,
+     "reps": [
+      1.800000011920929,
+      1.5999999940395355,
+      1.5,
+      1.5,
+      1.5999999940395355
+     ]
+    }
+   ],
+   "glintMean": {
+    "r": 0.04106134152879902,
+    "g": 0.04106134152879902,
+    "b": 0.04106134152879902,
+    "a": 0.04059819240196078,
+    "w": 128,
+    "h": 128
+   },
+   "ghostTrailClamped2": null,
+   "entries": [
+    {
+     "name": "Beam_Upwards",
+     "url": "/unity-presets/textures/Beam_Upwards.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Circle_ChunkyBorder",
+     "url": "/unity-presets/textures/Circle_ChunkyBorder.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "CrystalNoise",
+     "url": "/unity-presets/textures/CrystalNoise.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Flare_Ultrawide_Rotated_T",
+     "url": "/unity-presets/textures/FX_Flare_Ultrawide_Rotated_T.png",
+     "w": 256,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Circle_Thin",
+     "url": "/unity-presets/textures/FX_Circle_Thin.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Magic_Ring_001_T",
+     "url": "/unity-presets/textures/FX_Magic_Ring_001_T.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Snake_Teeth",
+     "url": "/unity-presets/textures/FX_Snake_Teeth.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Magic_Ring_Hit_T",
+     "url": "/unity-presets/textures/FX_Magic_Ring_Hit_T.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Tech_Square_Edge_02_T",
+     "url": "/unity-presets/textures/FX_Tech_Square_Edge_02_T.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FX_Tech_Circle_Edge_03_T",
+     "url": "/unity-presets/textures/FX_Tech_Circle_Edge_03_T.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_FatDot",
+     "url": "/unity-presets/textures/Flare_FatDot.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_Cross",
+     "url": "/unity-presets/textures/Flare_Cross.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_Glowdot",
+     "url": "/unity-presets/textures/Flare_Glowdot.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_Glint",
+     "url": "/unity-presets/textures/Flare_Glint.png",
+     "w": 128,
+     "h": 128,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_SoftCross",
+     "url": "/unity-presets/textures/Flare_SoftCross.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "FireQuad_Stylized",
+     "url": "/unity-presets/textures/FireQuad_Stylized.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Flare_Ultrawide",
+     "url": "/unity-presets/textures/Flare_Ultrawide.png",
+     "w": 512,
+     "h": 128,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Glowing_Soft_02",
+     "url": "/unity-presets/textures/Glowing_Soft_02.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "GhostTrail",
+     "url": "/unity-presets/textures/GhostTrail.png",
+     "w": 512,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Glowdots_Speckles",
+     "url": "/unity-presets/textures/Glowdots_Speckles.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Impact_Lightrays",
+     "url": "/unity-presets/textures/Impact_Lightrays.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "GroundCrack_RadialPostExplody",
+     "url": "/unity-presets/textures/GroundCrack_RadialPostExplody.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "LightFlash",
+     "url": "/unity-presets/textures/LightFlash.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "RibbonTwirly",
+     "url": "/unity-presets/textures/RibbonTwirly.png",
+     "w": 256,
+     "h": 128,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Speckle_Cluster",
+     "url": "/unity-presets/textures/Speckle_Cluster.png",
+     "w": 256,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "ImpactSmoke_Flipbook",
+     "url": "/unity-presets/textures/ImpactSmoke_Flipbook.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "SwordSlash_Anime_Square",
+     "url": "/unity-presets/textures/SwordSlash_Anime_Square.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Tx_SmokeTrail_02_Clamped",
+     "url": "/unity-presets/textures/Tx_SmokeTrail_02_Clamped.png",
+     "w": 512,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Paladin_Noises_Packed_T",
+     "url": "/unity-presets/textures/Paladin_Noises_Packed_T.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Tx_SmokeTrail_06_Clamped",
+     "url": "/unity-presets/textures/Tx_SmokeTrail_06_Clamped.png",
+     "w": 512,
+     "h": 256,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "Tx_Trail_04",
+     "url": "/unity-presets/textures/Tx_Trail_04.png",
+     "w": 1024,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "T_Splash",
+     "url": "/unity-presets/textures/T_Splash.png",
+     "w": 1024,
+     "h": 1024,
+     "gray": true,
+     "kind": "canvas"
+    },
+    {
+     "name": "WindBlades_Animated",
+     "url": "/unity-presets/textures/WindBlades_Animated.png",
+     "w": 512,
+     "h": 512,
+     "gray": true,
+     "kind": "canvas"
+    }
+   ]
+  }
+ ]
+}

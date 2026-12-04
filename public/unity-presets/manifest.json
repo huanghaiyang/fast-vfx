@@ -1,0 +1,5440 @@
+{
+ "version": 1,
+ "source": "pkg",
+ "bundle": "Super Realistic ARPG FX Bundle",
+ "generated": "2026-11-25",
+ "count": 669,
+ "groups": [
+  {
+   "label": "ARPG Realistic Essentials Fire",
+   "count": 72
+  },
+  {
+   "label": "ARPG Realistic Lightning Starter Kit",
+   "count": 69
+  },
+  {
+   "label": "ARPG Realistic Golden Spells",
+   "count": 48
+  },
+  {
+   "label": "ARPG Realistic Arcane",
+   "count": 46
+  },
+  {
+   "label": "ARPG Realistic Pickups Auras and Buffs",
+   "count": 46
+  },
+  {
+   "label": "ARPG Realistic Water FX",
+   "count": 39
+  },
+  {
+   "label": "ARPG Realistic Crimson",
+   "count": 38
+  },
+  {
+   "label": "ARPG Realistic Deathice",
+   "count": 38
+  },
+  {
+   "label": "ARPG Realistic Necromancy Pack",
+   "count": 32
+  },
+  {
+   "label": "ARPG Realistic Mana theme pack",
+   "count": 30
+  },
+  {
+   "label": "ARPG Realistic Bonemist",
+   "count": 28
+  },
+  {
+   "label": "ARPG Realistic Earth Bending",
+   "count": 28
+  },
+  {
+   "label": "ARPG Realistic Poison",
+   "count": 27
+  },
+  {
+   "label": "ARPG Realistic Bloody",
+   "count": 22
+  },
+  {
+   "label": "ARPG Realistic Demon VS Angels",
+   "count": 22
+  },
+  {
+   "label": "ARPG Realistic Ice and Water pack",
+   "count": 22
+  },
+  {
+   "label": "ARPG Realistic Wind Starter Pack",
+   "count": 22
+  },
+  {
+   "label": "ARPG Realistic GroundSlams",
+   "count": 20
+  },
+  {
+   "label": "ARPG Realistic Paladin_Pack",
+   "count": 20
+  }
+ ],
+ "textures": 399,
+ "effects": [
+  {
+   "id": "arpg_arcane_aura",
+   "name": "ARPG_Arcane_Aura",
+   "group": "ARPG Realistic Arcane",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_aura.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_cage",
+   "name": "ARPG_Arcane_Cage",
+   "group": "ARPG Realistic Arcane",
+   "objects": 107,
+   "duration": 9.61,
+   "file": "effects/arpg_arcane_cage.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_circle",
+   "name": "ARPG_Arcane_Circle",
+   "group": "ARPG Realistic Arcane",
+   "objects": 22,
+   "duration": 5.51,
+   "file": "effects/arpg_arcane_circle.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_circles_ground_burst",
+   "name": "ARPG_Arcane_Circles_Ground_Burst",
+   "group": "ARPG Realistic Arcane",
+   "objects": 24,
+   "duration": 6.51,
+   "file": "effects/arpg_arcane_circles_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_cone_burst",
+   "name": "ARPG_Arcane_Cone_Burst",
+   "group": "ARPG Realistic Arcane",
+   "objects": 29,
+   "duration": 5.11,
+   "file": "effects/arpg_arcane_cone_burst.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_curse",
+   "name": "ARPG_Arcane_Curse",
+   "group": "ARPG Realistic Arcane",
+   "objects": 19,
+   "duration": 7.01,
+   "file": "effects/arpg_arcane_curse.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_down_explosion",
+   "name": "ARPG_Arcane_Down_Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 41,
+   "duration": 6.41,
+   "file": "effects/arpg_arcane_down_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_explosion_simple",
+   "name": "ARPG_Arcane_Explosion_Simple",
+   "group": "ARPG Realistic Arcane",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_explosion_simple.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_ground_burst",
+   "name": "ARPG_Arcane_Ground_Burst",
+   "group": "ARPG Realistic Arcane",
+   "objects": 13,
+   "duration": 5.11,
+   "file": "effects/arpg_arcane_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_magic_shield",
+   "name": "ARPG_Arcane_Magic_Shield",
+   "group": "ARPG Realistic Arcane",
+   "objects": 25,
+   "duration": 5.51,
+   "file": "effects/arpg_arcane_magic_shield.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_orb",
+   "name": "ARPG_Arcane_Orb",
+   "group": "ARPG Realistic Arcane",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_orb.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_radial_projectiles",
+   "name": "ARPG_Arcane_Radial_Projectiles",
+   "group": "ARPG Realistic Arcane",
+   "objects": 44,
+   "duration": 5.11,
+   "file": "effects/arpg_arcane_radial_projectiles.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_radial_throw",
+   "name": "ARPG_Arcane_Radial_Throw",
+   "group": "ARPG Realistic Arcane",
+   "objects": 27,
+   "duration": 5.11,
+   "file": "effects/arpg_arcane_radial_throw.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_random_bursts",
+   "name": "ARPG_Arcane_Random_Bursts",
+   "group": "ARPG Realistic Arcane",
+   "objects": 18,
+   "duration": 5.86,
+   "file": "effects/arpg_arcane_random_bursts.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_recharge",
+   "name": "ARPG_Arcane_Recharge",
+   "group": "ARPG Realistic Arcane",
+   "objects": 24,
+   "duration": 5.56,
+   "file": "effects/arpg_arcane_recharge.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_rune_explosion",
+   "name": "ARPG_Arcane_Rune_Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 132,
+   "duration": 6.31,
+   "file": "effects/arpg_arcane_rune_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_rune_mark",
+   "name": "ARPG_Arcane_Rune_Mark",
+   "group": "ARPG Realistic Arcane",
+   "objects": 9,
+   "duration": 5.21,
+   "file": "effects/arpg_arcane_rune_mark.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_spiral_explosion",
+   "name": "ARPG_Arcane_Spiral_Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 37,
+   "duration": 7.91,
+   "file": "effects/arpg_arcane_spiral_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_three_phase_explosion",
+   "name": "ARPG_Arcane_Three_Phase_Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 48,
+   "duration": 7.81,
+   "file": "effects/arpg_arcane_three_phase_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_three_point_explosion",
+   "name": "ARPG_Arcane_Three_Point_Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 76,
+   "duration": 6.01,
+   "file": "effects/arpg_arcane_three_point_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_big_beam",
+   "name": "ARPG_Arcane__Big_Beam",
+   "group": "ARPG Realistic Arcane",
+   "objects": 23,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_big_beam.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_burning_ground",
+   "name": "ARPG_Arcane__Burning_Ground",
+   "group": "ARPG Realistic Arcane",
+   "objects": 6,
+   "duration": 7.11,
+   "file": "effects/arpg_arcane_burning_ground.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_casting_hand_attach",
+   "name": "ARPG_Arcane__Casting_Hand_attach",
+   "group": "ARPG Realistic Arcane",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_casting_hand_attach.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_character_body_fx_light",
+   "name": "ARPG_Arcane__Character_Body_FX_Light",
+   "group": "ARPG Realistic Arcane",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/arpg_arcane_character_body_fx_light.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_character_body_fx_strong",
+   "name": "ARPG_Arcane__Character_Body_FX_Strong",
+   "group": "ARPG Realistic Arcane",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/arpg_arcane_character_body_fx_strong.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_charged_slam",
+   "name": "ARPG_Arcane__Charged_Slam",
+   "group": "ARPG Realistic Arcane",
+   "objects": 41,
+   "duration": 9.51,
+   "file": "effects/arpg_arcane_charged_slam.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_demon_explotion",
+   "name": "ARPG_Arcane__Demon_Explotion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 27,
+   "duration": 7.11,
+   "file": "effects/arpg_arcane_demon_explotion.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_embers",
+   "name": "ARPG_Arcane__Embers",
+   "group": "ARPG Realistic Arcane",
+   "objects": 2,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_embers.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_explotion_cone",
+   "name": "ARPG_Arcane__Explotion_Cone",
+   "group": "ARPG Realistic Arcane",
+   "objects": 10,
+   "duration": 7.11,
+   "file": "effects/arpg_arcane_explotion_cone.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_explotion_nova",
+   "name": "ARPG_Arcane__Explotion_Nova",
+   "group": "ARPG Realistic Arcane",
+   "objects": 15,
+   "duration": 7.11,
+   "file": "effects/arpg_arcane_explotion_nova.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_hit_nova_heavy",
+   "name": "ARPG_Arcane__Hit_Nova_Heavy",
+   "group": "ARPG Realistic Arcane",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_hit_nova_heavy.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_hit_nova_light",
+   "name": "ARPG_Arcane__Hit_Nova_Light",
+   "group": "ARPG Realistic Arcane",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_hit_nova_light.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_hit_slash_heavy",
+   "name": "ARPG_Arcane__Hit_Slash_Heavy",
+   "group": "ARPG Realistic Arcane",
+   "objects": 7,
+   "duration": 5.06,
+   "file": "effects/arpg_arcane_hit_slash_heavy.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_projectile_hit_cone",
+   "name": "ARPG_Arcane__Projectile_Hit_Cone",
+   "group": "ARPG Realistic Arcane",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_projectile_hit_cone.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_projectile_hit_impact",
+   "name": "ARPG_Arcane__Projectile_Hit_Impact",
+   "group": "ARPG Realistic Arcane",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_projectile_hit_impact.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_projectile_muzzle_flash",
+   "name": "ARPG_Arcane__Projectile_Muzzle_Flash",
+   "group": "ARPG Realistic Arcane",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_projectile_muzzle_flash.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_projectile_orb_small",
+   "name": "ARPG_Arcane__Projectile_Orb_small",
+   "group": "ARPG Realistic Arcane",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_arcane_projectile_orb_small.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_shield",
+   "name": "ARPG_Arcane_Shield",
+   "group": "ARPG Realistic Arcane",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_arcane_shield.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_shield_buff",
+   "name": "ARPG_Arcane_Shield_Buff",
+   "group": "ARPG Realistic Arcane",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_arcane_shield_buff.vfx.json"
+  },
+  {
+   "id": "arpg_arcane_shock_calling",
+   "name": "ARPG_Arcane_Shock_Calling",
+   "group": "ARPG Realistic Arcane",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/arpg_arcane_shock_calling.vfx.json"
+  },
+  {
+   "id": "realistic_arcane_magic_brandmine",
+   "name": "Realistic Arcane Magic BrandMine",
+   "group": "ARPG Realistic Arcane",
+   "objects": 28,
+   "duration": 9.01,
+   "file": "effects/realistic_arcane_magic_brandmine.vfx.json"
+  },
+  {
+   "id": "realistic_enigmatic_flux_arcane",
+   "name": "Realistic Enigmatic Flux Arcane",
+   "group": "ARPG Realistic Arcane",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/realistic_enigmatic_flux_arcane.vfx.json"
+  },
+  {
+   "id": "realistic_generic_magic_charge",
+   "name": "Realistic Generic Magic Charge",
+   "group": "ARPG Realistic Arcane",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/realistic_generic_magic_charge.vfx.json"
+  },
+  {
+   "id": "realistic_generic_magic_explosion",
+   "name": "Realistic Generic Magic Explosion",
+   "group": "ARPG Realistic Arcane",
+   "objects": 31,
+   "duration": 5.01,
+   "file": "effects/realistic_generic_magic_explosion.vfx.json"
+  },
+  {
+   "id": "realistic_generic_magic_fizzle",
+   "name": "Realistic Generic Magic Fizzle",
+   "group": "ARPG Realistic Arcane",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/realistic_generic_magic_fizzle.vfx.json"
+  },
+  {
+   "id": "realistic_generic_magic_impact",
+   "name": "Realistic Generic Magic Impact",
+   "group": "ARPG Realistic Arcane",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/realistic_generic_magic_impact.vfx.json"
+  },
+  {
+   "id": "blood_cross_explosions",
+   "name": "Blood_Cross_Explosions",
+   "group": "ARPG Realistic Bloody",
+   "objects": 210,
+   "duration": 6.51,
+   "file": "effects/blood_cross_explosions.vfx.json"
+  },
+  {
+   "id": "blood_crystal_clusters",
+   "name": "Blood_Crystal_Clusters",
+   "group": "ARPG Realistic Bloody",
+   "objects": 43,
+   "duration": 11.51,
+   "file": "effects/blood_crystal_clusters.vfx.json"
+  },
+  {
+   "id": "blood_falling_orb",
+   "name": "Blood_Falling_Orb",
+   "group": "ARPG Realistic Bloody",
+   "objects": 39,
+   "duration": 7.06,
+   "file": "effects/blood_falling_orb.vfx.json"
+  },
+  {
+   "id": "blood_giga_explosion",
+   "name": "Blood_Giga_Explosion",
+   "group": "ARPG Realistic Bloody",
+   "objects": 51,
+   "duration": 11.01,
+   "file": "effects/blood_giga_explosion.vfx.json"
+  },
+  {
+   "id": "blood_rune_activation",
+   "name": "Blood_Rune_Activation",
+   "group": "ARPG Realistic Bloody",
+   "objects": 109,
+   "duration": 8.01,
+   "file": "effects/blood_rune_activation.vfx.json"
+  },
+  {
+   "id": "blood_explosion",
+   "name": "Blood_Explosion",
+   "group": "ARPG Realistic Bloody",
+   "objects": 33,
+   "duration": 6.11,
+   "file": "effects/blood_explosion.vfx.json"
+  },
+  {
+   "id": "blood_orb_nova",
+   "name": "Blood_Orb_Nova",
+   "group": "ARPG Realistic Bloody",
+   "objects": 21,
+   "duration": 6.11,
+   "file": "effects/blood_orb_nova.vfx.json"
+  },
+  {
+   "id": "blood_projectile_rain",
+   "name": "Blood_Projectile_Rain",
+   "group": "ARPG Realistic Bloody",
+   "objects": 18,
+   "duration": 5.31,
+   "file": "effects/blood_projectile_rain.vfx.json"
+  },
+  {
+   "id": "blood_spinning_blades",
+   "name": "Blood_Spinning_Blades",
+   "group": "ARPG Realistic Bloody",
+   "objects": 15,
+   "duration": 5.16,
+   "file": "effects/blood_spinning_blades.vfx.json"
+  },
+  {
+   "id": "blood_sucking_orb",
+   "name": "Blood_Sucking_Orb",
+   "group": "ARPG Realistic Bloody",
+   "objects": 46,
+   "duration": 9.23,
+   "file": "effects/blood_sucking_orb.vfx.json"
+  },
+  {
+   "id": "blood_buff_up",
+   "name": "Blood_Buff_Up",
+   "group": "ARPG Realistic Bloody",
+   "objects": 31,
+   "duration": 5.26,
+   "file": "effects/blood_buff_up.vfx.json"
+  },
+  {
+   "id": "blood_character_fx",
+   "name": "Blood_Character_FX",
+   "group": "ARPG Realistic Bloody",
+   "objects": 13,
+   "duration": 12.01,
+   "file": "effects/blood_character_fx.vfx.json"
+  },
+  {
+   "id": "blood_curse",
+   "name": "Blood_Curse",
+   "group": "ARPG Realistic Bloody",
+   "objects": 18,
+   "duration": 8.01,
+   "file": "effects/blood_curse.vfx.json"
+  },
+  {
+   "id": "blood_curse_debuff",
+   "name": "Blood_Curse_Debuff",
+   "group": "ARPG Realistic Bloody",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/blood_curse_debuff.vfx.json"
+  },
+  {
+   "id": "blood_debuff",
+   "name": "Blood_Debuff",
+   "group": "ARPG Realistic Bloody",
+   "objects": 23,
+   "duration": 6.01,
+   "file": "effects/blood_debuff.vfx.json"
+  },
+  {
+   "id": "blood_frontal_splatter",
+   "name": "Blood_Frontal_Splatter",
+   "group": "ARPG Realistic Bloody",
+   "objects": 7,
+   "duration": 5.16,
+   "file": "effects/blood_frontal_splatter.vfx.json"
+  },
+  {
+   "id": "blood_hit",
+   "name": "Blood_Hit",
+   "group": "ARPG Realistic Bloody",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/blood_hit.vfx.json"
+  },
+  {
+   "id": "blood_magic_energy_loop",
+   "name": "Blood_Magic_Energy_Loop",
+   "group": "ARPG Realistic Bloody",
+   "objects": 20,
+   "duration": 5.11,
+   "file": "effects/blood_magic_energy_loop.vfx.json"
+  },
+  {
+   "id": "blood_orb_loop",
+   "name": "Blood_Orb_loop",
+   "group": "ARPG Realistic Bloody",
+   "objects": 17,
+   "duration": 6.01,
+   "file": "effects/blood_orb_loop.vfx.json"
+  },
+  {
+   "id": "blood_pool_aoe",
+   "name": "Blood_Pool_AoE",
+   "group": "ARPG Realistic Bloody",
+   "objects": 19,
+   "duration": 10.11,
+   "file": "effects/blood_pool_aoe.vfx.json"
+  },
+  {
+   "id": "blood_slash",
+   "name": "Blood_Slash",
+   "group": "ARPG Realistic Bloody",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/blood_slash.vfx.json"
+  },
+  {
+   "id": "blood_stab_forward",
+   "name": "Blood_Stab_Forward",
+   "group": "ARPG Realistic Bloody",
+   "objects": 24,
+   "duration": 5.21,
+   "file": "effects/blood_stab_forward.vfx.json"
+  },
+  {
+   "id": "bonesspikes",
+   "name": "BonesSpikes",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 45,
+   "duration": 8.01,
+   "file": "effects/bonesspikes.vfx.json"
+  },
+  {
+   "id": "bonesstorm",
+   "name": "BonesStorm",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 15,
+   "duration": 5.01,
+   "file": "effects/bonesstorm.vfx.json"
+  },
+  {
+   "id": "bonesstorm_off",
+   "name": "BonesStorm_Off",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/bonesstorm_off.vfx.json"
+  },
+  {
+   "id": "necro_mine",
+   "name": "Necro_Mine",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 12,
+   "duration": 5.15,
+   "file": "effects/necro_mine.vfx.json"
+  },
+  {
+   "id": "necro_mine_explotion",
+   "name": "Necro_Mine_Explotion",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 24,
+   "duration": 5.01,
+   "file": "effects/necro_mine_explotion.vfx.json"
+  },
+  {
+   "id": "necro_skullburst",
+   "name": "Necro_SkullBurst",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 33,
+   "duration": 8.16,
+   "file": "effects/necro_skullburst.vfx.json"
+  },
+  {
+   "id": "necroprison",
+   "name": "NecroPrison",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/necroprison.vfx.json"
+  },
+  {
+   "id": "necroprison_off",
+   "name": "NecroPrison_Off",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/necroprison_off.vfx.json"
+  },
+  {
+   "id": "necrorain",
+   "name": "NecroRain",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 26,
+   "duration": 8.11,
+   "file": "effects/necrorain.vfx.json"
+  },
+  {
+   "id": "necroraybeam",
+   "name": "NecroRayBeam",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 35,
+   "duration": 5.61,
+   "file": "effects/necroraybeam.vfx.json"
+  },
+  {
+   "id": "necroshield",
+   "name": "NecroShield",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 15,
+   "duration": 5.51,
+   "file": "effects/necroshield.vfx.json"
+  },
+  {
+   "id": "projectile_hit_1",
+   "name": "Projectile_Hit_1",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_1.vfx.json"
+  },
+  {
+   "id": "projectile_hit_2",
+   "name": "Projectile_Hit_2",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_2.vfx.json"
+  },
+  {
+   "id": "scythe_slash",
+   "name": "Scythe_SLASH",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 14,
+   "duration": 5.06,
+   "file": "effects/scythe_slash.vfx.json"
+  },
+  {
+   "id": "scythe_spin",
+   "name": "Scythe_Spin",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 13,
+   "duration": 5.06,
+   "file": "effects/scythe_spin.vfx.json"
+  },
+  {
+   "id": "scythe_throw",
+   "name": "Scythe_Throw",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 12,
+   "duration": 5.51,
+   "file": "effects/scythe_throw.vfx.json"
+  },
+  {
+   "id": "skulls_rotation",
+   "name": "Skulls_Rotation",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 26,
+   "duration": 2,
+   "file": "effects/skulls_rotation.vfx.json"
+  },
+  {
+   "id": "spikelines",
+   "name": "SpikeLines",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 45,
+   "duration": 8.21,
+   "file": "effects/spikelines.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_lunge",
+   "name": "ARPG_Necromancy_Lunge",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_necromancy_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_overwhelmingbuff",
+   "name": "ARPG_Necromancy_OverwhelmingBuff",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_overwhelmingbuff.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_poweredupbuff",
+   "name": "ARPG_Necromancy_PoweredUpBuff",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_poweredupbuff.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_pulsingfield",
+   "name": "ARPG_Necromancy_PulsingField",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_pulsingfield.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_shield",
+   "name": "ARPG_Necromancy_Shield",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_shield.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_shield_buff",
+   "name": "ARPG_Necromancy_Shield_Buff",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_necromancy_shield_buff.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_shieldburst",
+   "name": "ARPG_Necromancy_ShieldBurst",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 9,
+   "duration": 5.11,
+   "file": "effects/arpg_necromancy_shieldburst.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_shock_calling",
+   "name": "ARPG_Necromancy_Shock_Calling",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_shock_calling.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_skybloom",
+   "name": "ARPG_Necromancy_SkyBloom",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 23,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_skybloom.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_smokeblast",
+   "name": "ARPG_Necromancy_SmokeBlast",
+   "group": "ARPG Realistic Bonemist",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_smokeblast.vfx.json"
+  },
+  {
+   "id": "arpg_blood_circleofconviction",
+   "name": "ARPG_Blood_CircleOfConviction",
+   "group": "ARPG Realistic Crimson",
+   "objects": 22,
+   "duration": 5.81,
+   "file": "effects/arpg_blood_circleofconviction.vfx.json"
+  },
+  {
+   "id": "arpg_blood_circularshockwave",
+   "name": "ARPG_Blood_CircularShockwave",
+   "group": "ARPG Realistic Crimson",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_circularshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_blood_elementalsnap",
+   "name": "ARPG_Blood_ElementalSnap",
+   "group": "ARPG Realistic Crimson",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_elementalsnap.vfx.json"
+  },
+  {
+   "id": "arpg_blood_empoweringbuildup",
+   "name": "ARPG_Blood_EmpoweringBuildup",
+   "group": "ARPG Realistic Crimson",
+   "objects": 11,
+   "duration": 5.36,
+   "file": "effects/arpg_blood_empoweringbuildup.vfx.json"
+  },
+  {
+   "id": "arpg_blood_empoweringwave",
+   "name": "ARPG_Blood_EmpoweringWave",
+   "group": "ARPG Realistic Crimson",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_empoweringwave.vfx.json"
+  },
+  {
+   "id": "arpg_blood_flamingpillar",
+   "name": "ARPG_Blood_FlamingPillar",
+   "group": "ARPG Realistic Crimson",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_flamingpillar.vfx.json"
+  },
+  {
+   "id": "arpg_blood_flashlightning",
+   "name": "ARPG_Blood_FlashLightning",
+   "group": "ARPG Realistic Crimson",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_flashlightning.vfx.json"
+  },
+  {
+   "id": "arpg_blood_ground_burst",
+   "name": "ARPG_Blood_Ground_Burst",
+   "group": "ARPG Realistic Crimson",
+   "objects": 24,
+   "duration": 5.81,
+   "file": "effects/arpg_blood_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_blood_ground_slash_cut",
+   "name": "ARPG_Blood_Ground_Slash_Cut",
+   "group": "ARPG Realistic Crimson",
+   "objects": 27,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_ground_slash_cut.vfx.json"
+  },
+  {
+   "id": "arpg_blood_groundaoemagic",
+   "name": "ARPG_Blood_GroundAOEMagic",
+   "group": "ARPG Realistic Crimson",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_groundaoemagic.vfx.json"
+  },
+  {
+   "id": "arpg_blood_lightningwrath",
+   "name": "ARPG_Blood_LightningWrath",
+   "group": "ARPG Realistic Crimson",
+   "objects": 18,
+   "duration": 5.14,
+   "file": "effects/arpg_blood_lightningwrath.vfx.json"
+  },
+  {
+   "id": "arpg_blood_lunge",
+   "name": "ARPG_Blood_Lunge",
+   "group": "ARPG Realistic Crimson",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_blood_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_blood_magicpuncture",
+   "name": "ARPG_Blood_MagicPuncture",
+   "group": "ARPG Realistic Crimson",
+   "objects": 28,
+   "duration": 5.21,
+   "file": "effects/arpg_blood_magicpuncture.vfx.json"
+  },
+  {
+   "id": "arpg_blood_magicsnap",
+   "name": "ARPG_Blood_MagicSnap",
+   "group": "ARPG Realistic Crimson",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_magicsnap.vfx.json"
+  },
+  {
+   "id": "arpg_blood_overwhelmingbuff",
+   "name": "ARPG_Blood_OverwhelmingBuff",
+   "group": "ARPG Realistic Crimson",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_overwhelmingbuff.vfx.json"
+  },
+  {
+   "id": "arpg_blood_poweredupbuff",
+   "name": "ARPG_Blood_PoweredUpBuff",
+   "group": "ARPG Realistic Crimson",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_poweredupbuff.vfx.json"
+  },
+  {
+   "id": "arpg_blood_protection_shockwave",
+   "name": "ARPG_Blood_Protection_Shockwave",
+   "group": "ARPG Realistic Crimson",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_protection_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_blood_pulsingfield",
+   "name": "ARPG_Blood_PulsingField",
+   "group": "ARPG Realistic Crimson",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_pulsingfield.vfx.json"
+  },
+  {
+   "id": "arpg_blood_riffingshockwave",
+   "name": "ARPG_Blood_RiffingShockwave",
+   "group": "ARPG Realistic Crimson",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_riffingshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_blood_shield",
+   "name": "ARPG_Blood_Shield",
+   "group": "ARPG Realistic Crimson",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_shield.vfx.json"
+  },
+  {
+   "id": "arpg_blood_shield_buff",
+   "name": "ARPG_Blood_Shield_Buff",
+   "group": "ARPG Realistic Crimson",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_blood_shield_buff.vfx.json"
+  },
+  {
+   "id": "arpg_blood_shieldburst",
+   "name": "ARPG_Blood_ShieldBurst",
+   "group": "ARPG Realistic Crimson",
+   "objects": 9,
+   "duration": 5.11,
+   "file": "effects/arpg_blood_shieldburst.vfx.json"
+  },
+  {
+   "id": "arpg_blood_shock_calling",
+   "name": "ARPG_Blood_Shock_Calling",
+   "group": "ARPG Realistic Crimson",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_shock_calling.vfx.json"
+  },
+  {
+   "id": "arpg_blood_skybloom",
+   "name": "ARPG_Blood_SkyBloom",
+   "group": "ARPG Realistic Crimson",
+   "objects": 23,
+   "duration": 5.51,
+   "file": "effects/arpg_blood_skybloom.vfx.json"
+  },
+  {
+   "id": "arpg_blood_smokeblast",
+   "name": "ARPG_Blood_SmokeBlast",
+   "group": "ARPG Realistic Crimson",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_blood_smokeblast.vfx.json"
+  },
+  {
+   "id": "bloody_ground_ritual",
+   "name": "Bloody Ground Ritual",
+   "group": "ARPG Realistic Crimson",
+   "objects": 13,
+   "duration": 8.51,
+   "file": "effects/bloody_ground_ritual.vfx.json"
+  },
+  {
+   "id": "crimsom_bloom",
+   "name": "Crimsom Bloom",
+   "group": "ARPG Realistic Crimson",
+   "objects": 18,
+   "duration": 11.19,
+   "file": "effects/crimsom_bloom.vfx.json"
+  },
+  {
+   "id": "crimson_buff",
+   "name": "Crimson Buff",
+   "group": "ARPG Realistic Crimson",
+   "objects": 20,
+   "duration": 5.51,
+   "file": "effects/crimson_buff.vfx.json"
+  },
+  {
+   "id": "crimson_cage",
+   "name": "Crimson Cage",
+   "group": "ARPG Realistic Crimson",
+   "objects": 21,
+   "duration": 8.88,
+   "file": "effects/crimson_cage.vfx.json"
+  },
+  {
+   "id": "crimson_clogs",
+   "name": "Crimson Clogs",
+   "group": "ARPG Realistic Crimson",
+   "objects": 34,
+   "duration": 8.48,
+   "file": "effects/crimson_clogs.vfx.json"
+  },
+  {
+   "id": "crimson_diamond",
+   "name": "Crimson Diamond",
+   "group": "ARPG Realistic Crimson",
+   "objects": 56,
+   "duration": 11.22,
+   "file": "effects/crimson_diamond.vfx.json"
+  },
+  {
+   "id": "crimson_egg",
+   "name": "Crimson Egg",
+   "group": "ARPG Realistic Crimson",
+   "objects": 43,
+   "duration": 13.14,
+   "file": "effects/crimson_egg.vfx.json"
+  },
+  {
+   "id": "crimson_pain",
+   "name": "Crimson Pain",
+   "group": "ARPG Realistic Crimson",
+   "objects": 50,
+   "duration": 9.21,
+   "file": "effects/crimson_pain.vfx.json"
+  },
+  {
+   "id": "crimson_pool_pop",
+   "name": "Crimson Pool Pop",
+   "group": "ARPG Realistic Crimson",
+   "objects": 21,
+   "duration": 7.01,
+   "file": "effects/crimson_pool_pop.vfx.json"
+  },
+  {
+   "id": "crimson_slam",
+   "name": "Crimson Slam",
+   "group": "ARPG Realistic Crimson",
+   "objects": 53,
+   "duration": 9.34,
+   "file": "effects/crimson_slam.vfx.json"
+  },
+  {
+   "id": "crimson_sphere",
+   "name": "Crimson Sphere",
+   "group": "ARPG Realistic Crimson",
+   "objects": 39,
+   "duration": 7.03,
+   "file": "effects/crimson_sphere.vfx.json"
+  },
+  {
+   "id": "crimson_trifecta",
+   "name": "Crimson Trifecta",
+   "group": "ARPG Realistic Crimson",
+   "objects": 60,
+   "duration": 8.26,
+   "file": "effects/crimson_trifecta.vfx.json"
+  },
+  {
+   "id": "crimson_vein",
+   "name": "Crimson Vein",
+   "group": "ARPG Realistic Crimson",
+   "objects": 50,
+   "duration": 11.22,
+   "file": "effects/crimson_vein.vfx.json"
+  },
+  {
+   "id": "deathice_arenarainspikescombo",
+   "name": "DeathIce_ArenaRainSpikesCombo",
+   "group": "ARPG Realistic Deathice",
+   "objects": 35,
+   "duration": 8.01,
+   "file": "effects/deathice_arenarainspikescombo.vfx.json"
+  },
+  {
+   "id": "deathice_buff_area",
+   "name": "DeathIce_Buff_area",
+   "group": "ARPG Realistic Deathice",
+   "objects": 22,
+   "duration": 5.82,
+   "file": "effects/deathice_buff_area.vfx.json"
+  },
+  {
+   "id": "deathice_charge_power",
+   "name": "DeathIce_Charge_power",
+   "group": "ARPG Realistic Deathice",
+   "objects": 28,
+   "duration": 7.61,
+   "file": "effects/deathice_charge_power.vfx.json"
+  },
+  {
+   "id": "deathice_charging",
+   "name": "DeathIce_Charging",
+   "group": "ARPG Realistic Deathice",
+   "objects": 13,
+   "duration": 5.34,
+   "file": "effects/deathice_charging.vfx.json"
+  },
+  {
+   "id": "deathice_conefrezing",
+   "name": "DeathIce_ConeFrezing",
+   "group": "ARPG Realistic Deathice",
+   "objects": 19,
+   "duration": 5.01,
+   "file": "effects/deathice_conefrezing.vfx.json"
+  },
+  {
+   "id": "deathice_freezyarea",
+   "name": "DeathIce_FreezyArea",
+   "group": "ARPG Realistic Deathice",
+   "objects": 13,
+   "duration": 10.01,
+   "file": "effects/deathice_freezyarea.vfx.json"
+  },
+  {
+   "id": "deathice_frezzingfire",
+   "name": "DeathIce_FrezzingFire",
+   "group": "ARPG Realistic Deathice",
+   "objects": 9,
+   "duration": 5.47,
+   "file": "effects/deathice_frezzingfire.vfx.json"
+  },
+  {
+   "id": "deathice_frozen_dome",
+   "name": "DeathIce_Frozen_Dome",
+   "group": "ARPG Realistic Deathice",
+   "objects": 32,
+   "duration": 11.1,
+   "file": "effects/deathice_frozen_dome.vfx.json"
+  },
+  {
+   "id": "deathice_ground_burst",
+   "name": "DeathIce_Ground_Burst",
+   "group": "ARPG Realistic Deathice",
+   "objects": 36,
+   "duration": 5.81,
+   "file": "effects/deathice_ground_burst.vfx.json"
+  },
+  {
+   "id": "deathice_hit",
+   "name": "DeathIce_Hit",
+   "group": "ARPG Realistic Deathice",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/deathice_hit.vfx.json"
+  },
+  {
+   "id": "deathice_hit_radial",
+   "name": "DeathIce_Hit_Radial",
+   "group": "ARPG Realistic Deathice",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/deathice_hit_radial.vfx.json"
+  },
+  {
+   "id": "deathice_hit_slash",
+   "name": "DeathIce_Hit_Slash",
+   "group": "ARPG Realistic Deathice",
+   "objects": 9,
+   "duration": 5.06,
+   "file": "effects/deathice_hit_slash.vfx.json"
+  },
+  {
+   "id": "deathice_iceboulder",
+   "name": "DeathIce_IceBoulder",
+   "group": "ARPG Realistic Deathice",
+   "objects": 26,
+   "duration": 5.34,
+   "file": "effects/deathice_iceboulder.vfx.json"
+  },
+  {
+   "id": "deathice_icesphere_impact",
+   "name": "DeathIce_IceSphere_Impact",
+   "group": "ARPG Realistic Deathice",
+   "objects": 36,
+   "duration": 7.03,
+   "file": "effects/deathice_icesphere_impact.vfx.json"
+  },
+  {
+   "id": "deathice_projetils",
+   "name": "DeathIce_Projetils",
+   "group": "ARPG Realistic Deathice",
+   "objects": 28,
+   "duration": 5.51,
+   "file": "effects/deathice_projetils.vfx.json"
+  },
+  {
+   "id": "deathice_runebuffarea",
+   "name": "DeathIce_RuneBuffArea",
+   "group": "ARPG Realistic Deathice",
+   "objects": 26,
+   "duration": 6.06,
+   "file": "effects/deathice_runebuffarea.vfx.json"
+  },
+  {
+   "id": "deathice_shiny_impact",
+   "name": "DeathIce_Shiny_Impact",
+   "group": "ARPG Realistic Deathice",
+   "objects": 53,
+   "duration": 8.98,
+   "file": "effects/deathice_shiny_impact.vfx.json"
+  },
+  {
+   "id": "deathice_tripleconefrezing",
+   "name": "DeathIce_TripleConeFrezing",
+   "group": "ARPG Realistic Deathice",
+   "objects": 91,
+   "duration": 6.61,
+   "file": "effects/deathice_tripleconefrezing.vfx.json"
+  },
+  {
+   "id": "arpg_ice_circleofconviction",
+   "name": "ARPG_Ice_CircleOfConviction",
+   "group": "ARPG Realistic Deathice",
+   "objects": 22,
+   "duration": 5.81,
+   "file": "effects/arpg_ice_circleofconviction.vfx.json"
+  },
+  {
+   "id": "arpg_ice_circularshockwave",
+   "name": "ARPG_Ice_CircularShockwave",
+   "group": "ARPG Realistic Deathice",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_circularshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_ice_elementalsnap",
+   "name": "ARPG_Ice_ElementalSnap",
+   "group": "ARPG Realistic Deathice",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_elementalsnap.vfx.json"
+  },
+  {
+   "id": "arpg_ice_empoweringbuildup",
+   "name": "ARPG_Ice_EmpoweringBuildup",
+   "group": "ARPG Realistic Deathice",
+   "objects": 11,
+   "duration": 5.36,
+   "file": "effects/arpg_ice_empoweringbuildup.vfx.json"
+  },
+  {
+   "id": "arpg_ice_empoweringwave",
+   "name": "ARPG_Ice_EmpoweringWave",
+   "group": "ARPG Realistic Deathice",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_empoweringwave.vfx.json"
+  },
+  {
+   "id": "arpg_ice_flamingpillar",
+   "name": "ARPG_Ice_FlamingPillar",
+   "group": "ARPG Realistic Deathice",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_flamingpillar.vfx.json"
+  },
+  {
+   "id": "arpg_ice_flashlightning",
+   "name": "ARPG_Ice_FlashLightning",
+   "group": "ARPG Realistic Deathice",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_flashlightning.vfx.json"
+  },
+  {
+   "id": "arpg_ice_ground_burst",
+   "name": "ARPG_Ice_Ground_Burst",
+   "group": "ARPG Realistic Deathice",
+   "objects": 24,
+   "duration": 5.81,
+   "file": "effects/arpg_ice_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_ice_ground_slash_cut",
+   "name": "ARPG_Ice_Ground_Slash_Cut",
+   "group": "ARPG Realistic Deathice",
+   "objects": 27,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_ground_slash_cut.vfx.json"
+  },
+  {
+   "id": "arpg_ice_groundaoemagic",
+   "name": "ARPG_Ice_GroundAOEMagic",
+   "group": "ARPG Realistic Deathice",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_groundaoemagic.vfx.json"
+  },
+  {
+   "id": "arpg_ice_lightningwrath",
+   "name": "ARPG_Ice_LightningWrath",
+   "group": "ARPG Realistic Deathice",
+   "objects": 18,
+   "duration": 5.14,
+   "file": "effects/arpg_ice_lightningwrath.vfx.json"
+  },
+  {
+   "id": "arpg_ice_lunge",
+   "name": "ARPG_Ice_Lunge",
+   "group": "ARPG Realistic Deathice",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_ice_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_ice_magicpuncture",
+   "name": "ARPG_Ice_MagicPuncture",
+   "group": "ARPG Realistic Deathice",
+   "objects": 28,
+   "duration": 5.21,
+   "file": "effects/arpg_ice_magicpuncture.vfx.json"
+  },
+  {
+   "id": "arpg_ice_magicsnap",
+   "name": "ARPG_Ice_MagicSnap",
+   "group": "ARPG Realistic Deathice",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_magicsnap.vfx.json"
+  },
+  {
+   "id": "arpg_ice_overwhelmingbuff",
+   "name": "ARPG_Ice_OverwhelmingBuff",
+   "group": "ARPG Realistic Deathice",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_overwhelmingbuff.vfx.json"
+  },
+  {
+   "id": "arpg_ice_poweredupbuff",
+   "name": "ARPG_Ice_PoweredUpBuff",
+   "group": "ARPG Realistic Deathice",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_poweredupbuff.vfx.json"
+  },
+  {
+   "id": "arpg_ice_protection_shockwave",
+   "name": "ARPG_Ice_Protection_Shockwave",
+   "group": "ARPG Realistic Deathice",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_protection_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_ice_pulsingfield",
+   "name": "ARPG_Ice_PulsingField",
+   "group": "ARPG Realistic Deathice",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_pulsingfield.vfx.json"
+  },
+  {
+   "id": "arpg_ice_riffingshockwave",
+   "name": "ARPG_Ice_RiffingShockwave",
+   "group": "ARPG Realistic Deathice",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_ice_riffingshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_ice_skybloom",
+   "name": "ARPG_Ice_SkyBloom",
+   "group": "ARPG Realistic Deathice",
+   "objects": 23,
+   "duration": 5.51,
+   "file": "effects/arpg_ice_skybloom.vfx.json"
+  },
+  {
+   "id": "aoe_strike_holy",
+   "name": "AoE_Strike_Holy",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 62,
+   "duration": 9.01,
+   "file": "effects/aoe_strike_holy.vfx.json"
+  },
+  {
+   "id": "demon_spear_attack",
+   "name": "Demon_Spear_Attack",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 88,
+   "duration": 9.01,
+   "file": "effects/demon_spear_attack.vfx.json"
+  },
+  {
+   "id": "demonic_orb",
+   "name": "Demonic_Orb",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 102,
+   "duration": 13.51,
+   "file": "effects/demonic_orb.vfx.json"
+  },
+  {
+   "id": "holy_buff_crystal",
+   "name": "Holy_Buff_Crystal",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 41,
+   "duration": 10.01,
+   "file": "effects/holy_buff_crystal.vfx.json"
+  },
+  {
+   "id": "rune_multi_impact",
+   "name": "Rune_Multi_Impact",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 97,
+   "duration": 8.01,
+   "file": "effects/rune_multi_impact.vfx.json"
+  },
+  {
+   "id": "demon_explotion",
+   "name": "Demon_Explotion",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 27,
+   "duration": 7.11,
+   "file": "effects/demon_explotion.vfx.json"
+  },
+  {
+   "id": "demon_runic_explotion",
+   "name": "Demon_Runic_Explotion",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 62,
+   "duration": 7.01,
+   "file": "effects/demon_runic_explotion.vfx.json"
+  },
+  {
+   "id": "geometric_shield",
+   "name": "Geometric_Shield",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 17,
+   "duration": 10.01,
+   "file": "effects/geometric_shield.vfx.json"
+  },
+  {
+   "id": "holy_buff_crystals_aoe",
+   "name": "Holy_Buff_Crystals_AoE",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 281,
+   "duration": 10.01,
+   "file": "effects/holy_buff_crystals_aoe.vfx.json"
+  },
+  {
+   "id": "holy_ground_fx",
+   "name": "Holy_Ground_fx",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 13,
+   "duration": 10.01,
+   "file": "effects/holy_ground_fx.vfx.json"
+  },
+  {
+   "id": "holy_ground_fx_1",
+   "name": "Holy_Ground_FX 1",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 15,
+   "duration": 10.01,
+   "file": "effects/holy_ground_fx_1.vfx.json"
+  },
+  {
+   "id": "holy_telegraphed_explotion",
+   "name": "Holy_Telegraphed_Explotion",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 52,
+   "duration": 7.01,
+   "file": "effects/holy_telegraphed_explotion.vfx.json"
+  },
+  {
+   "id": "demon_aura",
+   "name": "Demon_Aura",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 15,
+   "duration": 10.01,
+   "file": "effects/demon_aura.vfx.json"
+  },
+  {
+   "id": "demon_buff_fx",
+   "name": "Demon_Buff_FX",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 18,
+   "duration": 11.01,
+   "file": "effects/demon_buff_fx.vfx.json"
+  },
+  {
+   "id": "demon_hit",
+   "name": "Demon_Hit",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/demon_hit.vfx.json"
+  },
+  {
+   "id": "demon_slash",
+   "name": "Demon_Slash",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/demon_slash.vfx.json"
+  },
+  {
+   "id": "demon_trail",
+   "name": "Demon_Trail",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 17,
+   "duration": 20.01,
+   "file": "effects/demon_trail.vfx.json"
+  },
+  {
+   "id": "holy_aura",
+   "name": "Holy_Aura",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 14,
+   "duration": 10.01,
+   "file": "effects/holy_aura.vfx.json"
+  },
+  {
+   "id": "holy_buff_fx",
+   "name": "Holy_Buff_FX",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 17,
+   "duration": 10.01,
+   "file": "effects/holy_buff_fx.vfx.json"
+  },
+  {
+   "id": "holy_hit",
+   "name": "Holy_Hit",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/holy_hit.vfx.json"
+  },
+  {
+   "id": "holy_slash",
+   "name": "Holy_Slash",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/holy_slash.vfx.json"
+  },
+  {
+   "id": "holy_trail",
+   "name": "Holy_Trail",
+   "group": "ARPG Realistic Demon VS Angels",
+   "objects": 19,
+   "duration": 20.01,
+   "file": "effects/holy_trail.vfx.json"
+  },
+  {
+   "id": "big_falling_rock",
+   "name": "Big Falling Rock",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 43,
+   "duration": 7.1,
+   "file": "effects/big_falling_rock.vfx.json"
+  },
+  {
+   "id": "fissure",
+   "name": "Fissure",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 44,
+   "duration": 7.01,
+   "file": "effects/fissure.vfx.json"
+  },
+  {
+   "id": "magic_rock_pulses",
+   "name": "Magic Rock Pulses",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 40,
+   "duration": 6.71,
+   "file": "effects/magic_rock_pulses.vfx.json"
+  },
+  {
+   "id": "rock_spike_aftershock",
+   "name": "Rock Spike Aftershock",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 82,
+   "duration": 8.01,
+   "file": "effects/rock_spike_aftershock.vfx.json"
+  },
+  {
+   "id": "triple_shock_slam",
+   "name": "Triple Shock Slam",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 61,
+   "duration": 6.01,
+   "file": "effects/triple_shock_slam.vfx.json"
+  },
+  {
+   "id": "arpg_earth_empoweringwave",
+   "name": "ARPG_Earth_EmpoweringWave",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_earth_empoweringwave.vfx.json"
+  },
+  {
+   "id": "arpg_earth_lunge",
+   "name": "ARPG_Earth_Lunge",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_earth_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_earth_magicpuncture",
+   "name": "ARPG_Earth_MagicPuncture",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 28,
+   "duration": 5.21,
+   "file": "effects/arpg_earth_magicpuncture.vfx.json"
+  },
+  {
+   "id": "arpg_earth_protection_shockwave",
+   "name": "ARPG_Earth_Protection_Shockwave",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_earth_protection_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_earth_riffingshockwave",
+   "name": "ARPG_Earth_RiffingShockwave",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_earth_riffingshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_earth_shield",
+   "name": "ARPG_Earth_Shield",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_earth_shield.vfx.json"
+  },
+  {
+   "id": "arpg_earth_shield_buff",
+   "name": "ARPG_Earth_Shield_Buff",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_earth_shield_buff.vfx.json"
+  },
+  {
+   "id": "arpg_earth_shieldburst",
+   "name": "ARPG_Earth_ShieldBurst",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 9,
+   "duration": 5.11,
+   "file": "effects/arpg_earth_shieldburst.vfx.json"
+  },
+  {
+   "id": "rock_cluster_explosions",
+   "name": "Rock Cluster Explosions",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 46,
+   "duration": 7.06,
+   "file": "effects/rock_cluster_explosions.vfx.json"
+  },
+  {
+   "id": "rock_pulsing_wall",
+   "name": "Rock Pulsing Wall",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 24,
+   "duration": 5.01,
+   "file": "effects/rock_pulsing_wall.vfx.json"
+  },
+  {
+   "id": "rock_shield",
+   "name": "Rock Shield",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 24,
+   "duration": 10.11,
+   "file": "effects/rock_shield.vfx.json"
+  },
+  {
+   "id": "stone_cage_aoe",
+   "name": "Stone Cage AoE",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 32,
+   "duration": 7.01,
+   "file": "effects/stone_cage_aoe.vfx.json"
+  },
+  {
+   "id": "sunder",
+   "name": "Sunder",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 81,
+   "duration": 5.61,
+   "file": "effects/sunder.vfx.json"
+  },
+  {
+   "id": "character_aura",
+   "name": "Character Aura",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 10,
+   "duration": 6.16,
+   "file": "effects/character_aura.vfx.json"
+  },
+  {
+   "id": "earth_buff_up",
+   "name": "Earth Buff Up",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 35,
+   "duration": 5.26,
+   "file": "effects/earth_buff_up.vfx.json"
+  },
+  {
+   "id": "magic_floating_rock",
+   "name": "Magic Floating Rock",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 13,
+   "duration": 10.16,
+   "file": "effects/magic_floating_rock.vfx.json"
+  },
+  {
+   "id": "rock_avalanche",
+   "name": "Rock Avalanche",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/rock_avalanche.vfx.json"
+  },
+  {
+   "id": "shockwave_ground",
+   "name": "Shockwave Ground",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 29,
+   "duration": 10.11,
+   "file": "effects/shockwave_ground.vfx.json"
+  },
+  {
+   "id": "simple_earth_vortex",
+   "name": "Simple Earth Vortex",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 19,
+   "duration": 10.11,
+   "file": "effects/simple_earth_vortex.vfx.json"
+  },
+  {
+   "id": "small_frontal_attack",
+   "name": "Small Frontal Attack",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 29,
+   "duration": 5.16,
+   "file": "effects/small_frontal_attack.vfx.json"
+  },
+  {
+   "id": "small_frontal_spike",
+   "name": "Small Frontal Spike",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 29,
+   "duration": 7.01,
+   "file": "effects/small_frontal_spike.vfx.json"
+  },
+  {
+   "id": "small_slam",
+   "name": "Small Slam",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 19,
+   "duration": 5.11,
+   "file": "effects/small_slam.vfx.json"
+  },
+  {
+   "id": "tectonic_slam",
+   "name": "Tectonic Slam",
+   "group": "ARPG Realistic Earth Bending",
+   "objects": 26,
+   "duration": 5.11,
+   "file": "effects/tectonic_slam.vfx.json"
+  },
+  {
+   "id": "explotion_cone",
+   "name": "Explotion_Cone",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 7.11,
+   "file": "effects/explotion_cone.vfx.json"
+  },
+  {
+   "id": "explotion_cone_green",
+   "name": "Explotion_Cone_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 6.11,
+   "file": "effects/explotion_cone_green.vfx.json"
+  },
+  {
+   "id": "explotion_nova",
+   "name": "Explotion_Nova",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 15,
+   "duration": 7.11,
+   "file": "effects/explotion_nova.vfx.json"
+  },
+  {
+   "id": "explotion_nova_green",
+   "name": "Explotion_Nova_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 15,
+   "duration": 7.11,
+   "file": "effects/explotion_nova_green.vfx.json"
+  },
+  {
+   "id": "character_aura_light_green",
+   "name": "Character_Aura_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 10.01,
+   "file": "effects/character_aura_light_green.vfx.json"
+  },
+  {
+   "id": "character_aura_strong_green",
+   "name": "Character_Aura_Strong_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_aura_strong_green.vfx.json"
+  },
+  {
+   "id": "character_body_fx_light_green",
+   "name": "Character_Body_FX_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_light_green.vfx.json"
+  },
+  {
+   "id": "character_body_fx_strong_green",
+   "name": "Character_Body_FX_Strong_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_strong_green.vfx.json"
+  },
+  {
+   "id": "character_aura_light",
+   "name": "Character_Aura_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 10.01,
+   "file": "effects/character_aura_light.vfx.json"
+  },
+  {
+   "id": "character_aura_strong",
+   "name": "Character_Aura_Strong",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_aura_strong.vfx.json"
+  },
+  {
+   "id": "character_body_fx_light",
+   "name": "Character_Body_FX_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_light.vfx.json"
+  },
+  {
+   "id": "character_body_fx_strong",
+   "name": "Character_Body_FX_Strong",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_strong.vfx.json"
+  },
+  {
+   "id": "big_beam",
+   "name": "Big_Beam",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 23,
+   "duration": 5.01,
+   "file": "effects/big_beam.vfx.json"
+  },
+  {
+   "id": "big_beam_green",
+   "name": "Big_Beam_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 22,
+   "duration": 5.01,
+   "file": "effects/big_beam_green.vfx.json"
+  },
+  {
+   "id": "charged_flamethrower",
+   "name": "Charged_FlameThrower",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 16,
+   "duration": 7.51,
+   "file": "effects/charged_flamethrower.vfx.json"
+  },
+  {
+   "id": "charged_flamethrower_green",
+   "name": "Charged_FlameThrower_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 14,
+   "duration": 7.51,
+   "file": "effects/charged_flamethrower_green.vfx.json"
+  },
+  {
+   "id": "charged_slam",
+   "name": "Charged_Slam",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 41,
+   "duration": 9.51,
+   "file": "effects/charged_slam.vfx.json"
+  },
+  {
+   "id": "charged_slam_green",
+   "name": "Charged_Slam_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 41,
+   "duration": 9.51,
+   "file": "effects/charged_slam_green.vfx.json"
+  },
+  {
+   "id": "orb_explotions",
+   "name": "Orb_Explotions",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 147,
+   "duration": 12.51,
+   "file": "effects/orb_explotions.vfx.json"
+  },
+  {
+   "id": "orb_explotions_green",
+   "name": "Orb_Explotions_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 148,
+   "duration": 12.51,
+   "file": "effects/orb_explotions_green.vfx.json"
+  },
+  {
+   "id": "portal_fx",
+   "name": "Portal_FX",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 44,
+   "duration": 6.51,
+   "file": "effects/portal_fx.vfx.json"
+  },
+  {
+   "id": "portal_fx_green",
+   "name": "Portal_FX_Green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 44,
+   "duration": 6.51,
+   "file": "effects/portal_fx_green.vfx.json"
+  },
+  {
+   "id": "rune_aoe",
+   "name": "Rune_Aoe",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 41,
+   "duration": 9.01,
+   "file": "effects/rune_aoe.vfx.json"
+  },
+  {
+   "id": "rune_aoe_green",
+   "name": "Rune_Aoe_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 41,
+   "duration": 9.01,
+   "file": "effects/rune_aoe_green.vfx.json"
+  },
+  {
+   "id": "sunder_cone",
+   "name": "Sunder_Cone",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/sunder_cone.vfx.json"
+  },
+  {
+   "id": "sunder_cone_green",
+   "name": "Sunder_Cone_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/sunder_cone_green.vfx.json"
+  },
+  {
+   "id": "burning_ground_green",
+   "name": "Burning_Ground_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 7.11,
+   "file": "effects/burning_ground_green.vfx.json"
+  },
+  {
+   "id": "embers_green",
+   "name": "Embers_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 2,
+   "duration": 5.01,
+   "file": "effects/embers_green.vfx.json"
+  },
+  {
+   "id": "simple_flames_green",
+   "name": "Simple_Flames_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 4,
+   "duration": 5.01,
+   "file": "effects/simple_flames_green.vfx.json"
+  },
+  {
+   "id": "simple_smoke_green",
+   "name": "Simple_Smoke_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 3,
+   "duration": 5.01,
+   "file": "effects/simple_smoke_green.vfx.json"
+  },
+  {
+   "id": "burning_ground",
+   "name": "Burning_Ground",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 7.11,
+   "file": "effects/burning_ground.vfx.json"
+  },
+  {
+   "id": "embers",
+   "name": "Embers",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 2,
+   "duration": 5.01,
+   "file": "effects/embers.vfx.json"
+  },
+  {
+   "id": "simple_flames",
+   "name": "Simple_Flames",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 4,
+   "duration": 5.01,
+   "file": "effects/simple_flames.vfx.json"
+  },
+  {
+   "id": "simple_smoke",
+   "name": "Simple_Smoke",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 3,
+   "duration": 5.01,
+   "file": "effects/simple_smoke.vfx.json"
+  },
+  {
+   "id": "hit_nova_heavy_green",
+   "name": "Hit_Nova_Heavy_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/hit_nova_heavy_green.vfx.json"
+  },
+  {
+   "id": "hit_nova_light_green",
+   "name": "Hit_Nova_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/hit_nova_light_green.vfx.json"
+  },
+  {
+   "id": "hit_slash_heavy_green",
+   "name": "Hit_Slash_Heavy_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.06,
+   "file": "effects/hit_slash_heavy_green.vfx.json"
+  },
+  {
+   "id": "hit_slash_light_green",
+   "name": "Hit_Slash_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.06,
+   "file": "effects/hit_slash_light_green.vfx.json"
+  },
+  {
+   "id": "slash_c_shape_heavy_green",
+   "name": "Slash_C_Shape_Heavy_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/slash_c_shape_heavy_green.vfx.json"
+  },
+  {
+   "id": "slash_c_shape_light_green",
+   "name": "Slash_C_Shape_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_c_shape_light_green.vfx.json"
+  },
+  {
+   "id": "slash_circle_shape_heavy_green",
+   "name": "Slash_Circle_Shape_Heavy_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/slash_circle_shape_heavy_green.vfx.json"
+  },
+  {
+   "id": "slash_circle_shape_light_green",
+   "name": "Slash_Circle_Shape_Light_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_circle_shape_light_green.vfx.json"
+  },
+  {
+   "id": "slash_stab_green",
+   "name": "Slash_Stab_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_stab_green.vfx.json"
+  },
+  {
+   "id": "hit_nova_heavy",
+   "name": "Hit_Nova_Heavy",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/hit_nova_heavy.vfx.json"
+  },
+  {
+   "id": "hit_nova_light",
+   "name": "Hit_Nova_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/hit_nova_light.vfx.json"
+  },
+  {
+   "id": "hit_slash_heavy",
+   "name": "Hit_Slash_Heavy",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.06,
+   "file": "effects/hit_slash_heavy.vfx.json"
+  },
+  {
+   "id": "hit_slash_light",
+   "name": "Hit_Slash_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 5.06,
+   "file": "effects/hit_slash_light.vfx.json"
+  },
+  {
+   "id": "slash_c_shape_heavy",
+   "name": "Slash_C_Shape_Heavy",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/slash_c_shape_heavy.vfx.json"
+  },
+  {
+   "id": "slash_c_shape_light",
+   "name": "Slash_C_Shape_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_c_shape_light.vfx.json"
+  },
+  {
+   "id": "slash_circle_shape_heavy",
+   "name": "Slash_Circle_Shape_Heavy",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/slash_circle_shape_heavy.vfx.json"
+  },
+  {
+   "id": "slash_circle_shape_light",
+   "name": "Slash_Circle_Shape_Light",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_circle_shape_light.vfx.json"
+  },
+  {
+   "id": "slash_stab",
+   "name": "Slash_Stab",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/slash_stab.vfx.json"
+  },
+  {
+   "id": "casting_hand_attach_green",
+   "name": "Casting_Hand_attach_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/casting_hand_attach_green.vfx.json"
+  },
+  {
+   "id": "projectile_hit_cone_green",
+   "name": "Projectile_Hit_Cone_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_cone_green.vfx.json"
+  },
+  {
+   "id": "projectile_hit_impact_green",
+   "name": "Projectile_Hit_Impact_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_impact_green.vfx.json"
+  },
+  {
+   "id": "projectile_muzzle_flash_green",
+   "name": "Projectile_Muzzle_Flash_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/projectile_muzzle_flash_green.vfx.json"
+  },
+  {
+   "id": "projectile_orb_green",
+   "name": "Projectile_Orb_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/projectile_orb_green.vfx.json"
+  },
+  {
+   "id": "projectile_orb_small_green",
+   "name": "Projectile_Orb_small_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/projectile_orb_small_green.vfx.json"
+  },
+  {
+   "id": "projectile_trail_green",
+   "name": "Projectile_Trail_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 3,
+   "duration": 5.01,
+   "file": "effects/projectile_trail_green.vfx.json"
+  },
+  {
+   "id": "casting_hand_attach",
+   "name": "Casting_Hand_attach",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/casting_hand_attach.vfx.json"
+  },
+  {
+   "id": "projectile_hit_cone",
+   "name": "Projectile_Hit_Cone",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_cone.vfx.json"
+  },
+  {
+   "id": "projectile_hit_impact",
+   "name": "Projectile_Hit_Impact",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/projectile_hit_impact.vfx.json"
+  },
+  {
+   "id": "projectile_muzzle_flash",
+   "name": "Projectile_Muzzle_Flash",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/projectile_muzzle_flash.vfx.json"
+  },
+  {
+   "id": "projectile_orb",
+   "name": "Projectile_Orb",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/projectile_orb.vfx.json"
+  },
+  {
+   "id": "projectile_orb_small",
+   "name": "Projectile_Orb_small",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/projectile_orb_small.vfx.json"
+  },
+  {
+   "id": "projectile_trail",
+   "name": "Projectile_Trail",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 3,
+   "duration": 5.01,
+   "file": "effects/projectile_trail.vfx.json"
+  },
+  {
+   "id": "telegraph_cone_green",
+   "name": "Telegraph_Cone_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/telegraph_cone_green.vfx.json"
+  },
+  {
+   "id": "telegraph_nova_green",
+   "name": "Telegraph_Nova_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/telegraph_nova_green.vfx.json"
+  },
+  {
+   "id": "telegraph_rectangle_green",
+   "name": "Telegraph_Rectangle_green",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/telegraph_rectangle_green.vfx.json"
+  },
+  {
+   "id": "telegraph_cone",
+   "name": "Telegraph_Cone",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/telegraph_cone.vfx.json"
+  },
+  {
+   "id": "telegraph_nova",
+   "name": "Telegraph_Nova",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/telegraph_nova.vfx.json"
+  },
+  {
+   "id": "telegraph_rectangle",
+   "name": "Telegraph_Rectangle",
+   "group": "ARPG Realistic Essentials Fire",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/telegraph_rectangle.vfx.json"
+  },
+  {
+   "id": "ambarblade",
+   "name": "AmbarBlade",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 32,
+   "duration": 7.76,
+   "file": "effects/ambarblade.vfx.json"
+  },
+  {
+   "id": "ambarburst",
+   "name": "AmbarBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 19,
+   "duration": 5.71,
+   "file": "effects/ambarburst.vfx.json"
+  },
+  {
+   "id": "ambarpillar",
+   "name": "AmbarPillar",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.81,
+   "file": "effects/ambarpillar.vfx.json"
+  },
+  {
+   "id": "ambarpillar_single",
+   "name": "AmbarPillar_Single",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.81,
+   "file": "effects/ambarpillar_single.vfx.json"
+  },
+  {
+   "id": "aureancomets",
+   "name": "AureanComets",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 24,
+   "duration": 11.01,
+   "file": "effects/aureancomets.vfx.json"
+  },
+  {
+   "id": "aureate",
+   "name": "Aureate",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 7,
+   "duration": 8.01,
+   "file": "effects/aureate.vfx.json"
+  },
+  {
+   "id": "aureateburst",
+   "name": "AureateBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 12,
+   "duration": 5.81,
+   "file": "effects/aureateburst.vfx.json"
+  },
+  {
+   "id": "aureatelotus",
+   "name": "AureateLotus",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 12,
+   "duration": 5.51,
+   "file": "effects/aureatelotus.vfx.json"
+  },
+  {
+   "id": "bladestorm",
+   "name": "BladeStorm",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 25,
+   "duration": 6.51,
+   "file": "effects/bladestorm.vfx.json"
+  },
+  {
+   "id": "clockback",
+   "name": "Clockback",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 21,
+   "duration": 7.01,
+   "file": "effects/clockback.vfx.json"
+  },
+  {
+   "id": "colapsingrings",
+   "name": "ColapsingRings",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 10,
+   "duration": 6.01,
+   "file": "effects/colapsingrings.vfx.json"
+  },
+  {
+   "id": "collapse_goldenring",
+   "name": "Collapse_GoldenRing",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 9,
+   "duration": 6.01,
+   "file": "effects/collapse_goldenring.vfx.json"
+  },
+  {
+   "id": "crushingdome",
+   "name": "CrushingDome",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 14,
+   "duration": 7.51,
+   "file": "effects/crushingdome.vfx.json"
+  },
+  {
+   "id": "enrust",
+   "name": "Enrust",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 9,
+   "duration": 6.01,
+   "file": "effects/enrust.vfx.json"
+  },
+  {
+   "id": "godssight",
+   "name": "GodsSight",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 34,
+   "duration": 6.21,
+   "file": "effects/godssight.vfx.json"
+  },
+  {
+   "id": "golden_spell_aoe_impact",
+   "name": "Golden Spell AOE Impact",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/golden_spell_aoe_impact.vfx.json"
+  },
+  {
+   "id": "goldenbubbleburst",
+   "name": "GoldenBubbleBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/goldenbubbleburst.vfx.json"
+  },
+  {
+   "id": "goldenbubbles",
+   "name": "GoldenBubbles",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 35,
+   "duration": 6.01,
+   "file": "effects/goldenbubbles.vfx.json"
+  },
+  {
+   "id": "goldenclap",
+   "name": "GoldenClap",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 24,
+   "duration": 6.11,
+   "file": "effects/goldenclap.vfx.json"
+  },
+  {
+   "id": "goldenrain",
+   "name": "GoldenRain",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 8,
+   "duration": 6.01,
+   "file": "effects/goldenrain.vfx.json"
+  },
+  {
+   "id": "goldenstomp",
+   "name": "GoldenStomp",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 18,
+   "duration": 6.12,
+   "file": "effects/goldenstomp.vfx.json"
+  },
+  {
+   "id": "lesserbubbles",
+   "name": "LesserBubbles",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 42,
+   "duration": 5.01,
+   "file": "effects/lesserbubbles.vfx.json"
+  },
+  {
+   "id": "pulsatingorb",
+   "name": "PulsatingOrb",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 29,
+   "duration": 8.01,
+   "file": "effects/pulsatingorb.vfx.json"
+  },
+  {
+   "id": "shootingstar",
+   "name": "ShootingStar",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 14,
+   "duration": 6.01,
+   "file": "effects/shootingstar.vfx.json"
+  },
+  {
+   "id": "silver_ambarblade",
+   "name": "Silver_AmbarBlade",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 32,
+   "duration": 7.76,
+   "file": "effects/silver_ambarblade.vfx.json"
+  },
+  {
+   "id": "silver_ambarburst",
+   "name": "Silver_AmbarBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 19,
+   "duration": 5.71,
+   "file": "effects/silver_ambarburst.vfx.json"
+  },
+  {
+   "id": "silver_ambarpillar",
+   "name": "Silver_AmbarPillar",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.81,
+   "file": "effects/silver_ambarpillar.vfx.json"
+  },
+  {
+   "id": "silver_ambarpillar_single",
+   "name": "Silver_AmbarPillar_Single",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.81,
+   "file": "effects/silver_ambarpillar_single.vfx.json"
+  },
+  {
+   "id": "silver_aureancomets",
+   "name": "Silver_AureanComets",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 24,
+   "duration": 11.01,
+   "file": "effects/silver_aureancomets.vfx.json"
+  },
+  {
+   "id": "silver_aureate",
+   "name": "Silver_Aureate",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 7,
+   "duration": 8.01,
+   "file": "effects/silver_aureate.vfx.json"
+  },
+  {
+   "id": "silver_aureateburst",
+   "name": "Silver_AureateBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 12,
+   "duration": 5.81,
+   "file": "effects/silver_aureateburst.vfx.json"
+  },
+  {
+   "id": "silver_aureatelotus",
+   "name": "Silver_AureateLotus",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 12,
+   "duration": 5.51,
+   "file": "effects/silver_aureatelotus.vfx.json"
+  },
+  {
+   "id": "silver_bladestorm",
+   "name": "Silver_BladeStorm",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 25,
+   "duration": 6.51,
+   "file": "effects/silver_bladestorm.vfx.json"
+  },
+  {
+   "id": "silver_clockback",
+   "name": "Silver_Clockback",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 21,
+   "duration": 7.01,
+   "file": "effects/silver_clockback.vfx.json"
+  },
+  {
+   "id": "silver_colapsingrings",
+   "name": "Silver_ColapsingRings",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 10,
+   "duration": 6.01,
+   "file": "effects/silver_colapsingrings.vfx.json"
+  },
+  {
+   "id": "silver_collapse_goldenring",
+   "name": "Silver_Collapse_GoldenRing",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 9,
+   "duration": 6.01,
+   "file": "effects/silver_collapse_goldenring.vfx.json"
+  },
+  {
+   "id": "silver_crushingdome",
+   "name": "Silver_CrushingDome",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 14,
+   "duration": 7.51,
+   "file": "effects/silver_crushingdome.vfx.json"
+  },
+  {
+   "id": "silver_enrust",
+   "name": "Silver_Enrust",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 9,
+   "duration": 6.01,
+   "file": "effects/silver_enrust.vfx.json"
+  },
+  {
+   "id": "silver_godssight",
+   "name": "Silver_GodsSight",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 34,
+   "duration": 6.21,
+   "file": "effects/silver_godssight.vfx.json"
+  },
+  {
+   "id": "silver_golden_spell_aoe_impact",
+   "name": "Silver_Golden Spell AOE Impact",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/silver_golden_spell_aoe_impact.vfx.json"
+  },
+  {
+   "id": "silver_goldenbubbleburst",
+   "name": "Silver_GoldenBubbleBurst",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/silver_goldenbubbleburst.vfx.json"
+  },
+  {
+   "id": "silver_goldenbubbles",
+   "name": "Silver_GoldenBubbles",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 35,
+   "duration": 6.01,
+   "file": "effects/silver_goldenbubbles.vfx.json"
+  },
+  {
+   "id": "silver_goldenclap",
+   "name": "Silver_GoldenClap",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 24,
+   "duration": 6.11,
+   "file": "effects/silver_goldenclap.vfx.json"
+  },
+  {
+   "id": "silver_goldenrain",
+   "name": "Silver_GoldenRain",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 8,
+   "duration": 6.01,
+   "file": "effects/silver_goldenrain.vfx.json"
+  },
+  {
+   "id": "silver_goldenstomp",
+   "name": "Silver_GoldenStomp",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 18,
+   "duration": 6.12,
+   "file": "effects/silver_goldenstomp.vfx.json"
+  },
+  {
+   "id": "silver_lesserbubbles",
+   "name": "Silver_LesserBubbles",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 42,
+   "duration": 5.01,
+   "file": "effects/silver_lesserbubbles.vfx.json"
+  },
+  {
+   "id": "silver_pulsatingorb",
+   "name": "Silver_PulsatingOrb",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 29,
+   "duration": 8.01,
+   "file": "effects/silver_pulsatingorb.vfx.json"
+  },
+  {
+   "id": "silver_shootingstar",
+   "name": "Silver_ShootingStar",
+   "group": "ARPG Realistic Golden Spells",
+   "objects": 14,
+   "duration": 6.01,
+   "file": "effects/silver_shootingstar.vfx.json"
+  },
+  {
+   "id": "arpg_groudslam_verticalpower",
+   "name": "ARPG_GroudSlam_VerticalPower",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 28,
+   "duration": 5.26,
+   "file": "effects/arpg_groudslam_verticalpower.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_bigrockpunch",
+   "name": "ARPG_GroundSlams_BigRockPunch",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 42,
+   "duration": 7.56,
+   "file": "effects/arpg_groundslams_bigrockpunch.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_cone_burst",
+   "name": "ARPG_GroundSlams_Cone_Burst",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 25,
+   "duration": 5.02,
+   "file": "effects/arpg_groundslams_cone_burst.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_forwardpunch",
+   "name": "ARPG_GroundSlams_ForwardPunch",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 30,
+   "duration": 5.81,
+   "file": "effects/arpg_groundslams_forwardpunch.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_forwardslash",
+   "name": "ARPG_GroundSlams_ForwardSlash",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 19,
+   "duration": 5.01,
+   "file": "effects/arpg_groundslams_forwardslash.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_groundcrack",
+   "name": "ARPG_GroundSlams_GroundCrack",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 19,
+   "duration": 5.02,
+   "file": "effects/arpg_groundslams_groundcrack.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_groundhit",
+   "name": "ARPG_GroundSlams_GroundHit",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 27,
+   "duration": 5.21,
+   "file": "effects/arpg_groundslams_groundhit.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_groundhit_stronger",
+   "name": "ARPG_GroundSlams_GroundHit_Stronger",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 22,
+   "duration": 5.51,
+   "file": "effects/arpg_groundslams_groundhit_stronger.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_groundhit_three_phase",
+   "name": "ARPG_GroundSlams_GroundHit_Three_Phase",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 68,
+   "duration": 6.31,
+   "file": "effects/arpg_groundslams_groundhit_three_phase.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_hammer_combo",
+   "name": "ARPG_GroundSlams_Hammer_Combo",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 65,
+   "duration": 8.81,
+   "file": "effects/arpg_groundslams_hammer_combo.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_hammer_hit",
+   "name": "ARPG_GroundSlams_Hammer_Hit",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 22,
+   "duration": 5.61,
+   "file": "effects/arpg_groundslams_hammer_hit.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_hammer_line",
+   "name": "ARPG_GroundSlams_Hammer_Line",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 79,
+   "duration": 5.81,
+   "file": "effects/arpg_groundslams_hammer_line.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_impact",
+   "name": "ARPG_GroundSlams_Impact",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 14,
+   "duration": 5.02,
+   "file": "effects/arpg_groundslams_impact.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_radial_shockwave",
+   "name": "ARPG_GroundSlams_Radial_Shockwave",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 29,
+   "duration": 5.21,
+   "file": "effects/arpg_groundslams_radial_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_radialimpacts",
+   "name": "ARPG_GroundSlams_RadialImpacts",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 55,
+   "duration": 5.51,
+   "file": "effects/arpg_groundslams_radialimpacts.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_rage",
+   "name": "ARPG_GroundSlams_Rage",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 17,
+   "duration": 5.01,
+   "file": "effects/arpg_groundslams_rage.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_rocks_out",
+   "name": "ARPG_GroundSlams_Rocks_Out",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 26,
+   "duration": 7.01,
+   "file": "effects/arpg_groundslams_rocks_out.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_rockspunch",
+   "name": "ARPG_GroundSlams_RocksPunch",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 32,
+   "duration": 6.11,
+   "file": "effects/arpg_groundslams_rockspunch.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_sismic_shockwave",
+   "name": "ARPG_GroundSlams_Sismic_Shockwave",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 43,
+   "duration": 6.01,
+   "file": "effects/arpg_groundslams_sismic_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_groundslams_threestage_attack",
+   "name": "ARPG_GroundSlams_ThreeStage_Attack",
+   "group": "ARPG Realistic GroundSlams",
+   "objects": 82,
+   "duration": 6.31,
+   "file": "effects/arpg_groundslams_threestage_attack.vfx.json"
+  },
+  {
+   "id": "frozen_ground",
+   "name": "Frozen_ground",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 18,
+   "duration": 10.01,
+   "file": "effects/frozen_ground.vfx.json"
+  },
+  {
+   "id": "ice_beam",
+   "name": "Ice_Beam",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 46,
+   "duration": 8.01,
+   "file": "effects/ice_beam.vfx.json"
+  },
+  {
+   "id": "ice_character_fx",
+   "name": "Ice_Character_FX",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 15,
+   "duration": 10.01,
+   "file": "effects/ice_character_fx.vfx.json"
+  },
+  {
+   "id": "ice_hit_fx",
+   "name": "Ice_Hit_FX",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/ice_hit_fx.vfx.json"
+  },
+  {
+   "id": "ice_nova",
+   "name": "Ice_Nova",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 24,
+   "duration": 5.01,
+   "file": "effects/ice_nova.vfx.json"
+  },
+  {
+   "id": "ice_orb_explotion",
+   "name": "Ice_Orb_Explotion",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 43,
+   "duration": 11.51,
+   "file": "effects/ice_orb_explotion.vfx.json"
+  },
+  {
+   "id": "ice_projectile",
+   "name": "Ice_Projectile",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/ice_projectile.vfx.json"
+  },
+  {
+   "id": "ice_rune_explotion",
+   "name": "Ice_Rune_Explotion",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 45,
+   "duration": 8.01,
+   "file": "effects/ice_rune_explotion.vfx.json"
+  },
+  {
+   "id": "ice_shield",
+   "name": "Ice_Shield",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 24,
+   "duration": 10.01,
+   "file": "effects/ice_shield.vfx.json"
+  },
+  {
+   "id": "ice_slash",
+   "name": "Ice_Slash",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/ice_slash.vfx.json"
+  },
+  {
+   "id": "icicle_rain",
+   "name": "Icicle_Rain",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 16,
+   "duration": 10.01,
+   "file": "effects/icicle_rain.vfx.json"
+  },
+  {
+   "id": "water_beam",
+   "name": "Water_Beam",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 46,
+   "duration": 8.01,
+   "file": "effects/water_beam.vfx.json"
+  },
+  {
+   "id": "water_character_fx",
+   "name": "Water_Character_FX",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 22,
+   "duration": 10.01,
+   "file": "effects/water_character_fx.vfx.json"
+  },
+  {
+   "id": "water_healing_rain",
+   "name": "Water_Healing_Rain",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 20,
+   "duration": 10.01,
+   "file": "effects/water_healing_rain.vfx.json"
+  },
+  {
+   "id": "water_hit_fx",
+   "name": "Water_Hit_FX",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/water_hit_fx.vfx.json"
+  },
+  {
+   "id": "water_nova",
+   "name": "Water_Nova",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 25,
+   "duration": 5.01,
+   "file": "effects/water_nova.vfx.json"
+  },
+  {
+   "id": "water_orb_explotion",
+   "name": "Water_Orb_Explotion",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 67,
+   "duration": 11.51,
+   "file": "effects/water_orb_explotion.vfx.json"
+  },
+  {
+   "id": "water_projectile",
+   "name": "Water_Projectile",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/water_projectile.vfx.json"
+  },
+  {
+   "id": "water_rune_explotion",
+   "name": "Water_Rune_Explotion",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 45,
+   "duration": 9.01,
+   "file": "effects/water_rune_explotion.vfx.json"
+  },
+  {
+   "id": "water_shield_new",
+   "name": "Water_shield_new",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 24,
+   "duration": 10.01,
+   "file": "effects/water_shield_new.vfx.json"
+  },
+  {
+   "id": "water_slash",
+   "name": "Water_Slash",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 20,
+   "duration": 5.06,
+   "file": "effects/water_slash.vfx.json"
+  },
+  {
+   "id": "water_vortrex",
+   "name": "Water_Vortrex",
+   "group": "ARPG Realistic Ice and Water pack",
+   "objects": 24,
+   "duration": 10.11,
+   "file": "effects/water_vortrex.vfx.json"
+  },
+  {
+   "id": "lightning_nova_blue",
+   "name": "Lightning Nova Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 22,
+   "duration": 7.01,
+   "file": "effects/lightning_nova_blue.vfx.json"
+  },
+  {
+   "id": "melee_hit_blue",
+   "name": "Melee Hit Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/melee_hit_blue.vfx.json"
+  },
+  {
+   "id": "orb_cluster_blue",
+   "name": "Orb Cluster Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 43,
+   "duration": 5.51,
+   "file": "effects/orb_cluster_blue.vfx.json"
+  },
+  {
+   "id": "slash_blue",
+   "name": "slash Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/slash_blue.vfx.json"
+  },
+  {
+   "id": "mini_shock_nova_buff_blue",
+   "name": "Mini Shock Nova Buff blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/mini_shock_nova_buff_blue.vfx.json"
+  },
+  {
+   "id": "4_beams_orb_blue",
+   "name": "4 Beams Orb Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 105,
+   "duration": 8.41,
+   "file": "effects/4_beams_orb_blue.vfx.json"
+  },
+  {
+   "id": "lightning_projectile_blue",
+   "name": "Lightning Projectile blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/lightning_projectile_blue.vfx.json"
+  },
+  {
+   "id": "projectile_hit_blue",
+   "name": "Projectile Hit blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/projectile_hit_blue.vfx.json"
+  },
+  {
+   "id": "quick_lightning_beam_blue",
+   "name": "Quick Lightning beam Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 39,
+   "duration": 6.08,
+   "file": "effects/quick_lightning_beam_blue.vfx.json"
+  },
+  {
+   "id": "3_phase_nova_blue",
+   "name": "3 Phase Nova Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 68,
+   "duration": 8.01,
+   "file": "effects/3_phase_nova_blue.vfx.json"
+  },
+  {
+   "id": "lightning_strike_blue",
+   "name": "Lightning Strike Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/lightning_strike_blue.vfx.json"
+  },
+  {
+   "id": "telegraph_aoe_circle_blue",
+   "name": "Telegraph AoE Circle Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 27,
+   "duration": 8.01,
+   "file": "effects/telegraph_aoe_circle_blue.vfx.json"
+  },
+  {
+   "id": "aoe_spear_sword_blue",
+   "name": "AoE Spear_sword Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 276,
+   "duration": 11.51,
+   "file": "effects/aoe_spear_sword_blue.vfx.json"
+  },
+  {
+   "id": "character_body_fx_blue",
+   "name": "Character_Body_FX Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_blue.vfx.json"
+  },
+  {
+   "id": "slam_circular_blue",
+   "name": "Slam Circular Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 60,
+   "duration": 8.11,
+   "file": "effects/slam_circular_blue.vfx.json"
+  },
+  {
+   "id": "rune_aoe_aftershock_blue",
+   "name": "Rune AoE aftershock Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 230,
+   "duration": 10.01,
+   "file": "effects/rune_aoe_aftershock_blue.vfx.json"
+  },
+  {
+   "id": "shocking_ground_blue",
+   "name": "Shocking_Ground blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 6,
+   "duration": 5.51,
+   "file": "effects/shocking_ground_blue.vfx.json"
+  },
+  {
+   "id": "slam_frontal_blue",
+   "name": "Slam Frontal Blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/slam_frontal_blue.vfx.json"
+  },
+  {
+   "id": "aura_blue",
+   "name": "Aura blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/aura_blue.vfx.json"
+  },
+  {
+   "id": "curse_aoe_blue",
+   "name": "Curse AoE blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 16,
+   "duration": 8.01,
+   "file": "effects/curse_aoe_blue.vfx.json"
+  },
+  {
+   "id": "curse_de_buff_blue",
+   "name": "Curse De-buff blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/curse_de_buff_blue.vfx.json"
+  },
+  {
+   "id": "vertical_lightning_blue",
+   "name": "Vertical Lightning blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 20,
+   "duration": 5.51,
+   "file": "effects/vertical_lightning_blue.vfx.json"
+  },
+  {
+   "id": "spark_blue",
+   "name": "Spark blue",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 6.01,
+   "file": "effects/spark_blue.vfx.json"
+  },
+  {
+   "id": "orb_cluster",
+   "name": "Orb Cluster",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 43,
+   "duration": 5.51,
+   "file": "effects/orb_cluster.vfx.json"
+  },
+  {
+   "id": "4_beams_orb",
+   "name": "4 Beams Orb",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 105,
+   "duration": 8.41,
+   "file": "effects/4_beams_orb.vfx.json"
+  },
+  {
+   "id": "3_phase_nova",
+   "name": "3 Phase Nova",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 68,
+   "duration": 8.01,
+   "file": "effects/3_phase_nova.vfx.json"
+  },
+  {
+   "id": "aoe_spear_sword_thingy",
+   "name": "AoE Spear_sword Thingy",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 276,
+   "duration": 11.51,
+   "file": "effects/aoe_spear_sword_thingy.vfx.json"
+  },
+  {
+   "id": "rune_aoe_aftershock_stuff",
+   "name": "Rune AoE aftershock stuff",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 230,
+   "duration": 10.01,
+   "file": "effects/rune_aoe_aftershock_stuff.vfx.json"
+  },
+  {
+   "id": "lightning_nova",
+   "name": "Lightning Nova",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 22,
+   "duration": 7.01,
+   "file": "effects/lightning_nova.vfx.json"
+  },
+  {
+   "id": "quick_lightning_beam",
+   "name": "Quick Lightning beam",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 39,
+   "duration": 6.08,
+   "file": "effects/quick_lightning_beam.vfx.json"
+  },
+  {
+   "id": "lightning_strike",
+   "name": "Lightning Strike",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/lightning_strike.vfx.json"
+  },
+  {
+   "id": "slam_circular",
+   "name": "Slam Circular",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 60,
+   "duration": 8.11,
+   "file": "effects/slam_circular.vfx.json"
+  },
+  {
+   "id": "slam_frontal",
+   "name": "Slam Frontal",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/slam_frontal.vfx.json"
+  },
+  {
+   "id": "lightning_nova_purple",
+   "name": "Lightning Nova Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 22,
+   "duration": 7.01,
+   "file": "effects/lightning_nova_purple.vfx.json"
+  },
+  {
+   "id": "melee_hit_purple",
+   "name": "Melee Hit Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/melee_hit_purple.vfx.json"
+  },
+  {
+   "id": "orb_cluster_purple",
+   "name": "Orb Cluster Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 43,
+   "duration": 5.51,
+   "file": "effects/orb_cluster_purple.vfx.json"
+  },
+  {
+   "id": "slash_purple",
+   "name": "slash Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/slash_purple.vfx.json"
+  },
+  {
+   "id": "mini_shock_nova_buff_purple",
+   "name": "Mini Shock Nova Buff Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/mini_shock_nova_buff_purple.vfx.json"
+  },
+  {
+   "id": "4_beams_orb_purple",
+   "name": "4 Beams Orb Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 105,
+   "duration": 8.41,
+   "file": "effects/4_beams_orb_purple.vfx.json"
+  },
+  {
+   "id": "lightning_projectile_purple",
+   "name": "Lightning Projectile Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/lightning_projectile_purple.vfx.json"
+  },
+  {
+   "id": "projectile_hit_purple",
+   "name": "Projectile Hit Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/projectile_hit_purple.vfx.json"
+  },
+  {
+   "id": "quick_lightning_beam_purple",
+   "name": "Quick Lightning beam Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 39,
+   "duration": 6.08,
+   "file": "effects/quick_lightning_beam_purple.vfx.json"
+  },
+  {
+   "id": "3_phase_nova_purple",
+   "name": "3 Phase Nova Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 68,
+   "duration": 8.01,
+   "file": "effects/3_phase_nova_purple.vfx.json"
+  },
+  {
+   "id": "lightning_strike_purple",
+   "name": "Lightning Strike Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/lightning_strike_purple.vfx.json"
+  },
+  {
+   "id": "telegraph_aoe_circle_purple",
+   "name": "Telegraph AoE Circle Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 27,
+   "duration": 8.01,
+   "file": "effects/telegraph_aoe_circle_purple.vfx.json"
+  },
+  {
+   "id": "aoe_spear_sword_purple",
+   "name": "AoE Spear_sword Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 276,
+   "duration": 11.51,
+   "file": "effects/aoe_spear_sword_purple.vfx.json"
+  },
+  {
+   "id": "character_body_fx_purple",
+   "name": "Character_Body_FX Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/character_body_fx_purple.vfx.json"
+  },
+  {
+   "id": "slam_circular_purple",
+   "name": "Slam Circular Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 60,
+   "duration": 8.11,
+   "file": "effects/slam_circular_purple.vfx.json"
+  },
+  {
+   "id": "rune_aoe_aftershock_purple",
+   "name": "Rune AoE aftershock Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 230,
+   "duration": 10.01,
+   "file": "effects/rune_aoe_aftershock_purple.vfx.json"
+  },
+  {
+   "id": "shocking_ground_purple",
+   "name": "Shocking_Ground Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 6,
+   "duration": 5.51,
+   "file": "effects/shocking_ground_purple.vfx.json"
+  },
+  {
+   "id": "slam_frontal_purple",
+   "name": "Slam Frontal Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 38,
+   "duration": 8.01,
+   "file": "effects/slam_frontal_purple.vfx.json"
+  },
+  {
+   "id": "aura_purple",
+   "name": "Aura Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/aura_purple.vfx.json"
+  },
+  {
+   "id": "curse_aoe_purple",
+   "name": "Curse AoE Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 16,
+   "duration": 8.01,
+   "file": "effects/curse_aoe_purple.vfx.json"
+  },
+  {
+   "id": "curse_de_buff_purple",
+   "name": "Curse De-buff Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/curse_de_buff_purple.vfx.json"
+  },
+  {
+   "id": "vertical_lightning_purple",
+   "name": "Vertical Lightning Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 20,
+   "duration": 5.51,
+   "file": "effects/vertical_lightning_purple.vfx.json"
+  },
+  {
+   "id": "spark_purple",
+   "name": "Spark Purple",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 6.01,
+   "file": "effects/spark_purple.vfx.json"
+  },
+  {
+   "id": "melee_hit",
+   "name": "Melee Hit",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/melee_hit.vfx.json"
+  },
+  {
+   "id": "slash",
+   "name": "slash",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/slash.vfx.json"
+  },
+  {
+   "id": "mini_shock_nova_buff",
+   "name": "Mini Shock Nova Buff",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/mini_shock_nova_buff.vfx.json"
+  },
+  {
+   "id": "lightning_projectile",
+   "name": "Lightning Projectile",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 9,
+   "duration": 5.51,
+   "file": "effects/lightning_projectile.vfx.json"
+  },
+  {
+   "id": "projectile_hit",
+   "name": "Projectile Hit",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 29,
+   "duration": 5.51,
+   "file": "effects/projectile_hit.vfx.json"
+  },
+  {
+   "id": "telegraph_aoe_circle",
+   "name": "Telegraph AoE Circle",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 27,
+   "duration": 8.01,
+   "file": "effects/telegraph_aoe_circle.vfx.json"
+  },
+  {
+   "id": "character_body_fx",
+   "name": "Character_Body_FX",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/character_body_fx.vfx.json"
+  },
+  {
+   "id": "shocking_ground",
+   "name": "Shocking_Ground",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 6,
+   "duration": 5.51,
+   "file": "effects/shocking_ground.vfx.json"
+  },
+  {
+   "id": "aura",
+   "name": "Aura",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/aura.vfx.json"
+  },
+  {
+   "id": "curse_aoe",
+   "name": "Curse AoE",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 16,
+   "duration": 8.01,
+   "file": "effects/curse_aoe.vfx.json"
+  },
+  {
+   "id": "curse_de_buff",
+   "name": "Curse De-buff",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/curse_de_buff.vfx.json"
+  },
+  {
+   "id": "vertical_lightning",
+   "name": "Vertical Lightning",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 20,
+   "duration": 5.51,
+   "file": "effects/vertical_lightning.vfx.json"
+  },
+  {
+   "id": "spark",
+   "name": "Spark",
+   "group": "ARPG Realistic Lightning Starter Kit",
+   "objects": 12,
+   "duration": 6.01,
+   "file": "effects/spark.vfx.json"
+  },
+  {
+   "id": "mana_projectile_rain",
+   "name": "Mana Projectile Rain",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 47,
+   "duration": 5.66,
+   "file": "effects/mana_projectile_rain.vfx.json"
+  },
+  {
+   "id": "mana_cross_damage_area",
+   "name": "Mana Cross Damage Area",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 419,
+   "duration": 6.51,
+   "file": "effects/mana_cross_damage_area.vfx.json"
+  },
+  {
+   "id": "mana_laser_thingy",
+   "name": "Mana Laser thingy",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 119,
+   "duration": 11.01,
+   "file": "effects/mana_laser_thingy.vfx.json"
+  },
+  {
+   "id": "mana_big_beam",
+   "name": "Mana Big Beam",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 45,
+   "duration": 8.01,
+   "file": "effects/mana_big_beam.vfx.json"
+  },
+  {
+   "id": "mana_rune_aoe",
+   "name": "Mana Rune AoE",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 49,
+   "duration": 9.01,
+   "file": "effects/mana_rune_aoe.vfx.json"
+  },
+  {
+   "id": "mana_nova_explosion",
+   "name": "Mana Nova Explosion",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 31,
+   "duration": 5.01,
+   "file": "effects/mana_nova_explosion.vfx.json"
+  },
+  {
+   "id": "mana_nova",
+   "name": "Mana Nova",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 51,
+   "duration": 8.01,
+   "file": "effects/mana_nova.vfx.json"
+  },
+  {
+   "id": "mana_mines",
+   "name": "Mana Mines",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 205,
+   "duration": 9.01,
+   "file": "effects/mana_mines.vfx.json"
+  },
+  {
+   "id": "mana_shield",
+   "name": "Mana Shield",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 23,
+   "duration": 10.01,
+   "file": "effects/mana_shield.vfx.json"
+  },
+  {
+   "id": "mana_quick_beam",
+   "name": "Mana Quick beam",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 39,
+   "duration": 6.01,
+   "file": "effects/mana_quick_beam.vfx.json"
+  },
+  {
+   "id": "mana_vertical_rune_aoe",
+   "name": "Mana Vertical Rune AoE",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 53,
+   "duration": 8.01,
+   "file": "effects/mana_vertical_rune_aoe.vfx.json"
+  },
+  {
+   "id": "mana_explody_orb",
+   "name": "Mana Explody Orb",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/mana_explody_orb.vfx.json"
+  },
+  {
+   "id": "mana_projectile_boom",
+   "name": "Mana Projectile Boom",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 24,
+   "duration": 5.66,
+   "file": "effects/mana_projectile_boom.vfx.json"
+  },
+  {
+   "id": "melee_hit_467",
+   "name": "Melee hit",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/melee_hit_467.vfx.json"
+  },
+  {
+   "id": "slash_468",
+   "name": "Slash",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/slash_468.vfx.json"
+  },
+  {
+   "id": "mana_character_fx",
+   "name": "Mana_Character_FX",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/mana_character_fx.vfx.json"
+  },
+  {
+   "id": "projectile",
+   "name": "Projectile",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/projectile.vfx.json"
+  },
+  {
+   "id": "mana_rune",
+   "name": "Mana rune",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 16,
+   "duration": 8.01,
+   "file": "effects/mana_rune.vfx.json"
+  },
+  {
+   "id": "aura_472",
+   "name": "Aura",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/aura_472.vfx.json"
+  },
+  {
+   "id": "curse",
+   "name": "Curse",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 16,
+   "duration": 8.01,
+   "file": "effects/curse.vfx.json"
+  },
+  {
+   "id": "curse_debuff",
+   "name": "Curse Debuff",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/curse_debuff.vfx.json"
+  },
+  {
+   "id": "mana_energy_gathering",
+   "name": "Mana energy gathering",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/mana_energy_gathering.vfx.json"
+  },
+  {
+   "id": "mana_release",
+   "name": "Mana release",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/mana_release.vfx.json"
+  },
+  {
+   "id": "buff_up",
+   "name": "Buff up",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 16,
+   "duration": 5.01,
+   "file": "effects/buff_up.vfx.json"
+  },
+  {
+   "id": "simple_big_rune_release",
+   "name": "Simple Big rune release",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 22,
+   "duration": 5.01,
+   "file": "effects/simple_big_rune_release.vfx.json"
+  },
+  {
+   "id": "mana_charge",
+   "name": "Mana Charge",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/mana_charge.vfx.json"
+  },
+  {
+   "id": "mana_fizzle",
+   "name": "Mana Fizzle",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/mana_fizzle.vfx.json"
+  },
+  {
+   "id": "mana_mine",
+   "name": "Mana Mine",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 30,
+   "duration": 9.01,
+   "file": "effects/mana_mine.vfx.json"
+  },
+  {
+   "id": "mana_projectile_rain_single",
+   "name": "Mana Projectile Rain Single",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 18,
+   "duration": 5.31,
+   "file": "effects/mana_projectile_rain_single.vfx.json"
+  },
+  {
+   "id": "realistic_mana_impact",
+   "name": "Realistic Mana Impact",
+   "group": "ARPG Realistic Mana theme pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/realistic_mana_impact.vfx.json"
+  },
+  {
+   "id": "double_phase_beam",
+   "name": "Double_phase_Beam",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 40,
+   "duration": 8.01,
+   "file": "effects/double_phase_beam.vfx.json"
+  },
+  {
+   "id": "multi_vertical_strikes",
+   "name": "Multi_Vertical_Strikes",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 85,
+   "duration": 5.54,
+   "file": "effects/multi_vertical_strikes.vfx.json"
+  },
+  {
+   "id": "orb_multi_nova",
+   "name": "Orb_Multi_Nova",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 44,
+   "duration": 6.61,
+   "file": "effects/orb_multi_nova.vfx.json"
+  },
+  {
+   "id": "super_explotion",
+   "name": "Super_Explotion",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 45,
+   "duration": 11.01,
+   "file": "effects/super_explotion.vfx.json"
+  },
+  {
+   "id": "telegraphed_rune_explosion",
+   "name": "Telegraphed_Rune_Explosion",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 45,
+   "duration": 8.01,
+   "file": "effects/telegraphed_rune_explosion.vfx.json"
+  },
+  {
+   "id": "clusted_explotions",
+   "name": "Clusted_Explotions",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 61,
+   "duration": 8.11,
+   "file": "effects/clusted_explotions.vfx.json"
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 54,
+   "duration": 8.16,
+   "file": "effects/nova.vfx.json"
+  },
+  {
+   "id": "shield",
+   "name": "Shield",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 26,
+   "duration": 10.01,
+   "file": "effects/shield.vfx.json"
+  },
+  {
+   "id": "shockwave",
+   "name": "Shockwave",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 33,
+   "duration": 6.11,
+   "file": "effects/shockwave.vfx.json"
+  },
+  {
+   "id": "vortex",
+   "name": "Vortex",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 23,
+   "duration": 10.11,
+   "file": "effects/vortex.vfx.json"
+  },
+  {
+   "id": "simple_rune",
+   "name": "Simple Rune",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 29,
+   "duration": 7.01,
+   "file": "effects/simple_rune.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_circularshockwave",
+   "name": "ARPG_Necromancy_CircularShockwave",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_circularshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_elementalsnap",
+   "name": "ARPG_Necromancy_ElementalSnap",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_elementalsnap.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_empoweringbuildup",
+   "name": "ARPG_Necromancy_EmpoweringBuildup",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 11,
+   "duration": 5.36,
+   "file": "effects/arpg_necromancy_empoweringbuildup.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_empoweringwave",
+   "name": "ARPG_Necromancy_EmpoweringWave",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_empoweringwave.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_flamingpillar",
+   "name": "ARPG_Necromancy_FlamingPillar",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_flamingpillar.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_flashlightning",
+   "name": "ARPG_Necromancy_FlashLightning",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/arpg_necromancy_flashlightning.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_ground_burst",
+   "name": "ARPG_Necromancy_Ground_Burst",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 24,
+   "duration": 5.81,
+   "file": "effects/arpg_necromancy_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_ground_slash_cut",
+   "name": "ARPG_Necromancy_Ground_Slash_Cut",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 27,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_ground_slash_cut.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_groundaoemagic",
+   "name": "ARPG_Necromancy_GroundAOEMagic",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/arpg_necromancy_groundaoemagic.vfx.json"
+  },
+  {
+   "id": "arpg_necromancy_lightningwrath",
+   "name": "ARPG_Necromancy_LightningWrath",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 18,
+   "duration": 5.14,
+   "file": "effects/arpg_necromancy_lightningwrath.vfx.json"
+  },
+  {
+   "id": "attack_forward",
+   "name": "Attack_Forward",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 25,
+   "duration": 5.21,
+   "file": "effects/attack_forward.vfx.json"
+  },
+  {
+   "id": "aura_506",
+   "name": "Aura",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/aura_506.vfx.json"
+  },
+  {
+   "id": "character_vfx",
+   "name": "Character_VFX",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 9,
+   "duration": 10.01,
+   "file": "effects/character_vfx.vfx.json"
+  },
+  {
+   "id": "curse_508",
+   "name": "Curse",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 17,
+   "duration": 8.01,
+   "file": "effects/curse_508.vfx.json"
+  },
+  {
+   "id": "curse_debuff_509",
+   "name": "Curse_Debuff",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 5,
+   "duration": 10.01,
+   "file": "effects/curse_debuff_509.vfx.json"
+  },
+  {
+   "id": "dark_energy_release_loop",
+   "name": "Dark_Energy_Release_loop",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/dark_energy_release_loop.vfx.json"
+  },
+  {
+   "id": "mist_ground",
+   "name": "Mist_Ground",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/mist_ground.vfx.json"
+  },
+  {
+   "id": "simple_orb",
+   "name": "Simple_Orb",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 26,
+   "duration": 5.16,
+   "file": "effects/simple_orb.vfx.json"
+  },
+  {
+   "id": "slash_513",
+   "name": "Slash",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/slash_513.vfx.json"
+  },
+  {
+   "id": "slash_hit",
+   "name": "Slash_hit",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/slash_hit.vfx.json"
+  },
+  {
+   "id": "strong_cursed_area_loop",
+   "name": "Strong_Cursed_Area_loop",
+   "group": "ARPG Realistic Necromancy Pack",
+   "objects": 21,
+   "duration": 8.01,
+   "file": "effects/strong_cursed_area_loop.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_aura",
+   "name": "ARPG_Paladin_Aura",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/arpg_paladin_aura.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_empower",
+   "name": "ARPG_Paladin_Empower",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_empower.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_ground_magic",
+   "name": "ARPG_Paladin_Ground_Magic",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 34,
+   "duration": 8.01,
+   "file": "effects/arpg_paladin_ground_magic.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_ground_magic_02",
+   "name": "ARPG_Paladin_Ground_Magic_02",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 25,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_ground_magic_02.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_ground_slash",
+   "name": "ARPG_Paladin_Ground_Slash",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 39,
+   "duration": 5.91,
+   "file": "effects/arpg_paladin_ground_slash.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_holy_protection",
+   "name": "ARPG_Paladin_Holy_Protection",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 31,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_holy_protection.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_lunge",
+   "name": "ARPG_Paladin_Lunge",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_paladin_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_magic_forward_triple",
+   "name": "ARPG_Paladin_Magic_Forward_Triple",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 44,
+   "duration": 5.01,
+   "file": "effects/arpg_paladin_magic_forward_triple.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_magical_small_explosion",
+   "name": "ARPG_Paladin_Magical_Small_Explosion",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_magical_small_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_rune_magic_forward",
+   "name": "ARPG_Paladin_Rune_Magic_Forward",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 28,
+   "duration": 5.21,
+   "file": "effects/arpg_paladin_rune_magic_forward.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_rune_power",
+   "name": "ARPG_Paladin_Rune_Power",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 15,
+   "duration": 5.11,
+   "file": "effects/arpg_paladin_rune_power.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_runes_hemisphere_explosion",
+   "name": "ARPG_Paladin_Runes_Hemisphere_Explosion",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 27,
+   "duration": 5.81,
+   "file": "effects/arpg_paladin_runes_hemisphere_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_shield",
+   "name": "ARPG_Paladin_Shield",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_shield.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_shield_buff",
+   "name": "ARPG_Paladin_Shield_Buff",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_paladin_shield_buff.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_shock_calling",
+   "name": "ARPG_Paladin_Shock_Calling",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 80,
+   "duration": 5.54,
+   "file": "effects/arpg_paladin_shock_calling.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_sword_buff",
+   "name": "ARPG_Paladin_Sword_Buff",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 19,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_sword_buff.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_sword_rain",
+   "name": "ARPG_Paladin_Sword_Rain",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 36,
+   "duration": 6.01,
+   "file": "effects/arpg_paladin_sword_rain.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_sword_shock",
+   "name": "ARPG_Paladin_Sword_Shock",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 34,
+   "duration": 6.14,
+   "file": "effects/arpg_paladin_sword_shock.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_sword_swirls",
+   "name": "ARPG_Paladin_Sword_Swirls",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_sword_swirls.vfx.json"
+  },
+  {
+   "id": "arpg_paladin_wings_blessing",
+   "name": "ARPG_Paladin_Wings_Blessing",
+   "group": "ARPG Realistic Paladin_Pack",
+   "objects": 31,
+   "duration": 5.51,
+   "file": "effects/arpg_paladin_wings_blessing.vfx.json"
+  },
+  {
+   "id": "speed_buff",
+   "name": "Speed Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 9,
+   "duration": 10.01,
+   "file": "effects/speed_buff.vfx.json"
+  },
+  {
+   "id": "shield_buff",
+   "name": "Shield Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 7,
+   "duration": 10.01,
+   "file": "effects/shield_buff.vfx.json"
+  },
+  {
+   "id": "regen_buff",
+   "name": "Regen Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 9,
+   "duration": 10.01,
+   "file": "effects/regen_buff.vfx.json"
+  },
+  {
+   "id": "power_buff",
+   "name": "Power Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 9,
+   "duration": 10.01,
+   "file": "effects/power_buff.vfx.json"
+  },
+  {
+   "id": "magnet_buff",
+   "name": "Magnet Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/magnet_buff.vfx.json"
+  },
+  {
+   "id": "time_stop_buff",
+   "name": "Time Stop Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 24.01,
+   "file": "effects/time_stop_buff.vfx.json"
+  },
+  {
+   "id": "crit_buff",
+   "name": "Crit Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/crit_buff.vfx.json"
+  },
+  {
+   "id": "evasion_buff",
+   "name": "Evasion Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 9,
+   "duration": 10.01,
+   "file": "effects/evasion_buff.vfx.json"
+  },
+  {
+   "id": "blessing_buff",
+   "name": "Blessing Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/blessing_buff.vfx.json"
+  },
+  {
+   "id": "character_speed_buff",
+   "name": "Character Speed Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/character_speed_buff.vfx.json"
+  },
+  {
+   "id": "character_shield_buff",
+   "name": "Character Shield Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/character_shield_buff.vfx.json"
+  },
+  {
+   "id": "character_regen_buff",
+   "name": "Character Regen Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_regen_buff.vfx.json"
+  },
+  {
+   "id": "character_power_buff",
+   "name": "Character Power Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/character_power_buff.vfx.json"
+  },
+  {
+   "id": "character_magnet_buff",
+   "name": "Character Magnet Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/character_magnet_buff.vfx.json"
+  },
+  {
+   "id": "character_time_stop_buff",
+   "name": "Character Time Stop Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 7,
+   "duration": 10.01,
+   "file": "effects/character_time_stop_buff.vfx.json"
+  },
+  {
+   "id": "character_crit_buff",
+   "name": "Character Crit Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/character_crit_buff.vfx.json"
+  },
+  {
+   "id": "character_evasion_buff",
+   "name": "Character Evasion Buff",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 10.01,
+   "file": "effects/character_evasion_buff.vfx.json"
+  },
+  {
+   "id": "character_blessing",
+   "name": "Character Blessing",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/character_blessing.vfx.json"
+  },
+  {
+   "id": "character_speed_buff_loop",
+   "name": "Character Speed Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 10.01,
+   "file": "effects/character_speed_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_shield_buff_loop",
+   "name": "Character Shield Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 11.01,
+   "file": "effects/character_shield_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_regen_buff_loop",
+   "name": "Character Regen Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 12.01,
+   "file": "effects/character_regen_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_power_buff_loop",
+   "name": "Character Power Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 12.01,
+   "file": "effects/character_power_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_magnet_buff_loop",
+   "name": "Character Magnet Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 12.01,
+   "file": "effects/character_magnet_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_time_stop_buff_loop",
+   "name": "Character Time Stop Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 7,
+   "duration": 12.01,
+   "file": "effects/character_time_stop_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_crit_buff_loop",
+   "name": "Character Crit Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 12.01,
+   "file": "effects/character_crit_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_evasion_buff_loop",
+   "name": "Character Evasion Buff Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 12.01,
+   "file": "effects/character_evasion_buff_loop.vfx.json"
+  },
+  {
+   "id": "character_blessing_loop",
+   "name": "Character Blessing Loop",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 12.01,
+   "file": "effects/character_blessing_loop.vfx.json"
+  },
+  {
+   "id": "chest_ancient_blackgold",
+   "name": "Chest Ancient BlackGold",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 24,
+   "duration": 20.01,
+   "file": "effects/chest_ancient_blackgold.vfx.json"
+  },
+  {
+   "id": "chest_artifact_greenblack",
+   "name": "Chest Artifact GreenBlack",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 25,
+   "duration": 20.01,
+   "file": "effects/chest_artifact_greenblack.vfx.json"
+  },
+  {
+   "id": "chest_common_white",
+   "name": "Chest Common White",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 9,
+   "duration": 20.01,
+   "file": "effects/chest_common_white.vfx.json"
+  },
+  {
+   "id": "chest_epic_red",
+   "name": "Chest Epic Red",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 14,
+   "duration": 20.01,
+   "file": "effects/chest_epic_red.vfx.json"
+  },
+  {
+   "id": "chest_legendary_yellow",
+   "name": "Chest Legendary Yellow",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 22,
+   "duration": 20.01,
+   "file": "effects/chest_legendary_yellow.vfx.json"
+  },
+  {
+   "id": "chest_mythic_purple",
+   "name": "Chest Mythic Purple",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 20.01,
+   "file": "effects/chest_mythic_purple.vfx.json"
+  },
+  {
+   "id": "chest_rare_blue",
+   "name": "Chest Rare Blue",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 13,
+   "duration": 20.01,
+   "file": "effects/chest_rare_blue.vfx.json"
+  },
+  {
+   "id": "chest_relic_blueorange",
+   "name": "Chest Relic BlueOrange",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 25,
+   "duration": 20.01,
+   "file": "effects/chest_relic_blueorange.vfx.json"
+  },
+  {
+   "id": "chest_uncommon_green",
+   "name": "Chest Uncommon Green",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 12,
+   "duration": 20.01,
+   "file": "effects/chest_uncommon_green.vfx.json"
+  },
+  {
+   "id": "pre_open_chest",
+   "name": "Pre open Chest",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 8,
+   "duration": 20.01,
+   "file": "effects/pre_open_chest.vfx.json"
+  },
+  {
+   "id": "common_white",
+   "name": "Common White",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 10,
+   "duration": 20.01,
+   "file": "effects/common_white.vfx.json"
+  },
+  {
+   "id": "uncommon_green",
+   "name": "Uncommon Green",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 20.01,
+   "file": "effects/uncommon_green.vfx.json"
+  },
+  {
+   "id": "rare_blue",
+   "name": "Rare Blue",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 11,
+   "duration": 20.01,
+   "file": "effects/rare_blue.vfx.json"
+  },
+  {
+   "id": "mythic_purple",
+   "name": "Mythic Purple",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 13,
+   "duration": 20.01,
+   "file": "effects/mythic_purple.vfx.json"
+  },
+  {
+   "id": "epic_red",
+   "name": "Epic red",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 19,
+   "duration": 20.01,
+   "file": "effects/epic_red.vfx.json"
+  },
+  {
+   "id": "legendary_yellow",
+   "name": "Legendary yellow",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 18,
+   "duration": 20.01,
+   "file": "effects/legendary_yellow.vfx.json"
+  },
+  {
+   "id": "artifact_greenblack",
+   "name": "Artifact GreenBlack",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 17,
+   "duration": 20.01,
+   "file": "effects/artifact_greenblack.vfx.json"
+  },
+  {
+   "id": "relic_blueorange",
+   "name": "Relic BlueOrange",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 19,
+   "duration": 20.01,
+   "file": "effects/relic_blueorange.vfx.json"
+  },
+  {
+   "id": "ancient_blackgold",
+   "name": "Ancient BlackGold",
+   "group": "ARPG Realistic Pickups Auras and Buffs",
+   "objects": 20,
+   "duration": 20.01,
+   "file": "effects/ancient_blackgold.vfx.json"
+  },
+  {
+   "id": "arpg_poison_arrow_projectile",
+   "name": "ARPG_Poison_Arrow_Projectile",
+   "group": "ARPG Realistic Poison",
+   "objects": 5,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_arrow_projectile.vfx.json"
+  },
+  {
+   "id": "arpg_poison_arrow_projectile_cast",
+   "name": "ARPG_Poison_Arrow_Projectile_Cast",
+   "group": "ARPG Realistic Poison",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_arrow_projectile_cast.vfx.json"
+  },
+  {
+   "id": "arpg_poison_arrow_rain",
+   "name": "ARPG_Poison_Arrow_Rain",
+   "group": "ARPG Realistic Poison",
+   "objects": 20,
+   "duration": 5.11,
+   "file": "effects/arpg_poison_arrow_rain.vfx.json"
+  },
+  {
+   "id": "arpg_poison_arrow_rain_with_cast",
+   "name": "ARPG_Poison_Arrow_Rain_With_Cast",
+   "group": "ARPG Realistic Poison",
+   "objects": 17,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_arrow_rain_with_cast.vfx.json"
+  },
+  {
+   "id": "arpg_poison_aura",
+   "name": "ARPG_Poison_Aura",
+   "group": "ARPG Realistic Poison",
+   "objects": 10,
+   "duration": 5.11,
+   "file": "effects/arpg_poison_aura.vfx.json"
+  },
+  {
+   "id": "arpg_poison_beam",
+   "name": "ARPG_Poison_Beam",
+   "group": "ARPG Realistic Poison",
+   "objects": 31,
+   "duration": 6.91,
+   "file": "effects/arpg_poison_beam.vfx.json"
+  },
+  {
+   "id": "arpg_poison_bomb_ground",
+   "name": "ARPG_Poison_Bomb_Ground",
+   "group": "ARPG Realistic Poison",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_bomb_ground.vfx.json"
+  },
+  {
+   "id": "arpg_poison_bubble_explosion",
+   "name": "ARPG_Poison_Bubble_Explosion",
+   "group": "ARPG Realistic Poison",
+   "objects": 35,
+   "duration": 7.01,
+   "file": "effects/arpg_poison_bubble_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_poison_buff",
+   "name": "ARPG_Poison_Buff",
+   "group": "ARPG Realistic Poison",
+   "objects": 9,
+   "duration": 5.11,
+   "file": "effects/arpg_poison_buff.vfx.json"
+  },
+  {
+   "id": "arpg_poison_dash",
+   "name": "ARPG_Poison_Dash",
+   "group": "ARPG Realistic Poison",
+   "objects": 6,
+   "duration": 5.51,
+   "file": "effects/arpg_poison_dash.vfx.json"
+  },
+  {
+   "id": "arpg_poison_dash_ground",
+   "name": "ARPG_Poison_Dash_Ground",
+   "group": "ARPG Realistic Poison",
+   "objects": 7,
+   "duration": 5.51,
+   "file": "effects/arpg_poison_dash_ground.vfx.json"
+  },
+  {
+   "id": "arpg_poison_debuff",
+   "name": "ARPG_Poison_Debuff",
+   "group": "ARPG Realistic Poison",
+   "objects": 10,
+   "duration": 5.81,
+   "file": "effects/arpg_poison_debuff.vfx.json"
+  },
+  {
+   "id": "arpg_poison_empower",
+   "name": "ARPG_Poison_Empower",
+   "group": "ARPG Realistic Poison",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_poison_empower.vfx.json"
+  },
+  {
+   "id": "arpg_poison_explosion",
+   "name": "ARPG_Poison_Explosion",
+   "group": "ARPG Realistic Poison",
+   "objects": 52,
+   "duration": 14.56,
+   "file": "effects/arpg_poison_explosion.vfx.json"
+  },
+  {
+   "id": "arpg_poison_explosion_simple",
+   "name": "ARPG_Poison_Explosion_Simple",
+   "group": "ARPG Realistic Poison",
+   "objects": 11,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_explosion_simple.vfx.json"
+  },
+  {
+   "id": "arpg_poison_ground_burst",
+   "name": "ARPG_Poison_Ground_Burst",
+   "group": "ARPG Realistic Poison",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_poison_hit",
+   "name": "ARPG_Poison_Hit",
+   "group": "ARPG Realistic Poison",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_hit.vfx.json"
+  },
+  {
+   "id": "arpg_poison_liquid_hit",
+   "name": "ARPG_Poison_Liquid_Hit",
+   "group": "ARPG Realistic Poison",
+   "objects": 8,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_liquid_hit.vfx.json"
+  },
+  {
+   "id": "arpg_poison_liquid_projectile",
+   "name": "ARPG_Poison_Liquid_Projectile",
+   "group": "ARPG Realistic Poison",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_liquid_projectile.vfx.json"
+  },
+  {
+   "id": "arpg_poison_liquid_projectile_cast",
+   "name": "ARPG_Poison_Liquid_Projectile_Cast",
+   "group": "ARPG Realistic Poison",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_liquid_projectile_cast.vfx.json"
+  },
+  {
+   "id": "arpg_poison_mesh_fx",
+   "name": "ARPG_Poison_Mesh_FX",
+   "group": "ARPG Realistic Poison",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_mesh_fx.vfx.json"
+  },
+  {
+   "id": "arpg_poison_missile_attack",
+   "name": "ARPG_Poison_Missile_Attack",
+   "group": "ARPG Realistic Poison",
+   "objects": 24,
+   "duration": 5.41,
+   "file": "effects/arpg_poison_missile_attack.vfx.json"
+  },
+  {
+   "id": "arpg_poison_radial_stabs",
+   "name": "ARPG_Poison_Radial_Stabs",
+   "group": "ARPG Realistic Poison",
+   "objects": 21,
+   "duration": 8.81,
+   "file": "effects/arpg_poison_radial_stabs.vfx.json"
+  },
+  {
+   "id": "arpg_poison_self_burst",
+   "name": "ARPG_Poison_Self_Burst",
+   "group": "ARPG Realistic Poison",
+   "objects": 26,
+   "duration": 5.81,
+   "file": "effects/arpg_poison_self_burst.vfx.json"
+  },
+  {
+   "id": "arpg_poison_spread",
+   "name": "ARPG_Poison_Spread",
+   "group": "ARPG Realistic Poison",
+   "objects": 9,
+   "duration": 7.01,
+   "file": "effects/arpg_poison_spread.vfx.json"
+  },
+  {
+   "id": "arpg_poison_storm",
+   "name": "ARPG_Poison_Storm",
+   "group": "ARPG Realistic Poison",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_storm.vfx.json"
+  },
+  {
+   "id": "arpg_poison_throw",
+   "name": "ARPG_Poison_Throw",
+   "group": "ARPG Realistic Poison",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/arpg_poison_throw.vfx.json"
+  },
+  {
+   "id": "big_wave_water",
+   "name": "Big_Wave_Water",
+   "group": "ARPG Realistic Water FX",
+   "objects": 30,
+   "duration": 6.45,
+   "file": "effects/big_wave_water.vfx.json"
+  },
+  {
+   "id": "eye_of_poseidon",
+   "name": "Eye of Poseidon",
+   "group": "ARPG Realistic Water FX",
+   "objects": 32,
+   "duration": 5.51,
+   "file": "effects/eye_of_poseidon.vfx.json"
+  },
+  {
+   "id": "ocean_call",
+   "name": "Ocean Call",
+   "group": "ARPG Realistic Water FX",
+   "objects": 59,
+   "duration": 8.01,
+   "file": "effects/ocean_call.vfx.json"
+  },
+  {
+   "id": "water_ring_vortex",
+   "name": "Water Ring Vortex",
+   "group": "ARPG Realistic Water FX",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/water_ring_vortex.vfx.json"
+  },
+  {
+   "id": "water_barrage_circle",
+   "name": "Water_Barrage_Circle",
+   "group": "ARPG Realistic Water FX",
+   "objects": 13,
+   "duration": 6.45,
+   "file": "effects/water_barrage_circle.vfx.json"
+  },
+  {
+   "id": "water_barrage_line",
+   "name": "Water_Barrage_Line",
+   "group": "ARPG Realistic Water FX",
+   "objects": 29,
+   "duration": 6.45,
+   "file": "effects/water_barrage_line.vfx.json"
+  },
+  {
+   "id": "water_barrier",
+   "name": "Water_Barrier",
+   "group": "ARPG Realistic Water FX",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/water_barrier.vfx.json"
+  },
+  {
+   "id": "water_barrier_2",
+   "name": "Water_Barrier_2",
+   "group": "ARPG Realistic Water FX",
+   "objects": 16,
+   "duration": 12.01,
+   "file": "effects/water_barrier_2.vfx.json"
+  },
+  {
+   "id": "waterball_bomb",
+   "name": "WaterBall_Bomb",
+   "group": "ARPG Realistic Water FX",
+   "objects": 13,
+   "duration": 6.01,
+   "file": "effects/waterball_bomb.vfx.json"
+  },
+  {
+   "id": "waterball_bombs",
+   "name": "WaterBall_Bombs",
+   "group": "ARPG Realistic Water FX",
+   "objects": 35,
+   "duration": 6.21,
+   "file": "effects/waterball_bombs.vfx.json"
+  },
+  {
+   "id": "waterbeam",
+   "name": "WaterBeam",
+   "group": "ARPG Realistic Water FX",
+   "objects": 35,
+   "duration": 6.01,
+   "file": "effects/waterbeam.vfx.json"
+  },
+  {
+   "id": "waterdrill",
+   "name": "WaterDrill",
+   "group": "ARPG Realistic Water FX",
+   "objects": 15,
+   "duration": 6.45,
+   "file": "effects/waterdrill.vfx.json"
+  },
+  {
+   "id": "waterdrill_hit",
+   "name": "WaterDrill_Hit",
+   "group": "ARPG Realistic Water FX",
+   "objects": 14,
+   "duration": 6.45,
+   "file": "effects/waterdrill_hit.vfx.json"
+  },
+  {
+   "id": "waterhit_big",
+   "name": "WaterHit_Big",
+   "group": "ARPG Realistic Water FX",
+   "objects": 12,
+   "duration": 6.45,
+   "file": "effects/waterhit_big.vfx.json"
+  },
+  {
+   "id": "waterhit_small",
+   "name": "WaterHit_Small",
+   "group": "ARPG Realistic Water FX",
+   "objects": 12,
+   "duration": 6.45,
+   "file": "effects/waterhit_small.vfx.json"
+  },
+  {
+   "id": "watermass_slash",
+   "name": "WaterMass_Slash",
+   "group": "ARPG Realistic Water FX",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/watermass_slash.vfx.json"
+  },
+  {
+   "id": "watersphere_projectile",
+   "name": "WaterSphere_Projectile",
+   "group": "ARPG Realistic Water FX",
+   "objects": 16,
+   "duration": 5.01,
+   "file": "effects/watersphere_projectile.vfx.json"
+  },
+  {
+   "id": "watersphere_projectile_hit",
+   "name": "WaterSphere_Projectile_Hit",
+   "group": "ARPG Realistic Water FX",
+   "objects": 16,
+   "duration": 5.01,
+   "file": "effects/watersphere_projectile_hit.vfx.json"
+  },
+  {
+   "id": "watertornado",
+   "name": "WaterTornado",
+   "group": "ARPG Realistic Water FX",
+   "objects": 20,
+   "duration": 10.01,
+   "file": "effects/watertornado.vfx.json"
+  },
+  {
+   "id": "arpg_water_circleofconviction",
+   "name": "ARPG_Water_CircleOfConviction",
+   "group": "ARPG Realistic Water FX",
+   "objects": 22,
+   "duration": 5.81,
+   "file": "effects/arpg_water_circleofconviction.vfx.json"
+  },
+  {
+   "id": "arpg_water_circularshockwave",
+   "name": "ARPG_Water_CircularShockwave",
+   "group": "ARPG Realistic Water FX",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_water_circularshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_water_elementalsnap",
+   "name": "ARPG_Water_ElementalSnap",
+   "group": "ARPG Realistic Water FX",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/arpg_water_elementalsnap.vfx.json"
+  },
+  {
+   "id": "arpg_water_empoweringbuildup",
+   "name": "ARPG_Water_EmpoweringBuildup",
+   "group": "ARPG Realistic Water FX",
+   "objects": 11,
+   "duration": 5.36,
+   "file": "effects/arpg_water_empoweringbuildup.vfx.json"
+  },
+  {
+   "id": "arpg_water_empoweringwave",
+   "name": "ARPG_Water_EmpoweringWave",
+   "group": "ARPG Realistic Water FX",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_water_empoweringwave.vfx.json"
+  },
+  {
+   "id": "arpg_water_flashlightning",
+   "name": "ARPG_Water_FlashLightning",
+   "group": "ARPG Realistic Water FX",
+   "objects": 14,
+   "duration": 5.01,
+   "file": "effects/arpg_water_flashlightning.vfx.json"
+  },
+  {
+   "id": "arpg_water_ground_burst",
+   "name": "ARPG_Water_Ground_Burst",
+   "group": "ARPG Realistic Water FX",
+   "objects": 24,
+   "duration": 5.81,
+   "file": "effects/arpg_water_ground_burst.vfx.json"
+  },
+  {
+   "id": "arpg_water_ground_slash_cut",
+   "name": "ARPG_Water_Ground_Slash_Cut",
+   "group": "ARPG Realistic Water FX",
+   "objects": 27,
+   "duration": 5.51,
+   "file": "effects/arpg_water_ground_slash_cut.vfx.json"
+  },
+  {
+   "id": "arpg_water_groundaoemagic",
+   "name": "ARPG_Water_GroundAOEMagic",
+   "group": "ARPG Realistic Water FX",
+   "objects": 16,
+   "duration": 5.51,
+   "file": "effects/arpg_water_groundaoemagic.vfx.json"
+  },
+  {
+   "id": "arpg_water_lightningwrath",
+   "name": "ARPG_Water_LightningWrath",
+   "group": "ARPG Realistic Water FX",
+   "objects": 18,
+   "duration": 5.14,
+   "file": "effects/arpg_water_lightningwrath.vfx.json"
+  },
+  {
+   "id": "arpg_water_lunge",
+   "name": "ARPG_Water_Lunge",
+   "group": "ARPG Realistic Water FX",
+   "objects": 24,
+   "duration": 5.11,
+   "file": "effects/arpg_water_lunge.vfx.json"
+  },
+  {
+   "id": "arpg_water_magicpuncture",
+   "name": "ARPG_Water_MagicPuncture",
+   "group": "ARPG Realistic Water FX",
+   "objects": 28,
+   "duration": 5.21,
+   "file": "effects/arpg_water_magicpuncture.vfx.json"
+  },
+  {
+   "id": "arpg_water_magicsnap",
+   "name": "ARPG_Water_MagicSnap",
+   "group": "ARPG Realistic Water FX",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_water_magicsnap.vfx.json"
+  },
+  {
+   "id": "arpg_water_overwhelmingbuff",
+   "name": "ARPG_Water_OverwhelmingBuff",
+   "group": "ARPG Realistic Water FX",
+   "objects": 17,
+   "duration": 5.51,
+   "file": "effects/arpg_water_overwhelmingbuff.vfx.json"
+  },
+  {
+   "id": "arpg_water_poweredupbuff",
+   "name": "ARPG_Water_PoweredUpBuff",
+   "group": "ARPG Realistic Water FX",
+   "objects": 9,
+   "duration": 5.01,
+   "file": "effects/arpg_water_poweredupbuff.vfx.json"
+  },
+  {
+   "id": "arpg_water_protection_shockwave",
+   "name": "ARPG_Water_Protection_Shockwave",
+   "group": "ARPG Realistic Water FX",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/arpg_water_protection_shockwave.vfx.json"
+  },
+  {
+   "id": "arpg_water_pulsingfield",
+   "name": "ARPG_Water_PulsingField",
+   "group": "ARPG Realistic Water FX",
+   "objects": 6,
+   "duration": 5.01,
+   "file": "effects/arpg_water_pulsingfield.vfx.json"
+  },
+  {
+   "id": "arpg_water_riffingshockwave",
+   "name": "ARPG_Water_RiffingShockwave",
+   "group": "ARPG Realistic Water FX",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/arpg_water_riffingshockwave.vfx.json"
+  },
+  {
+   "id": "arpg_water_shield",
+   "name": "ARPG_Water_Shield",
+   "group": "ARPG Realistic Water FX",
+   "objects": 14,
+   "duration": 5.51,
+   "file": "effects/arpg_water_shield.vfx.json"
+  },
+  {
+   "id": "arpg_water_shield_buff",
+   "name": "ARPG_Water_Shield_Buff",
+   "group": "ARPG Realistic Water FX",
+   "objects": 20,
+   "duration": 6.26,
+   "file": "effects/arpg_water_shield_buff.vfx.json"
+  },
+  {
+   "id": "wind_big_slam",
+   "name": "Wind Big Slam",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 22,
+   "duration": 8.01,
+   "file": "effects/wind_big_slam.vfx.json"
+  },
+  {
+   "id": "wind_tornado",
+   "name": "Wind Tornado",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 24,
+   "duration": 10.01,
+   "file": "effects/wind_tornado.vfx.json"
+  },
+  {
+   "id": "wind_super_explotion",
+   "name": "Wind Super Explotion",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 30,
+   "duration": 9.96,
+   "file": "effects/wind_super_explotion.vfx.json"
+  },
+  {
+   "id": "wind_double_explotion_vortex",
+   "name": "Wind Double Explotion Vortex",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 58,
+   "duration": 11.21,
+   "file": "effects/wind_double_explotion_vortex.vfx.json"
+  },
+  {
+   "id": "wind_multi_nova",
+   "name": "Wind Multi-Nova",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 27,
+   "duration": 6.61,
+   "file": "effects/wind_multi_nova.vfx.json"
+  },
+  {
+   "id": "wind_nova",
+   "name": "Wind Nova",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 27,
+   "duration": 7.01,
+   "file": "effects/wind_nova.vfx.json"
+  },
+  {
+   "id": "wind_rune_explotion",
+   "name": "Wind Rune Explotion",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 32,
+   "duration": 8.01,
+   "file": "effects/wind_rune_explotion.vfx.json"
+  },
+  {
+   "id": "wind_shield",
+   "name": "Wind Shield",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 20,
+   "duration": 10.01,
+   "file": "effects/wind_shield.vfx.json"
+  },
+  {
+   "id": "wind_quick_beam",
+   "name": "Wind Quick Beam",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 47,
+   "duration": 7.51,
+   "file": "effects/wind_quick_beam.vfx.json"
+  },
+  {
+   "id": "wind_frontal_blast",
+   "name": "Wind frontal Blast",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 30,
+   "duration": 8.01,
+   "file": "effects/wind_frontal_blast.vfx.json"
+  },
+  {
+   "id": "wind_blast",
+   "name": "Wind Blast",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 12,
+   "duration": 5.01,
+   "file": "effects/wind_blast.vfx.json"
+  },
+  {
+   "id": "simple_explotion",
+   "name": "Simple Explotion",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 13,
+   "duration": 5.01,
+   "file": "effects/simple_explotion.vfx.json"
+  },
+  {
+   "id": "wind_projectile",
+   "name": "Wind Projectile",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/wind_projectile.vfx.json"
+  },
+  {
+   "id": "wind_projectile_hit",
+   "name": "Wind Projectile hit",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 10,
+   "duration": 5.01,
+   "file": "effects/wind_projectile_hit.vfx.json"
+  },
+  {
+   "id": "character_body_fx_662",
+   "name": "Character Body FX",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 7,
+   "duration": 5.01,
+   "file": "effects/character_body_fx_662.vfx.json"
+  },
+  {
+   "id": "circular_aoe_in",
+   "name": "Circular AoE (in)",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/circular_aoe_in.vfx.json"
+  },
+  {
+   "id": "circular_aoe_out",
+   "name": "Circular AoE (out)",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 11,
+   "duration": 5.51,
+   "file": "effects/circular_aoe_out.vfx.json"
+  },
+  {
+   "id": "wind_release",
+   "name": "Wind Release",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 7,
+   "duration": 5.51,
+   "file": "effects/wind_release.vfx.json"
+  },
+  {
+   "id": "curse_666",
+   "name": "Curse",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 15,
+   "duration": 8.01,
+   "file": "effects/curse_666.vfx.json"
+  },
+  {
+   "id": "curse_debuff_667",
+   "name": "Curse debuff",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 6,
+   "duration": 10.01,
+   "file": "effects/curse_debuff_667.vfx.json"
+  },
+  {
+   "id": "mini_tornado",
+   "name": "Mini Tornado",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 12,
+   "duration": 10.01,
+   "file": "effects/mini_tornado.vfx.json"
+  },
+  {
+   "id": "simple_sphere",
+   "name": "Simple Sphere",
+   "group": "ARPG Realistic Wind Starter Pack",
+   "objects": 10,
+   "duration": 10.01,
+   "file": "effects/simple_sphere.vfx.json"
+  }
+ ]
+}

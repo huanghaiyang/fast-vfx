@@ -1,0 +1,54 @@
+{
+  "count": 8,
+  "textures": [
+    {
+      "name": "Default-Particle",
+      "file": "builtin/Default-Particle.png",
+      "width": 64,
+      "height": 64,
+      "format": "RGBA32",
+      "hasAlpha": true,
+      "alphaMin": 0,
+      "srgb": null,
+      "source": "AssetDatabase.GetBuiltinExtraResource",
+      "assetPath": "Resources/tuanjie_builtin_extra",
+      "bytes": 4721,
+      "md5": "5e0783e107780e1b643652acffb541b3"
+    },
+    {
+      "name": "Default-White",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-Black",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-Gray",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-NormalMap",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-CubeMap",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-Diffuse",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    },
+    {
+      "name": "Default-Bump",
+      "missing": true,
+      "reason": "builtin resource not found via GetBuiltinExtraResource / GetBuiltinResource / material scan"
+    }
+  ]
+}

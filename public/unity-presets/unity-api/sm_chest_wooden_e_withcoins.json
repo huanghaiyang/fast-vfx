@@ -1,0 +1,13 @@
+{
+  "prefab": "Assets/Piloto Studio/TreasurePack_PBR/Prefabs/SM_Chest_Wooden_E_WithCoins.prefab",
+  "id": "sm_chest_wooden_e_withcoins",
+  "guid": "4ce4b0e75a6979a4887db5957172bdcd",
+  "systems": [],
+  "nonParticle": true,
+  "reason": "prefab 内无 ParticleSystem / ParticleSystemRenderer / VFX VisualEffect 组件（Unity API GetComponentsInChildren 计数均为 0）；仅含 Transform/MeshFilter/MeshRenderer，为静态道具，不是粒子特效。",
+  "components": [
+    "Transform",
+    "MeshFilter",
+    "MeshRenderer"
+  ]
+}

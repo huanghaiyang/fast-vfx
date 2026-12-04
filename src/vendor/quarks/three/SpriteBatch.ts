@@ -1,0 +1,238 @@
+import {Uniform, MeshStandardMaterial, ShaderMaterial, MeshPhysicalMaterial} from 'three';
+import {Vector2, Matrix3} from 'quarks.core';
+import {applySoftParticles, applyUberfx} from './uberfxMaterial';
+import particle_frag from './shaders/particle_frag.glsl';
+import particle_vert from './shaders/particle_vert.glsl';
+import local_particle_vert from './shaders/local_particle_vert.glsl';
+import local_particle_physics_vert from './shaders/local_particle_physics_vert.glsl';
+import stretched_bb_particle_vert from './shaders/stretched_bb_particle_vert.glsl';
+import {getMaterialUVChannelName} from './util/ThreeUtil';
+import type {VFXBatchSettings} from './BaseBatchedRenderer';
+import {RenderMode} from './VFXBatch';
+import {BaseSpriteBatch} from './BaseSpriteBatch';
+import {ParticleMeshPhysicsMaterial, ParticleMeshStandardMaterial} from './materials/ParticleMaterials';
+
+/**
+ * A VFX batch that render sprites in a batch.
+ * (WebGLRenderer / GLSL implementation, buffers and CPU fill are shared in {@link BaseSpriteBatch})
+ */
+export class SpriteBatch extends BaseSpriteBatch {
+    constructor(settings: VFXBatchSettings) {
+        super(settings);
+        this.setupBuffers();
+        this.rebuildMaterial();
+        // TODO: implement boundingVolume
+    }
+
+    rebuildMaterial() {
+        this.layers.mask = this.settings.layers.mask;
+
+        const uniforms: {[a: string]: Uniform} = {};
+        const defines: {[b: string]: string} = {};
+
+        if (
+            this.settings.material.type !== 'MeshStandardMaterial' &&
+            this.settings.material.type !== 'MeshPhysicalMaterial'
+        ) {
+            uniforms['map'] = new Uniform((this.settings.material as any).map);
+        }
+
+        if ((this.settings.material as any).alphaTest) {
+            defines['USE_ALPHATEST'] = '';
+            uniforms['alphaTest'] = new Uniform((this.settings.material as any).alphaTest);
+        }
+
+        defines['USE_UV'] = '';
+        const uTileCount = this.settings.uTileCount;
+        const vTileCount = this.settings.vTileCount;
+
+        // 缺口 23 A/B 开关：?legacyTileAtlas=1 命中时恢复 r42 旧行为（整张图集、不裁切）。
+        // 默认走【新修复】。只在本文件读 location.search，不触碰 quarksBridge.ts。
+        const legacyTileAtlas =
+            typeof location !== 'undefined' && /(?:^|[?&])legacyTileAtlas=1(?:[&#]|$)/.test(location.search);
+
+        // UV_TILE 仍按原条件注入（particle_frag 的 fragment tileCount 声明、运行时探针
+        // 都还引用它），但已不再是裁切门控：裁切改由下面恒装配的 tileCount uniform 值驱动。
+        if (uTileCount > 1 || vTileCount > 1) {
+            defines['UV_TILE'] = '';
+        }
+        // tileCount 无条件装配，值即真实分块数。这样「是否裁切」不再依赖 UV_TILE define
+        // 是否真正编进 program（r42 根因：define / tileCount / uvTile 三者齐备却仍整张图集）：
+        //   - 图集层：quarksBridge 下发 (cols,rows)，如 (3,3) → 缩到单格；
+        //   - 非图集层 / Trail：uTile=vTile=1（quarksBridge.ts:1644-1645）→ (1,1) → 单位阵，
+        //     vUv = uv，逐像素不变（embers / vortex / blood_cross_explosions 等）；
+        //   - legacy 命中：强制 (1,1)，配合下面 LEGACY_TILE_ATLAS define 双保险退回整张图集。
+        // 未装配 tileCount 的批次（TrailBatch 走自己的 rebuildMaterial）由 shader 内
+        // max(tileCount, vec2(1.0)) 兜底成 (1,1)，同样逐像素不变。
+        const tcX = legacyTileAtlas ? 1 : Math.max(1, uTileCount || 1);
+        const tcY = legacyTileAtlas ? 1 : Math.max(1, vTileCount || 1);
+        uniforms['tileCount'] = new Uniform(new Vector2(tcX, tcY));
+        if (legacyTileAtlas) {
+            defines['LEGACY_TILE_ATLAS'] = '';
+        }
+
+        // Unity m_Pivot（0..1，0.5 为居中）：把四边形相对粒子中心的锚点挪一挪。
+        // 只在真的非居中时下发 define，避免给全库 819 套特效多编译一个分支。
+        const pivot = (this.settings as any).pivot as [number, number] | undefined;
+        if (pivot && (Math.abs(pivot[0] - 0.5) > 1e-4 || Math.abs(pivot[1] - 0.5) > 1e-4)) {
+            defines['BB_PIVOT'] = '';
+            uniforms['uPivot'] = new Uniform(new Vector2(pivot[0], pivot[1]));
+        }
+
+        if (
+            (this.settings.material as any).defines &&
+            (this.settings.material as any).defines['USE_COLOR_AS_ALPHA'] !== undefined
+        ) {
+            defines['USE_COLOR_AS_ALPHA'] = '';
+        }
+
+        if ((this.settings.material as any).normalMap) {
+            defines['USE_NORMALMAP'] = '';
+            defines['NORMALMAP_UV'] = getMaterialUVChannelName((this.settings.material as any).normalMap.channel);
+            uniforms['normalMapTransform'] = new Uniform(
+                new Matrix3().copy((this.settings.material as any).normalMap.matrix)
+            );
+        }
+
+        if ((this.settings.material as any).map) {
+            defines['USE_MAP'] = '';
+            if (this.settings.blendTiles) defines['TILE_BLEND'] = '';
+            defines['MAP_UV'] = getMaterialUVChannelName((this.settings.material as any).map.channel);
+            uniforms['mapTransform'] = new Uniform(new Matrix3().copy((this.settings.material as any).map.matrix));
+        }
+        defines['USE_COLOR_ALPHA'] = '';
+        // 调试开关：?dbgAlpha=1 时直接把 UBERFX_CHANNEL 算出的 alpha 画成灰度
+        if (typeof location !== 'undefined' && /(?:^|[?&])dbgAlpha/.test(location.search)) {
+            defines['DEBUG_ALPHA'] = '';
+        }
+
+        // Unity 的 SrcAlpha+One：three 侧退化成 One+One，必须在片元里把 rgb 预乘 alpha，
+        // 否则纹理的 alpha 形状完全不参与输出（火焰/烟雾会变成一团没有细节的雾）。
+        if ((this.settings.material as any).userData?.premulAdd) defines['PREMUL_ADDITIVE'] = '';
+
+        // 软粒子（Unity _USESOFTALPHA）装配与 TrailBatch 共用同一份定义。
+        const onBeforeRender = applySoftParticles(this.settings, defines, uniforms);
+
+        let needLights = false;
+        if (
+            this.settings.renderMode === RenderMode.BillBoard ||
+            this.settings.renderMode === RenderMode.VerticalBillBoard ||
+            this.settings.renderMode === RenderMode.HorizontalBillBoard ||
+            this.settings.renderMode === RenderMode.Mesh
+        ) {
+            let vertexShader;
+            let fragmentShader;
+            if (this.settings.renderMode === RenderMode.Mesh) {
+                if (
+                    this.settings.material.type === 'MeshStandardMaterial' ||
+                    this.settings.material.type === 'MeshPhysicalMaterial'
+                ) {
+                    defines['USE_COLOR'] = '';
+                    vertexShader = local_particle_physics_vert;
+                    fragmentShader = particle_frag; // unused: lit materials use ParticleMeshStandardMaterial
+                    needLights = true;
+                } else {
+                    vertexShader = local_particle_vert;
+                    fragmentShader = particle_frag;
+                }
+            } else {
+                vertexShader = particle_vert;
+                fragmentShader = particle_frag;
+            }
+            if (this.settings.renderMode === RenderMode.VerticalBillBoard) {
+                defines['VERTICAL'] = '';
+            } else if (this.settings.renderMode === RenderMode.HorizontalBillBoard) {
+                defines['HORIZONTAL'] = '';
+            }
+
+            // Unity UberFXSG 语义：材质级 alpha、alpha clip、通道掩码、Fresnel、
+            // _AlphaOverride 遮罩与 _DetailNoise 扰动/抠形。
+            // 装配逻辑与 TrailBatch 共用（uberfxMaterial.ts），避免面片层和拖尾层语义分叉。
+            applyUberfx(defines, uniforms, (this.settings.material as any).userData?.uberfx);
+
+            let specialMats = false;
+            if (this.settings.renderMode === RenderMode.Mesh) {
+                //const mat = this.settings.material as MeshStandardMaterial;
+                if (this.settings.material.type === 'MeshStandardMaterial') {
+                    this.material = new ParticleMeshStandardMaterial({});
+                    this.material.copy(this.settings.material as MeshStandardMaterial);
+                    (this.material as any).uniforms = uniforms;
+                    (this.material as any).defines = defines;
+                    specialMats = true;
+                } else if (this.settings.material.type === 'MeshPhysicalMaterial') {
+                    this.material = new ParticleMeshPhysicsMaterial({});
+                    this.material.copy(this.settings.material as MeshPhysicalMaterial);
+                    (this.material as any).uniforms = uniforms;
+                    (this.material as any).defines = defines;
+                    specialMats = true;
+                }
+            }
+            if (!specialMats) {
+                this.material = new ShaderMaterial({
+                    uniforms: uniforms,
+                    defines: defines,
+                    vertexShader: vertexShader,
+                    fragmentShader: fragmentShader,
+                    transparent: this.settings.material.transparent,
+                    depthWrite: !this.settings.material.transparent,
+                    blending: this.settings.material.blending,
+                    blendDst: this.settings.material.blendDst,
+                    blendSrc: this.settings.material.blendSrc,
+                    blendEquation: this.settings.material.blendEquation,
+                    premultipliedAlpha: this.settings.material.premultipliedAlpha,
+                    side: this.settings.material.side,
+                    alphaTest: this.settings.material.alphaTest,
+                    depthTest: this.settings.material.depthTest,
+                    lights: needLights,
+                });
+            }
+        } else if (this.settings.renderMode === RenderMode.StretchedBillBoard) {
+            uniforms['speedFactor'] = new Uniform(1.0);
+            // Unity 的材质语义与渲染模式无关：StretchedBillBoard 同样要装配 UberFXSG
+            // （通道掩码 / _AlphaOverride / _DetailNoise / Custom1）。此前本分支漏调 applyUberfx，
+            // 导致 RenderMode=Stretch 的层（rock_pulsing_wall idx07/09/10/19/21/22）alpha 遮罩
+            // 从未参与合成 → 粒子露出方形 quad 边。
+            // r57 实测：开启后方形边消失、形状变有机，但 alpha 被压得偏低（idx19 0.52×、
+            // idx21 0.34×，Unity=1.0），说明遮罩/主贴图 alpha 链尚未标定；
+            // 因此**暂不默认开启**，用 `?stretchedUberfx=1` 显式打开做后续标定，
+            // 默认保持 r57 之前的渲染结果（零回归）。
+            const stretchedUberfx =
+                typeof location !== 'undefined' &&
+                /(?:^|[?&])stretchedUberfx=1(?:[&#]|$)/.test(location.search);
+            if (stretchedUberfx) {
+                applyUberfx(defines, uniforms, (this.settings.material as any).userData?.uberfx);
+            }
+            // 缺口 24 A/B：默认启用零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
+            // ZERO_SPEED_STRETCH 分支）；?legacyZeroSpeedStretch=1 不注入 define，shader 预处理
+            // 结果与 r42 逐字一致，全库逐像素回退。只在本分支注入，其它 RenderMode 的
+            // program 缓存键不受影响。与上面 legacyTileAtlas 同款读 location.search。
+            const legacyZeroSpeedStretch =
+                typeof location !== 'undefined' &&
+                /(?:^|[?&])legacyZeroSpeedStretch=1(?:[&#]|$)/.test(location.search);
+            if (!legacyZeroSpeedStretch) {
+                defines['ZERO_SPEED_STRETCH'] = '';
+            }
+            this.material = new ShaderMaterial({
+                uniforms: uniforms,
+                defines: defines,
+                vertexShader: stretched_bb_particle_vert,
+                fragmentShader: particle_frag,
+                transparent: this.settings.material.transparent,
+                depthWrite: !this.settings.material.transparent,
+                blending: this.settings.material.blending,
+                blendDst: this.settings.material.blendDst,
+                blendSrc: this.settings.material.blendSrc,
+                blendEquation: this.settings.material.blendEquation,
+                premultipliedAlpha: this.settings.material.premultipliedAlpha,
+                side: this.settings.material.side,
+                alphaTest: this.settings.material.alphaTest,
+                depthTest: this.settings.material.depthTest,
+            });
+        } else {
+            throw new Error('render mode unavailable');
+        }
+        if (this.material && onBeforeRender) {
+            (this.material as any).onBeforeRender = onBeforeRender;
+        }
+    }
+}

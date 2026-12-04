@@ -1,0 +1,259 @@
+import {Color, PerspectiveCamera, Scene, Uniform, Vector3 as ThreeVector3, Vector4 as ThreeVector4, WebGLRenderer} from 'three';
+import {Vector2} from 'quarks.core';
+import {uberfxTexGet} from './uberfxTex';
+
+/**
+ * Unity UberFXSG 语义的统一装配层。
+ *
+ * SpriteBatch（billboard / stretched / mesh）与 TrailBatch（拖尾）共用同一套 define + uniform，
+ * 保证两条渲染路径对同一份材质真值给出同一结果：材质级 alpha、alpha clip、_MainTextureChannel、
+ * _MainAlphaChannel、_AlphaOverride（含 _AlphaOverridePanning 滚动）、_DetailNoise 扰动/抠形。
+ *
+ * 任何语义新增都应落在这里，而不是只改其中一条路径 —— 否则同一材质在面片层和拖尾层会走形。
+ */
+
+export type UberfxDefines = Record<string, string>;
+export type UberfxUniforms = Record<string, any>;
+
+// r57 残余归因脚手架（默认关，纯 A/B，不改变产品路径）：
+//   ?dbgNoAo=1         不装配 _AlphaOverride 遮罩（相当于 AO 恒为 1）
+//   ?dbgNoDissolve=1   不装配侵蚀因子（相当于 Unity 的 _DISABLEEROSION）
+// 用途：rock_pulsing_wall idx19 开启 stretchedUberfx 后 alpha 面积只有 Unity 的 0.52×，
+// 用这两个开关把衰减量化到「AO 遮罩」或「侵蚀」其中一项，再谈修复。
+const DBG_NO_AO =
+    typeof location !== 'undefined' && /(?:^|[?&])dbgNoAo=1(?:[&#]|$)/.test(location.search);
+const DBG_NO_DISSOLVE =
+    typeof location !== 'undefined' && /(?:^|[?&])dbgNoDissolve=1(?:[&#]|$)/.test(location.search);
+
+// Unity HLSL L914-953 的 RGB 细节链（_DetailMultiplyChannel / _DetailAdditiveChannel）
+// 是在全库范围内生效的材质语义。`?legacyDetailColor=1` 回退到 r57 之前的渲染结果
+// （detail 只扰动 UV、不参与颜色），用于逐像素 A/B 归因。
+const LEGACY_DETAIL_COLOR =
+    typeof location !== 'undefined' && /(?:^|[?&])legacyDetailColor=1(?:[&#]|$)/.test(location.search);
+
+// r60：Unity `_USERAMP` 三色带（HLSL L871-901 权重 + L954-958 整段替换主体 RGB）。
+// 全库 142 材质 / 1302 系统命中该 keyword。默认开启，`?legacyUserRamp=1` 回退到 r59：
+// define 不注入 ⇒ 片元与 r59 逐位同源（主体 RGB 仍走通道拾取，ramp 不参与）。
+const LEGACY_USER_RAMP =
+    typeof location !== 'undefined' && /(?:^|[?&])legacyUserRamp=1(?:[&#]|$)/.test(location.search);
+
+// r61 缺口 36：非 ramp 材质的 `_Desaturate` 未消费。HLSL L866-870 的去饱和
+// 同一行作用于 ramp 分支的噪声权重和非 ramp 分支的主体基色。默认开启，
+// `?legacyDesat=1` 回退：不注入 UBERFX_DESAT define，片元与 r60 逐位同源。
+// ramp 材质在 UBERFX_RAMP 分支内已自行 desat，不受此 define 影响。
+const LEGACY_DESAT =
+    typeof location !== 'undefined' && /(?:^|[?&])legacyDesat=1(?:[&#]|$)/.test(location.search);
+const LEGACY_VERTEX_OFFSET =
+    typeof location !== 'undefined' && /(?:^|[?&])legacyVertexOffset=1(?:[&#]|$)/.test(location.search);
+
+/** 材质级 alpha / clip / 通道掩码 / 扰动 / 抠形（不含软粒子，软粒子依赖渲染目标）。 */
+export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf: any): void {
+    defines['UBERFX'] = '';
+    // r44 A/B 回退：?legacyAlphaUv=1 命中时让 _AlphaOverride 退回旧的「整图 vRawUv」
+    // 采样语义。产品路径默认硬编码正确语义（tile 裁切后的 vUv = Unity IN.uv0），
+    // 不依赖 define 是否编进 program —— 即使 define 注入失效也只是回退开关失效，
+    // 不会像 r43 那样静默退化成旧错误行为。SpriteBatch / TrailBatch 共用此装配层。
+    const legacyAlphaUv =
+        typeof location !== 'undefined' && /(?:^|[?&])legacyAlphaUv=1(?:[&#]|$)/.test(location.search);
+    if (legacyAlphaUv) defines['LEGACY_ALPHA_UV'] = '';
+    uniforms['uAlpha'] = new Uniform(uf?.alpha ?? 1);
+    uniforms['uClip'] = new Uniform(uf?.clip ?? 0);
+    uniforms['uFresnelColor'] = new Uniform(new Color(uf?.fresnelColor || 0xffffff));
+    uniforms['uFresnelPower'] = new Uniform(uf?.fresnelPower ?? 1);
+    uniforms['uFresnelScale'] = new Uniform(uf?.fresnelScale ?? 0);
+    if (!uf) return;
+
+    if ((globalThis as any).__vfxDebugMat) {
+        console.log(
+            '[uberfx]',
+            JSON.stringify({
+                alphaMap: uf.alphaMap
+                    ? typeof uf.alphaMap === 'string'
+                        ? uf.alphaMap
+                        : uf.alphaMap.uuid || 'tex'
+                    : null,
+                alphaOv: uf.alphaOv,
+                channel: uf.channel,
+                alphaCh: uf.alphaCh,
+            })
+        );
+    }
+
+    if (uf.fresnelScale > 0) defines['UBERFX_FRESNEL'] = '';
+    if (uf.clip > 0) defines['UBERFX_CLIP'] = '';
+    if (!uf.channel) return;
+
+    defines['UBERFX_CHANNEL'] = '';
+    const c = uf.channel;
+    uniforms['uChannel'] = new Uniform(new ThreeVector4(c[0], c[1], c[2], c[3]));
+    const a = uf.alphaCh || [0, 0, 0, 1];
+    uniforms['uAlphaCh'] = new Uniform(new ThreeVector4(a[0], a[1], a[2], a[3]));
+    // 兼容旧字段：旧补丁在片元层已移除，这里只保留默认直通值，不再参与算术。
+    uniforms['uGammaSpace'] = new Uniform(uf.gammaSpace ? 1 : 0);
+    // unityPreset 路径：关掉 Unity 链里不存在的自定义贴片边缘羽化。
+    if (uf.gammaSpace) defines['UBERFX_NO_FEATHER'] = '';
+    if (uf.alphaOv) {
+        defines['UBERFX_ALPHAOV'] = '';
+        const o = uf.alphaOv;
+        uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(o[0], o[1], o[2], o[3]));
+    }
+    // Unity _AlphaOverride 贴图槽 Tiling/Offset（uv0 * ST + OF）。默认按真值启用；
+    // `?legacyAlphaOvST=1` 回退到 r57 之前「忽略 ST、直接按 uv0 采样」的旧行为（A/B 归因用）。
+    const legacyAlphaOvST =
+        typeof location !== 'undefined' && /(?:^|[?&])legacyAlphaOvST=1(?:[&#]|$)/.test(location.search);
+    const aoST = uf.alphaOvST;
+    if (!legacyAlphaOvST && Array.isArray(aoST) && aoST.length >= 2) {
+        const of = Array.isArray(uf.alphaOvOff) ? uf.alphaOvOff : [0, 0];
+        const nonIdentity =
+            Math.abs(Number(aoST[0]) - 1) > 1e-6 || Math.abs(Number(aoST[1]) - 1) > 1e-6 ||
+            Math.abs(Number(of[0]) || 0) > 1e-6 || Math.abs(Number(of[1]) || 0) > 1e-6;
+        if (nonIdentity) {
+            defines['UBERFX_AOST'] = '';
+            uniforms['uAlphaOvST'] = new Uniform(new Vector2(Number(aoST[0]), Number(aoST[1])));
+            uniforms['uAlphaOvOff'] = new Uniform(new Vector2(Number(of[0]) || 0, Number(of[1]) || 0));
+        }
+    }
+    // Unity _AlphaOverridePanning：AO 遮罩 uv0 + time·panning 滚动。
+    // 独立于 alphaMap 是否绑定：_MainTex 空时 Unity 把 AO 遮罩当主体用
+    // （前端 texelAlpha 路径），这时 pan 应滚动主贴图 uv 而非第二张图。
+    // pan 非零才开 define（绝大多数材质 pan=0，避免开销与视觉变化）。
+    const aop = uf.alphaOvPan || [0, 0];
+    if (Math.abs(aop[0] || 0) > 1e-6 || Math.abs(aop[1] || 0) > 1e-6) {
+        defines['UBERFX_AOPAN'] = '';
+        uniforms['uAlphaOvPan'] = new Uniform(new Vector2(aop[0] || 0, aop[1] || 0));
+        uniforms['uAlphaOvTime'] = new Uniform(0);
+    }
+    if (uf.alphaMap && !DBG_NO_AO) {
+        // 第二张贴图（Unity 的 _AlphaOverride）：轮廓/遮罩放在这张上
+        defines['UBERFX_ALPHAMAP'] = '';
+        uniforms['uAlphaMap'] = new Uniform(uberfxTexGet(uf.alphaMap));
+        if (!uniforms['uAlphaOv']) uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(0, 0, 0, 1));
+    }
+    // Unity 的 _DetailNoise + _DistortionIntensity：扰动主体 UV 出细碎纹理
+    if (uf.distortMap && (uf.distortIntensity || 0) > 1e-4) {
+        defines['UBERFX_DISTORT'] = '';
+        uniforms['uDistortMap'] = new Uniform(uberfxTexGet(uf.distortMap));
+        uniforms['uDistortIntensity'] = new Uniform(uf.distortIntensity);
+        const dm = uf.distortMask || [1, 1, 0, 0];
+        uniforms['uDistortMask'] = new Uniform(new ThreeVector4(dm[0], dm[1], dm[2], dm[3]));
+        const dp = uf.distortPan || [0, 0];
+        uniforms['uDistortPan'] = new Uniform(new Vector2(dp[0] || 0, dp[1] || 0));
+        const dst = uf.distortST || [1, 1];
+        uniforms['uDistortST'] = new Uniform(new Vector2(dst[0] || 1, dst[1] || 1));
+        const doff = uf.distortOff || [0, 0];
+        uniforms['uDistortOff'] = new Uniform(new Vector2(doff[0] || 0, doff[1] || 0));
+        uniforms['uDistortTime'] = new Uniform(0);
+    }
+    // Unity 的 _DetailDisolveChannel + _Disolve_Fade_Range：用同一张 _DetailNoise
+    // 做软阈值把 alpha 挖穿（火焰硬边火舌/孔洞的真正来源）
+    if (uf.dissolveCh && uf.dissolveMap && !DBG_NO_DISSOLVE) {
+        defines['UBERFX_DISSOLVE'] = '';
+        uniforms['uDisolveMap'] = new Uniform(uberfxTexGet(uf.dissolveMap));
+        const dc = uf.dissolveCh;
+        uniforms['uDisolveCh'] = new Uniform(new ThreeVector4(dc[0], dc[1], dc[2], dc[3]));
+        const dr = uf.dissolveRange || [-0.25, 1];
+        uniforms['uDisolveRange'] = new Uniform(new Vector2(dr[0], dr[1]));
+        const dp2 = uf.dissolvePan || uf.distortPan || [0, 0];
+        uniforms['uDisolvePan'] = new Uniform(new Vector2(dp2[0] || 0, dp2[1] || 0));
+        uniforms['uDisolveTime'] = new Uniform(0);
+        // Unity HLSL L822-830：侵蚀与扰动共用同一个 `_DetailNoise` 采样，
+        // UV = GetTransformedUV( TilingAndOffset(uv0, 1, pan*time) )，
+        // 也就是 (uv0 + pan·t) * _DetailNoise_ST + _DetailNoise_OF。
+        // 之前只加 pan、漏了槽 ST（本材质 [1.7,3]），噪声频率差 1.7×3 倍，
+        // 侵蚀窗口落点全错 —— 这是 alpha 面积对不上的一个确定缺口。
+        const dst2 = Array.isArray(uf.dissolveST) ? uf.dissolveST : uf.distortST;
+        const doff2 = Array.isArray(uf.dissolveOff) ? uf.dissolveOff : uf.distortOff;
+        uniforms['uDisolveST'] = new Uniform(new Vector2(dst2?.[0] ?? 1, dst2?.[1] ?? 1));
+        uniforms['uDisolveOff'] = new Uniform(new Vector2(doff2?.[0] ?? 0, doff2?.[1] ?? 0));
+    }
+    // Unity HLSL L914-953：主体 RGB 在通道掩码之后再走「细节乘/加」链。
+    //   mulTerm = (Σ_detailMul > 0) ? Saturation(noise×detailMul, 1 - _MultiplyNoiseDesaturation) : 1
+    //   rgb     = base × mulTerm + Saturation(noise×detailAdd, 0)
+    // 全库 16282 材质中 _MultiplyNoiseDesaturation / _Desaturate 恒为 0 ⇒ 乘链的 Saturation
+    // 退化为恒等、加链退化为 luma 广播（0.2126729/0.7151522/0.0721750）。
+    // `_USERAMP` 命中时 HLSL 用三色带整段替换该值，ramp 尚未实现 ⇒ detailColor=false 不启用。
+    const dm = Array.isArray(uf.detailMul) ? uf.detailMul : null;
+    const da = Array.isArray(uf.detailAdd) ? uf.detailAdd : null;
+    const chSum = (a: number[]) => a.reduce((x, y) => x + (Number(y) || 0), 0);
+    const hasDetail =
+        (dm && Math.abs(chSum(dm)) > 1e-6) || (da && Math.abs(chSum(da)) > 1e-6);
+    const voc = Array.isArray(uf.vertexOffsetCh) ? uf.vertexOffsetCh : null;
+    const hasVertexOffset =
+        !LEGACY_VERTEX_OFFSET && voc && voc.some((v: number) => Math.abs(Number(v) || 0) > 0.001);
+    if (!LEGACY_DETAIL_COLOR && uf.detailColor !== false && uf.detailMap && (hasDetail || hasVertexOffset)) {
+        defines['UBERFX_DETAIL'] = '';
+        uniforms['uDetailMap'] = new Uniform(uberfxTexGet(uf.detailMap));
+        const dmv = dm || [0, 0, 0, 0];
+        const dav = da || [0, 0, 0, 0];
+        uniforms['uDetailMul'] = new Uniform(new ThreeVector4(dmv[0], dmv[1], dmv[2], dmv[3]));
+        uniforms['uDetailAdd'] = new Uniform(new ThreeVector4(dav[0], dav[1], dav[2], dav[3]));
+        // 与扰动/侵蚀同一张 _DetailNoise 槽：panning / ST / OF 共用真值。
+        const dpn = uf.distortPan || [0, 0];
+        uniforms['uDetailPan'] = new Uniform(new Vector2(dpn[0] || 0, dpn[1] || 0));
+        const dst = uf.distortST || [1, 1];
+        uniforms['uDetailST'] = new Uniform(new Vector2(dst[0] || 1, dst[1] || 1));
+        const doff = uf.distortOff || [0, 0];
+        uniforms['uDetailOff'] = new Uniform(new Vector2(doff[0] || 0, doff[1] || 0));
+        uniforms['uDetailTime'] = new Uniform(0);
+        // VertexOffset：同一套 DetailNoise UV 变换，取通道掩码 × 噪声 → quad 顶点偏移。
+        // HLSL L1050 左右。默认 [1,0,0,0] 取 R 通道，非默认 143 材质（~15 preset）。
+        if (hasVertexOffset) {
+            defines['UBERFX_VO'] = '';
+            uniforms['uVertexOffsetCh'] = new Uniform(new ThreeVector4(
+                voc![0] || 0, voc![1] || 0, voc![2] || 0, voc![3] || 0));
+        }
+    }
+    // Unity HLSL L871-901 / L954-958：`_USERAMP` 三色带整段替换主体 RGB。
+    // 三个色带常量在 Gamma 工程里先按 LinearToSRGB 转换（L806/L807/L897），
+    // 转换在片元侧做（uGammaSpace 门控），这里只下发原值。
+    if (!LEGACY_USER_RAMP && uf.rampOn && Array.isArray(uf.rampLast) && Array.isArray(uf.rampMid) && Array.isArray(uf.rampWhite)) {
+        defines['UBERFX_RAMP'] = '';
+        const l = uf.rampLast;
+        const md = uf.rampMid;
+        const w = uf.rampWhite;
+        uniforms['uRampLast'] = new Uniform(new ThreeVector3(Number(l[0]) || 0, Number(l[1]) || 0, Number(l[2]) || 0));
+        uniforms['uRampMid'] = new Uniform(new ThreeVector3(Number(md[0]) || 0, Number(md[1]) || 0, Number(md[2]) || 0));
+        uniforms['uRampWhite'] = new Uniform(new ThreeVector3(Number(w[0]) || 0, Number(w[1]) || 0, Number(w[2]) || 0));
+        uniforms['uRampMidPos'] = new Uniform(Number(uf.rampMidPos) || 0);
+        uniforms['uRampMidPos1'] = new Uniform(Number(uf.rampMidPos1) || 0);
+        uniforms['uRampDesat'] = new Uniform(Number(uf.desat) || 0);
+    }
+    // 缺口 36：非 ramp 材质的 `_Desaturate`（HLSL L866-870）。
+    // ramp 材质在上面 UBERFX_RAMP 分支内已自行 desat ⇒ 跳过；
+    // 非 ramp 且 desat > 0 的材质：加 UBERFX_DESAT define，shader 在通道拾取后 desat 一次。
+    if (!LEGACY_DESAT && !uf.rampOn && Number(uf.desat) > 0.001) {
+        defines['UBERFX_DESAT'] = '';
+        uniforms['uDesat'] = new Uniform(Number(uf.desat));
+    }
+}
+
+export interface SoftParticleSettings {
+    softParticles?: boolean;
+    softNearFade?: number;
+    softFarFade?: number;
+}
+
+/**
+ * 软粒子（Unity `_USESOFTALPHA`）：相机深度 fade 只乘进 alpha。
+ * 返回的 onBeforeRender 负责把相机 near/far 灌进 projParams（linearize_depth 需要）。
+ * 深度纹理由引擎的 depth prepass 逐帧写入，这里只占位绑定。
+ */
+export function applySoftParticles(
+    settings: SoftParticleSettings,
+    defines: UberfxDefines,
+    uniforms: UberfxUniforms
+): ((renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) => void) | undefined {
+    if (!settings.softParticles) return undefined;
+    defines['SOFT_PARTICLES'] = '';
+
+    const nearFade = settings.softNearFade ?? 0;
+    const invFadeDistance = 1.0 / ((settings.softFarFade ?? 1) - (settings.softNearFade ?? 0));
+
+    uniforms['softParams'] = new Uniform(new Vector2(nearFade, invFadeDistance));
+    uniforms['depthTexture'] = new Uniform(null);
+    const projParams = (uniforms['projParams'] = new Uniform(new ThreeVector4()));
+
+    return (_renderer: WebGLRenderer, _scene: Scene, camera: PerspectiveCamera) => {
+        projParams.value.set(camera.near, camera.far, 0, 0);
+    };
+}

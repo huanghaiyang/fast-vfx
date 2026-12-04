@@ -1,0 +1,96 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+dist-ssr/
+
+# 本地缓存与日志
+.vite/
+*.local
+*.log
+*.err
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 编辑器 / 系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 导出临时包（Godot 资源包由界面一键下载，不入库）
+*.zip
+export-tmp/
+
+# 本地 dev server 日志
+.dev-server.log
+tmp-capture-*/
+tmp-final-*/
+tmp-probe-*.json
+tmp-*.json
+tmp-velpos.mjs
+.build.log
+.tsc2.log
+.tsc.log
+.tsc3.log
+
+.vfx/
+.tsc6.log
+tools/fixtures/out/
+tools/perf/.profiles/
+data/unity/.staging/
+data/unity/uploads/
+$tmp/
+
+# QA 测试比对截图 / 探针产物（本地生成，不入库）
+docs/**/*.png
+docs/**/*.log
+docs/uberfxsg.hlsl
+docs/unity-ref/
+docs/unity-probe/particle-snapshots/
+
+# docs 下参考帧 / 探针快照目录整体不入库；仅放行 unity-probe 顶层账本 md/json
+docs/*/
+!docs/unity-probe/
+docs/unity-probe/*/
+!docs/unity-probe/*.md
+!docs/unity-probe/*.json
+!docs/perf/
+docs/perf/*/
+!docs/perf/*.md
+# 体积大、可再生的原始扫描 / 贴图 dump 不入库
+docs/unity-probe/_runtime-track-scan.json
+docs/unity-probe/_track-scan.json
+docs/unity-probe/builtin-textures.json
+docs/unity-probe/alpha-color-probe.json
+# solo-select.cjs 生成的逐层候选中间表（可再生），不入库
+docs/unity-probe/solo-candidates-*.json
+
+docs/cmp-*.png
+docs/tmp-*.png
+docs/tmp-*.json
+docs/batch-mat.json
+docs/*.tsv
+docs/probe-*.json
+docs/inspect-*.json
+docs/unity-tex-sync.json
+docs/sheet-*.png
+docs/calib-*.png
+docs/matprobe.json
+docs/matprobe*.json
+
+# 临时目录
+tmp-*/
+tmp-*.ps1
+
+tmp-round*/
+tmp-after*/

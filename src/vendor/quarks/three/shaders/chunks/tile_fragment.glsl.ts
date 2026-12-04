@@ -1,0 +1,194 @@
+export default /* glsl */ `
+    // 主体贴图：Unity 材质里 _MainTex 为空时等价于白色（不是黑色），
+    // 所以这里先给白色，只有真的挂了贴图才采样。
+    vec4 texelColor = vec4( 1.0 );
+    #ifdef USE_MAP
+        vec2 mapUv = vUv;
+        #ifdef UBERFX_DISTORT
+            // _DetailNoise 扰动 UV（HLSL L821–850）：
+            // 噪声 UV 先经 _DetailNoise_ST 平铺/偏移，再加 _DetailNoisePanning×时间；
+            // picked = DetailNoise.rgb · _DetailDistortionChannel；offset = picked.xy × _DistortionIntensity；
+            // mainUV = uv0 + offset（本预设 uv1 无真值，_USEUVOFFSET 的 uv1.rg 叠加不加）。
+            vec2 nUv = mapUv * uDistortST + uDistortOff + uDistortPan * uDistortTime;
+            vec4 nz = texture2D( uDistortMap, nUv );
+            vec3 picked3 = nz.rgb * uDistortMask.rgb;
+            vec2 off = picked3.xy * uDistortIntensity;
+            mapUv = mapUv + off;
+        #endif
+        // _MainTex 空时 Unity 把 _AlphaOverride 当主体（前端 texelAlpha 路径）：
+        // 这时 AO 的滚动要作用在主贴图 uv 上；有独立 ALPHAMAP 时走下方 aoUv 分支，避免重复叠加。
+        #if defined( UBERFX_AOPAN ) && !defined( UBERFX_ALPHAMAP )
+            // _MainTex 为空时 _AlphaOverride 顶替主体：Unity HLSL L1039 同样用 IN.uv0
+            // （已含 TAS 单格裁切）+ 自己的 panning，不是未裁切的原始 uv。
+            #ifdef LEGACY_ALPHA_UV
+                mapUv = vRawUv + uAlphaOvPan * uAlphaOvTime;
+            #else
+                mapUv = vUv + uAlphaOvPan * uAlphaOvTime;
+            #endif
+        #endif
+        texelColor = texture2D( map, mapUv );
+        #ifdef TILE_BLEND
+            texelColor = mix( texelColor, texture2D( map, vUvNext ), vUvBlend );
+        #endif
+    #endif
+
+    #ifdef UBERFX_CHANNEL
+        // ---- Unity UberFXSG 通道真值（docs/uberfxsg.hlsl）----
+        // RGB：_MainTextureChannel 走 ChannelPicker（HLSL L536），逐分量乘遮罩，不做求和/点乘：
+        //   out.rgb = texel.rgb * mask.rgb（mask.a 不参与 RGB）。
+        // Alpha：_MainAlphaChannel 走 ChannelPickerAdd（HLSL L702），saturate(dot(texel.rgba, mask))，
+        // 标量广播。_AlphaOverrideChannel 同公式，作用在 _AlphaOverride 贴图上。
+        // 旧补丁（uAlphaGamma 幂次、uChannelRgbMix 混合、uChannelPick 标量挑选、uChannelGain、
+        // uAlphaFromTexel 特例）已移除；兼容字段在 uniform 层默认直通，不再参与算术。
+        vec3 chRGB = texelColor.rgb * uChannel.rgb;
+        float chA = saturate( dot( texelColor.rgba, uAlphaCh ) );
+        #ifdef UBERFX_DESAT
+            // r61 缺口 36：非 ramp 材质的 _Desaturate（HLSL L866-870）。
+            // Saturation(c, t) = mix(lum(c), c, t)，t = 1 - _Desaturate。
+            // desat=0 时退化恒等，desat=1 时完全灰度化。
+            float chLum = dot( chRGB, vec3( 0.2126729, 0.7151522, 0.0721750 ) );
+            chRGB = mix( vec3( chLum ), chRGB, 1.0 - uDesat );
+        #endif
+        #ifdef UBERFX_RAMP
+            // ---- Unity _USERAMP 三色带（HLSL L866-901 / L954-958）----
+            // S  = Saturation(主体 RGB, 1 - _Desaturate)（L866-870）
+            // t1 = clamp(S - mp, 0, 1) / (1 - mp)                → Lerp(Mid, White, t1)（L871-883, L897-899）
+            // t0 = S · (t1 - mp1) / (1 - mp)                     → Lerp(Last, Mid, t0)（L884-896）
+            // C  = Lerp(A, B, S)（S 逐通道作为 t，L900-901）
+            // C 整段替换主体 RGB；detail 链在 Unity 里被这段 #if 丢弃，不参与。
+            // 工程 Gamma 时色带常量先 LinearToSRGB（L806/807/897）。
+            vec3 rLast = uRampLast;
+            vec3 rMid = uRampMid;
+            vec3 rWhite = uRampWhite;
+            if ( uGammaSpace > 0.5 ) {
+                rLast = uberfxLin2srgb( rLast );
+                rMid = uberfxLin2srgb( rMid );
+                rWhite = uberfxLin2srgb( rWhite );
+            }
+            float rampLum = dot( chRGB, vec3( 0.2126729, 0.7151522, 0.0721750 ) );
+            vec3 rampS = mix( vec3( rampLum ), chRGB, 1.0 - uRampDesat );
+            float rampSpan = max( 1.0 - uRampMidPos, 1e-5 );
+            vec3 rampT1 = clamp( rampS - uRampMidPos, 0.0, 1.0 ) / rampSpan;
+            vec3 rampT0 = rampS * ( rampT1 - uRampMidPos1 ) / rampSpan;
+            vec3 rampA = mix( rLast, rMid, rampT0 );
+            vec3 rampB = mix( rMid, rWhite, rampT1 );
+            chRGB = mix( rampA, rampB, rampS );
+        #endif
+        #ifdef UBERFX_DETAIL
+            // Unity HLSL L914-953：细节乘/加链（_DetailMultiplyChannel / _DetailAdditiveChannel）。
+            // 采样与扰动/侵蚀共用同一张 _DetailNoise，UV = (uv0 + pan·t) × ST + OF（L825-830）。
+            // 全库 _MultiplyNoiseDesaturation / _Desaturate 恒为 0，故：
+            //   乘链 = Σmask>0 ? noise.rgb×mask.rgb : 1（Saturation(…,1) 是恒等）
+            //   加链 = Saturation(noise.rgb×mask.rgb, 0) = luma 标量广播
+            vec2 detUv = ( vUv + uDetailPan * uDetailTime ) * uDetailST + uDetailOff;
+            vec4 detSample = texture2D( uDetailMap, detUv );
+            vec3 detMul = uDetailMul.rgb * detSample.rgb;
+            vec3 detMulTerm = ( uDetailMul.r + uDetailMul.g + uDetailMul.b + uDetailMul.a ) > 0.0
+                ? detMul : vec3( 1.0 );
+            vec3 detAddRaw = uDetailAdd.rgb * detSample.rgb;
+            vec3 detAddTerm = vec3( dot( detAddRaw, vec3( 0.2126729, 0.7151522, 0.0721750 ) ) );
+            chRGB = chRGB * detMulTerm + detAddTerm;
+        #endif
+        #ifdef UBERFX_ALPHAMAP
+            // _AlphaOverride：Unity HLSL L809/L822/L1039 里 _MainTex / _DetailNoise /
+            // _AlphaOverride 全部共用同一个 IN.uv0 —— Shuriken 的 TAS 已把它裁到图集单格。
+            // 顶点端 vUv = tileTransform·uv 正是这个「裁切后 uv0」；vRawUv 是未裁切的整图
+            // 0..1。r44 之前用它采样会把整张 5×5 alpha 图集一次采进来，形成规则点阵并拖到
+            // 粒子寿命末尾（rock_pulsing_wall t=4.4 Unity 已空帧、我方仍有点阵残留）。
+            // ChannelPickerAdd 取掩码通道后乘进主体 alpha；_AlphaOverridePanning
+            // （HLSL L1034-1040）为 aoUV = uv0 + panning×时间。仅 ?legacyAlphaUv=1
+            // 时回退到旧的 vRawUv 语义（A/B 归因用，产品路径恒走正确的 vUv）。
+            #ifdef LEGACY_ALPHA_UV
+                vec2 aoUv = vRawUv;
+            #else
+                vec2 aoUv = vUv;
+            #endif
+            // Unity _AlphaOverride 贴图槽 ST：uv = uv0 * ST + OF（材质里 1.2/0.8 + (-0.12,0.2)）。
+            // 缺了它遮罩被按 1/1.2 缩小采样、四边裁不到，粒子会露出方形 quad 边。
+            #ifdef UBERFX_AOST
+                aoUv = aoUv * uAlphaOvST + uAlphaOvOff;
+            #endif
+            #ifdef UBERFX_AOPAN
+                aoUv += uAlphaOvPan * uAlphaOvTime;
+            #endif
+            float aoTex = saturate( dot( texture2D( uAlphaMap, aoUv ).rgba, uAlphaOv ) );
+            chA *= aoTex;
+        #endif
+        diffuseColor.rgb *= chRGB;
+        // HLSL L960-970：表面 RGB × VertexColor.rgb（diffuseColor 初值就是 vColor）后，
+        // 再 × (uv0.z + 1)。uv0.z 是粒子的 Custom1.x（渲染器启用 Custom1XYZW、没有 UV2 流），
+        // 典型值是按寿命的曲线（Flecks 是 ×25 的衰减曲线）—— 这是「火星亮到过曝」的真正来源，
+        // 缺了它整层只能出到 Unity 的一半亮度。
+        diffuseColor.rgb *= ( vCustom1.x + 1.0 );
+        diffuseColor.a *= chA;
+        #ifdef DEBUG_ALPHA
+        diffuseColor.rgb = vec3( chA );
+        diffuseColor.a = 1.0;
+        #endif
+    #else
+        #ifdef USE_MAP
+            diffuseColor *= texelColor;
+        #endif
+    #endif
+
+    // 自定义贴片边缘羽化是 Unity 颜色链里没有的一步（color-chain.md §2.1 #6）；
+    // unityPreset 路径由 SpriteBatch 打 UBERFX_NO_FEATHER 关掉，避免大网格/大贴片整圈被削。
+    #ifndef UBERFX_NO_FEATHER
+    #if defined( USE_MAP )
+        // 缺口 23：格内局部 UV 恒等于「顶点端直通的原始 uv0」= vRawUv。
+        //   vUv = tileTransform * uv = uv / tileCount + (col,row)/tileCount
+        //   ⇒ fract( vUv * tileCount ) = fract( uv + (col,row) ) = uv = vRawUv
+        // 非图集（单位阵）时 vUv = uv = vRawUv，同样成立。
+        // 因此把旧的 !UV_TILE（min(vUv,1-vUv)）与 UV_TILE（fract(vUv*tileCount)）两支
+        // 统一成 vRawUv：对非图集 preset 逐像素不变，对图集与旧正确分支逐像素等价，
+        // 且彻底摆脱 UV_TILE define 与 fragment 端 tileCount uniform 的门控依赖
+        // （后者声明在 particle_frag.glsl.ts 里受 #ifdef UV_TILE 限制，不改它就会编译失败）。
+        float edgeX = min( vRawUv.x, 1.0 - vRawUv.x );
+        float edgeY = min( vRawUv.y, 1.0 - vRawUv.y );
+        diffuseColor.a *= smoothstep( 0.0, 0.11, min( edgeX, edgeY ) );
+    #endif
+    #endif
+
+#ifdef UBERFX_DISSOLVE
+    // _DetailDisolveChannel + _Disolve_Fade_Range：Unity HLSL L993-1019 的侵蚀掩码。
+    //
+    // 关键结构（旧实现是错的）：阈值不是静态范围，而是被逐粒子的 uv0.w 推着走的 ——
+    //   t  = uv0.w − 1
+    //   e0 = range.x + (range.y − range.x) · t
+    //   e1 = e0 − range.x
+    //   a *= saturate(smoothstep(e0, e1, noise))
+    // uv0.w 是粒子的 Custom1.y（渲染器只有 Custom1XYZW 流，Custom1 落到 TEXCOORD0.zw），
+    // 典型值域 0~2，于是 range=[−0.25,1] 时窗口从「不抠形」一路推到「整片抠掉」——
+    // 这就是火舌/孔洞随寿命出现、而不是从头到尾恒定啃 alpha 的原因。
+    // Unity HLSL L822-830：erosion 与扰动共用同一张 DetailNoise 采样，
+    // UV = GetTransformedUV( TilingAndOffset(uv0, 1, pan·t) ) = (uv0 + pan·t) × ST + OF。
+    // 旧实现漏了槽 ST（本材质 [1.7,3]），噪声频率被按 1/1.7×1/3 拉低，
+    // 侵蚀窗口的落点与 Unity 完全对不上（大面积整块被留/被挖）。
+    vec2 disolveUv = ( vUv + uDisolvePan * uDisolveTime ) * uDisolveST + uDisolveOff;
+    float disolveNoise = dot( textureLod( uDisolveMap, disolveUv, 0.0 ).rgba, uDisolveCh );
+    float dT = vCustom1.y - 1.0;
+    float dE0 = uDisolveRange.x + ( uDisolveRange.y - uDisolveRange.x ) * dT;
+    float dE1 = dE0 - uDisolveRange.x;
+    float dSpan = dE1 - dE0;
+    // HLSL 的 smoothstep 允许 edge0 > edge1（分母为负，结果反向）；range.x==0 时退化成阶跃。
+    float dM = abs( dSpan ) > 1e-5 ? clamp( ( disolveNoise - dE0 ) / dSpan, 0.0, 1.0 ) : step( dE0, disolveNoise );
+    diffuseColor.a *= dM * dM * ( 3.0 - 2.0 * dM );
+#endif
+
+#ifdef UBERFX
+    // 材质级强度（Unity 的 alpha 通道语义 + 软粒子衰减）
+    diffuseColor.a *= uAlpha;
+
+    #ifdef UBERFX_FRESNEL
+        // 球壳型贴片：边缘亮、中心透，等价 UberFXSG 的 Fresnel
+        float rr = clamp( length( vUv - vec2( 0.5 ) ) * 2.0, 0.0, 1.0 );
+        float fr = pow( clamp( 1.0 - rr, 0.0, 1.0 ), max( 1.0, uFresnelPower ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb, uFresnelColor, fr * uFresnelScale );
+        diffuseColor.a *= mix( 1.0, 1.35, fr );
+    #endif
+
+    #ifdef UBERFX_CLIP
+        if ( diffuseColor.a < uClip ) discard;
+    #endif
+#endif
+`

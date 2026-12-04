@@ -1,0 +1,677 @@
+# Super Realistic ARPG FX Bundle 内置特效库
+
+- 特效：669 套 / 粒子系统 17236 个
+- 分组：ARPG Realistic Essentials Fire(72) / ARPG Realistic Lightning Starter Kit(69) / ARPG Realistic Golden Spells(48) / ARPG Realistic Arcane(46) / ARPG Realistic Pickups Auras and Buffs(46) / ARPG Realistic Water FX(39) / ARPG Realistic Crimson(38) / ARPG Realistic Deathice(38) / ARPG Realistic Necromancy Pack(32) / ARPG Realistic Mana theme pack(30) / ARPG Realistic Bonemist(28) / ARPG Realistic Earth Bending(28) / ARPG Realistic Poison(27) / ARPG Realistic Bloody(22) / ARPG Realistic Demon VS Angels(22) / ARPG Realistic Ice and Water pack(22) / ARPG Realistic Wind Starter Pack(22) / ARPG Realistic GroundSlams(20) / ARPG Realistic Paladin_Pack(20)
+- 共享贴图：399 张（已压到 ≤512px）
+- 模块映射计数：✅ 39217 / ≈ 10411 / ✕ 22474
+
+## 每套特效
+- ARPG_Arcane_Aura：11 系统，✅22 ≈6 ✕13
+- ARPG_Arcane_Cage：107 系统，✅230 ≈62 ✕142
+- ARPG_Arcane_Circle：22 系统，✅45 ≈12 ✕26
+- ARPG_Arcane_Circles_Ground_Burst：24 系统，✅55 ≈14 ✕30
+- ARPG_Arcane_Cone_Burst：29 系统，✅60 ≈22 ✕41
+- ARPG_Arcane_Curse：19 系统，✅40 ≈12 ✕23
+- ARPG_Arcane_Down_Explosion：41 系统，✅90 ≈28 ✕54
+- ARPG_Arcane_Explosion_Simple：9 系统，✅27 ≈7 ✕14
+- ARPG_Arcane_Ground_Burst：13 系统，✅29 ≈6 ✕15
+- ARPG_Arcane_Magic_Shield：25 系统，✅53 ≈17 ✕31
+- ARPG_Arcane_Orb：8 系统，✅18 ≈4 ✕10
+- ARPG_Arcane_Radial_Projectiles：44 系统，✅91 ≈28 ✕62
+- ARPG_Arcane_Radial_Throw：27 系统，✅68 ≈25 ✕46
+- ARPG_Arcane_Random_Bursts：18 系统，✅34 ≈12 ✕20
+- ARPG_Arcane_Recharge：24 系统，✅55 ≈13 ✕29
+- ARPG_Arcane_Rune_Explosion：132 系统，✅257 ≈60 ✕149
+- ARPG_Arcane_Rune_Mark：9 系统，✅18 ≈3 ✕9
+- ARPG_Arcane_Spiral_Explosion：37 系统，✅85 ≈32 ✕53
+- ARPG_Arcane_Three_Phase_Explosion：48 系统，✅110 ≈39 ✕65
+- ARPG_Arcane_Three_Point_Explosion：76 系统，✅163 ≈47 ✕96
+- ARPG_Arcane__Big_Beam：23 系统，✅48 ≈18 ✕38
+- ARPG_Arcane__Burning_Ground：6 系统，✅14 ≈2 ✕6
+- ARPG_Arcane__Casting_Hand_attach：11 系统，✅23 ≈4 ✕13
+- ARPG_Arcane__Character_Body_FX_Light：8 系统，✅18 ≈6 ✕11
+- ARPG_Arcane__Character_Body_FX_Strong：10 系统，✅22 ≈8 ✕15
+- ARPG_Arcane__Charged_Slam：41 系统，✅94 ≈15 ✕50
+- ARPG_Arcane__Demon_Explotion：27 系统，✅69 ≈10 ✕34
+- ARPG_Arcane__Embers：2 系统，✅5 ≈1 ✕2
+- ARPG_Arcane__Explotion_Cone：10 系统，✅28 ≈6 ✕14
+- ARPG_Arcane__Explotion_Nova：15 系统，✅39 ≈8 ✕20
+- ARPG_Arcane__Hit_Nova_Heavy：8 系统，✅24 ≈5 ✕12
+- ARPG_Arcane__Hit_Nova_Light：7 系统，✅20 ≈4 ✕10
+- ARPG_Arcane__Hit_Slash_Heavy：7 系统，✅20 ≈6 ✕12
+- ARPG_Arcane__Projectile_Hit_Cone：12 系统，✅31 ≈12 ✕20
+- ARPG_Arcane__Projectile_Hit_Impact：8 系统，✅22 ≈5 ✕12
+- ARPG_Arcane__Projectile_Muzzle_Flash：5 系统，✅15 ≈4 ✕8
+- ARPG_Arcane__Projectile_Orb_small：10 系统，✅19 ≈9 ✕16
+- ARPG_Arcane_Shield：14 系统，✅28 ≈8 ✕16
+- ARPG_Arcane_Shield_Buff：20 系统，✅43 ≈11 ✕25
+- ARPG_Arcane_Shock_Calling：9 系统，✅18 ≈8 ✕10
+- Realistic Arcane Magic BrandMine：28 系统，✅65 ≈9 ✕34
+- Realistic Enigmatic Flux Arcane：10 系统，✅22 ≈5 ✕13
+- Realistic Generic Magic Charge：14 系统，✅39 ≈8 ✕20
+- Realistic Generic Magic Explosion：31 系统，✅81 ≈17 ✕43
+- Realistic Generic Magic Fizzle：7 系统，✅16 ≈1 ✕7
+- Realistic Generic Magic Impact：10 系统，✅25 ≈3 ✕12
+- Blood_Cross_Explosions：210 系统，✅492 ≈125 ✕302
+- Blood_Crystal_Clusters：43 系统，✅99 ≈30 ✕57
+- Blood_Falling_Orb：39 系统，✅92 ≈22 ✕54
+- Blood_Giga_Explosion：51 系统，✅102 ≈29 ✕62
+- Blood_Rune_Activation：109 系统，✅204 ≈49 ✕112
+- Blood_Explosion：33 系统，✅64 ≈13 ✕33
+- Blood_Orb_Nova：21 系统，✅51 ≈13 ✕28
+- Blood_Projectile_Rain：18 系统，✅43 ≈10 ✕25
+- Blood_Spinning_Blades：15 系统，✅28 ≈13 ✕18
+- Blood_Sucking_Orb：46 系统，✅94 ≈16 ✕45
+- Blood_Buff_Up：31 系统，✅60 ≈19 ✕39
+- Blood_Character_FX：13 系统，✅29 ≈7 ✕15
+- Blood_Curse：18 系统，✅38 ≈9 ✕20
+- Blood_Curse_Debuff：5 系统，✅10 ≈0 ✕3
+- Blood_Debuff：23 系统，✅50 ≈18 ✕34
+- Blood_Frontal_Splatter：7 系统，✅17 ≈5 ✕10
+- Blood_Hit：11 系统，✅27 ≈5 ✕13
+- Blood_Magic_Energy_Loop：20 系统，✅40 ≈9 ✕21
+- Blood_Orb_loop：17 系统，✅37 ≈10 ✕20
+- Blood_Pool_AoE：19 系统，✅47 ≈10 ✕24
+- Blood_Slash：10 系统，✅21 ≈8 ✕12
+- Blood_Stab_Forward：24 系统，✅52 ≈12 ✕32
+- BonesSpikes：45 系统，✅105 ≈19 ✕47
+- BonesStorm：15 系统，✅26 ≈13 ✕17
+- BonesStorm_Off：13 系统，✅21 ≈11 ✕14
+- Necro_Mine：12 系统，✅19 ≈7 ✕13
+- Necro_Mine_Explotion：24 系统，✅53 ≈6 ✕27
+- Necro_SkullBurst：33 系统，✅74 ≈21 ✕40
+- NecroPrison：14 系统，✅28 ≈10 ✕19
+- NecroPrison_Off：11 系统，✅22 ≈6 ✕12
+- NecroRain：26 系统，✅62 ≈19 ✕36
+- NecroRayBeam：35 系统，✅70 ≈30 ✕45
+- NecroShield：15 系统，✅31 ≈10 ✕18
+- Projectile_Hit_1：6 系统，✅16 ≈2 ✕7
+- Projectile_Hit_2：6 系统，✅14 ≈2 ✕6
+- Scythe_SLASH：14 系统，✅28 ≈13 ✕20
+- Scythe_Spin：13 系统，✅27 ≈12 ✕19
+- Scythe_Throw：12 系统，✅37 ≈14 ✕23
+- Skulls_Rotation：26 系统，✅63 ≈19 ✕38
+- SpikeLines：45 系统，✅106 ≈15 ✕44
+- ARPG_Necromancy_Lunge：24 系统，✅56 ≈19 ✕38
+- ARPG_Necromancy_OverwhelmingBuff：17 系统，✅35 ≈11 ✕24
+- ARPG_Necromancy_PoweredUpBuff：9 系统，✅19 ≈10 ✕17
+- ARPG_Necromancy_PulsingField：6 系统，✅14 ≈4 ✕6
+- ARPG_Necromancy_Shield：14 系统，✅28 ≈8 ✕16
+- ARPG_Necromancy_Shield_Buff：20 系统，✅43 ≈11 ✕25
+- ARPG_Necromancy_ShieldBurst：9 系统，✅17 ≈4 ✕9
+- ARPG_Necromancy_Shock_Calling：9 系统，✅18 ≈8 ✕10
+- ARPG_Necromancy_SkyBloom：23 系统，✅41 ≈12 ✕24
+- ARPG_Necromancy_SmokeBlast：10 系统，✅22 ≈5 ✕13
+- ARPG_Blood_CircleOfConviction：22 系统，✅41 ≈9 ✕20
+- ARPG_Blood_CircularShockwave：7 系统，✅12 ≈7 ✕9
+- ARPG_Blood_ElementalSnap：10 系统，✅25 ≈3 ✕12
+- ARPG_Blood_EmpoweringBuildup：11 系统，✅27 ≈6 ✕13
+- ARPG_Blood_EmpoweringWave：17 系统，✅35 ≈9 ✕18
+- ARPG_Blood_FlamingPillar：10 系统，✅18 ≈8 ✕14
+- ARPG_Blood_FlashLightning：14 系统，✅37 ≈9 ✕21
+- ARPG_Blood_Ground_Burst：24 系统，✅54 ≈11 ✕31
+- ARPG_Blood_Ground_Slash_Cut：27 系统，✅55 ≈15 ✕32
+- ARPG_Blood_GroundAOEMagic：16 系统，✅31 ≈8 ✕16
+- ARPG_Blood_LightningWrath：18 系统，✅42 ≈11 ✕26
+- ARPG_Blood_Lunge：24 系统，✅56 ≈19 ✕38
+- ARPG_Blood_MagicPuncture：28 系统，✅59 ≈15 ✕36
+- ARPG_Blood_MagicSnap：11 系统，✅20 ≈4 ✕10
+- ARPG_Blood_OverwhelmingBuff：17 系统，✅35 ≈11 ✕24
+- ARPG_Blood_PoweredUpBuff：9 系统，✅19 ≈10 ✕17
+- ARPG_Blood_Protection_Shockwave：11 系统，✅17 ≈5 ✕8
+- ARPG_Blood_PulsingField：6 系统，✅14 ≈4 ✕6
+- ARPG_Blood_RiffingShockwave：12 系统，✅23 ≈6 ✕12
+- ARPG_Blood_Shield：14 系统，✅28 ≈8 ✕16
+- ARPG_Blood_Shield_Buff：20 系统，✅43 ≈11 ✕25
+- ARPG_Blood_ShieldBurst：9 系统，✅17 ≈4 ✕9
+- ARPG_Blood_Shock_Calling：9 系统，✅18 ≈8 ✕10
+- ARPG_Blood_SkyBloom：23 系统，✅41 ≈12 ✕24
+- ARPG_Blood_SmokeBlast：10 系统，✅22 ≈5 ✕13
+- Bloody Ground Ritual：13 系统，✅29 ≈9 ✕16
+- Crimsom Bloom：18 系统，✅34 ≈13 ✕21
+- Crimson Buff：20 系统，✅34 ≈16 ✕22
+- Crimson Cage：21 系统，✅33 ≈16 ✕23
+- Crimson Clogs：34 系统，✅63 ≈22 ✕39
+- Crimson Diamond：56 系统，✅103 ≈35 ✕62
+- Crimson Egg：43 系统，✅78 ≈35 ✕51
+- Crimson Pain：50 系统，✅92 ≈31 ✕52
+- Crimson Pool Pop：21 系统，✅44 ≈15 ✕27
+- Crimson Slam：53 系统，✅105 ≈25 ✕58
+- Crimson Sphere：39 系统，✅78 ≈22 ✕42
+- Crimson Trifecta：60 系统，✅121 ≈38 ✕65
+- Crimson Vein：50 系统，✅99 ≈25 ✕55
+- DeathIce_ArenaRainSpikesCombo：35 系统，✅70 ≈20 ✕39
+- DeathIce_Buff_area：22 系统，✅40 ≈14 ✕24
+- DeathIce_Charge_power：28 系统，✅69 ≈11 ✕35
+- DeathIce_Charging：13 系统，✅29 ≈4 ✕13
+- DeathIce_ConeFrezing：19 系统，✅44 ≈4 ✕20
+- DeathIce_FreezyArea：13 系统，✅26 ≈7 ✕13
+- DeathIce_FrezzingFire：9 系统，✅23 ≈3 ✕10
+- DeathIce_Frozen_Dome：32 系统，✅66 ≈11 ✕31
+- DeathIce_Ground_Burst：36 系统，✅86 ≈16 ✕46
+- DeathIce_Hit：16 系统，✅27 ≈7 ✕15
+- DeathIce_Hit_Radial：10 系统，✅29 ≈5 ✕13
+- DeathIce_Hit_Slash：9 系统，✅25 ≈7 ✕14
+- DeathIce_IceBoulder：26 系统，✅62 ≈16 ✕33
+- DeathIce_IceSphere_Impact：36 系统，✅76 ≈24 ✕42
+- DeathIce_Projetils：28 系统，✅65 ≈10 ✕31
+- DeathIce_RuneBuffArea：26 系统，✅52 ≈14 ✕29
+- DeathIce_Shiny_Impact：53 系统，✅115 ≈20 ✕58
+- DeathIce_TripleConeFrezing：91 系统，✅206 ≈33 ✕102
+- ARPG_Ice_CircleOfConviction：22 系统，✅41 ≈9 ✕20
+- ARPG_Ice_CircularShockwave：7 系统，✅12 ≈7 ✕9
+- ARPG_Ice_ElementalSnap：10 系统，✅25 ≈3 ✕12
+- ARPG_Ice_EmpoweringBuildup：11 系统，✅27 ≈6 ✕13
+- ARPG_Ice_EmpoweringWave：17 系统，✅35 ≈9 ✕18
+- ARPG_Ice_FlamingPillar：10 系统，✅18 ≈8 ✕14
+- ARPG_Ice_FlashLightning：14 系统，✅37 ≈9 ✕21
+- ARPG_Ice_Ground_Burst：24 系统，✅54 ≈11 ✕31
+- ARPG_Ice_Ground_Slash_Cut：27 系统，✅55 ≈15 ✕32
+- ARPG_Ice_GroundAOEMagic：16 系统，✅31 ≈8 ✕16
+- ARPG_Ice_LightningWrath：18 系统，✅42 ≈11 ✕26
+- ARPG_Ice_Lunge：24 系统，✅56 ≈19 ✕38
+- ARPG_Ice_MagicPuncture：28 系统，✅59 ≈15 ✕36
+- ARPG_Ice_MagicSnap：11 系统，✅20 ≈4 ✕10
+- ARPG_Ice_OverwhelmingBuff：17 系统，✅35 ≈11 ✕24
+- ARPG_Ice_PoweredUpBuff：9 系统，✅19 ≈10 ✕17
+- ARPG_Ice_Protection_Shockwave：11 系统，✅17 ≈5 ✕8
+- ARPG_Ice_PulsingField：6 系统，✅14 ≈4 ✕6
+- ARPG_Ice_RiffingShockwave：12 系统，✅23 ≈6 ✕12
+- ARPG_Ice_SkyBloom：23 系统，✅41 ≈12 ✕24
+- AoE_Strike_Holy：62 系统，✅145 ≈24 ✕76
+- Demon_Spear_Attack：88 系统，✅223 ≈59 ✕123
+- Demonic_Orb：102 系统，✅247 ≈58 ✕137
+- Holy_Buff_Crystal：41 系统，✅94 ≈25 ✕50
+- Rune_Multi_Impact：97 系统，✅218 ≈21 ✕101
+- Demon_Explotion：27 系统，✅69 ≈10 ✕34
+- Demon_Runic_Explotion：62 系统，✅148 ≈25 ✕77
+- Geometric_Shield：17 系统，✅38 ≈10 ✕19
+- Holy_Buff_Crystals_AoE：281 系统，✅665 ≈172 ✕357
+- Holy_Ground_fx：13 系统，✅32 ≈9 ✕18
+- Holy_Ground_FX 1：15 系统，✅35 ≈10 ✕19
+- Holy_Telegraphed_Explotion：52 系统，✅122 ≈23 ✕65
+- Demon_Aura：15 系统，✅33 ≈9 ✕17
+- Demon_Buff_FX：18 系统，✅48 ≈8 ✕21
+- Demon_Hit：12 系统，✅33 ≈4 ✕15
+- Demon_Slash：12 系统，✅26 ≈11 ✕16
+- Demon_Trail：17 系统，✅33 ≈8 ✕23
+- Holy_Aura：14 系统，✅28 ≈6 ✕14
+- Holy_Buff_FX：17 系统，✅46 ≈8 ✕20
+- Holy_Hit：12 系统，✅32 ≈5 ✕15
+- Holy_Slash：12 系统，✅26 ≈11 ✕16
+- Holy_Trail：19 系统，✅42 ≈10 ✕28
+- Big Falling Rock：43 系统，✅103 ≈32 ✕65
+- Fissure：44 系统，✅108 ≈30 ✕66
+- Magic Rock Pulses：40 系统，✅89 ≈27 ✕55
+- Rock Spike Aftershock：82 系统，✅215 ≈75 ✕141
+- Triple Shock Slam：61 系统，✅158 ≈60 ✕108
+- ARPG_Earth_EmpoweringWave：17 系统，✅35 ≈9 ✕20
+- ARPG_Earth_Lunge：24 系统，✅56 ≈19 ✕40
+- ARPG_Earth_MagicPuncture：28 系统，✅59 ≈15 ✕37
+- ARPG_Earth_Protection_Shockwave：11 系统，✅17 ≈5 ✕9
+- ARPG_Earth_RiffingShockwave：12 系统，✅23 ≈6 ✕12
+- ARPG_Earth_Shield：14 系统，✅28 ≈8 ✕17
+- ARPG_Earth_Shield_Buff：20 系统，✅43 ≈11 ✕26
+- ARPG_Earth_ShieldBurst：9 系统，✅17 ≈4 ✕10
+- Rock Cluster Explosions：46 系统，✅113 ≈43 ✕75
+- Rock Pulsing Wall：24 系统，✅62 ≈20 ✕39
+- Rock Shield：24 系统，✅52 ≈9 ✕28
+- Stone Cage AoE：32 系统，✅79 ≈28 ✕50
+- Sunder：81 系统，✅210 ≈80 ✕144
+- Character Aura：10 系统，✅29 ≈7 ✕15
+- Earth Buff Up：35 系统，✅72 ≈23 ✕48
+- Magic Floating Rock：13 系统，✅31 ≈8 ✕18
+- Rock Avalanche：11 系统，✅29 ≈9 ✕17
+- Shockwave Ground：29 系统，✅69 ≈23 ✕43
+- Simple Earth Vortex：19 系统，✅47 ≈12 ✕27
+- Small Frontal Attack：29 系统，✅67 ≈20 ✕39
+- Small Frontal Spike：29 系统，✅76 ≈26 ✕49
+- Small Slam：19 系统，✅49 ≈15 ✕29
+- Tectonic Slam：26 系统，✅63 ≈20 ✕38
+- Explotion_Cone：10 系统，✅28 ≈6 ✕14
+- Explotion_Cone_green：10 系统，✅28 ≈6 ✕14
+- Explotion_Nova：15 系统，✅39 ≈8 ✕20
+- Explotion_Nova_green：15 系统，✅39 ≈8 ✕20
+- Character_Aura_Light_green：6 系统，✅13 ≈2 ✕6
+- Character_Aura_Strong_green：8 系统，✅15 ≈4 ✕8
+- Character_Body_FX_Light_green：8 系统，✅18 ≈6 ✕11
+- Character_Body_FX_Strong_green：10 系统，✅22 ≈8 ✕15
+- Character_Aura_Light：6 系统，✅13 ≈2 ✕6
+- Character_Aura_Strong：8 系统，✅15 ≈4 ✕8
+- Character_Body_FX_Light：8 系统，✅18 ≈6 ✕11
+- Character_Body_FX_Strong：10 系统，✅22 ≈8 ✕15
+- Big_Beam：23 系统，✅48 ≈18 ✕38
+- Big_Beam_green：22 系统，✅46 ≈18 ✕37
+- Charged_FlameThrower：16 系统，✅38 ≈15 ✕30
+- Charged_FlameThrower_green：14 系统，✅34 ≈13 ✕26
+- Charged_Slam：41 系统，✅94 ≈15 ✕50
+- Charged_Slam_green：41 系统，✅94 ≈15 ✕50
+- Orb_Explotions：147 系统，✅364 ≈103 ✕214
+- Orb_Explotions_green：148 系统，✅366 ≈103 ✕215
+- Portal_FX：44 系统，✅93 ≈30 ✕58
+- Portal_FX_Green：44 系统，✅93 ≈30 ✕58
+- Rune_Aoe：41 系统，✅86 ≈23 ✕51
+- Rune_Aoe_green：41 系统，✅86 ≈23 ✕51
+- Sunder_Cone：13 系统，✅35 ≈8 ✕16
+- Sunder_Cone_green：13 系统，✅35 ≈8 ✕16
+- Burning_Ground_green：6 系统，✅14 ≈2 ✕6
+- Embers_green：2 系统，✅5 ≈1 ✕2
+- Simple_Flames_green：4 系统，✅13 ≈2 ✕5
+- Simple_Smoke_green：3 系统，✅10 ≈2 ✕4
+- Burning_Ground：6 系统，✅14 ≈2 ✕6
+- Embers：2 系统，✅5 ≈1 ✕2
+- Simple_Flames：4 系统，✅13 ≈2 ✕5
+- Simple_Smoke：3 系统，✅10 ≈2 ✕4
+- Hit_Nova_Heavy_green：8 系统，✅24 ≈5 ✕12
+- Hit_Nova_Light_green：7 系统，✅20 ≈4 ✕10
+- Hit_Slash_Heavy_green：7 系统，✅20 ≈6 ✕12
+- Hit_Slash_Light_green：5 系统，✅13 ≈4 ✕8
+- Slash_C_Shape_Heavy_green：8 系统，✅13 ≈8 ✕10
+- Slash_C_Shape_Light_green：7 系统，✅11 ≈6 ✕8
+- Slash_Circle_Shape_Heavy_green：8 系统，✅13 ≈8 ✕10
+- Slash_Circle_Shape_Light_green：7 系统，✅11 ≈6 ✕8
+- Slash_Stab_green：7 系统，✅18 ≈6 ✕12
+- Hit_Nova_Heavy：8 系统，✅24 ≈5 ✕12
+- Hit_Nova_Light：7 系统，✅20 ≈4 ✕10
+- Hit_Slash_Heavy：7 系统，✅20 ≈6 ✕12
+- Hit_Slash_Light：6 系统，✅16 ≈5 ✕10
+- Slash_C_Shape_Heavy：8 系统，✅13 ≈8 ✕10
+- Slash_C_Shape_Light：7 系统，✅11 ≈6 ✕8
+- Slash_Circle_Shape_Heavy：8 系统，✅13 ≈8 ✕10
+- Slash_Circle_Shape_Light：7 系统，✅11 ≈6 ✕8
+- Slash_Stab：7 系统，✅18 ≈6 ✕12
+- Casting_Hand_attach_green：10 系统，✅21 ≈4 ✕12
+- Projectile_Hit_Cone_green：12 系统，✅31 ≈12 ✕20
+- Projectile_Hit_Impact_green：8 系统，✅22 ≈5 ✕12
+- Projectile_Muzzle_Flash_green：5 系统，✅15 ≈4 ✕8
+- Projectile_Orb_green：13 系统，✅32 ≈11 ✕21
+- Projectile_Orb_small_green：10 系统，✅19 ≈9 ✕16
+- Projectile_Trail_green：3 系统，✅6 ≈2 ✕4
+- Casting_Hand_attach：11 系统，✅23 ≈4 ✕13
+- Projectile_Hit_Cone：12 系统，✅31 ≈12 ✕20
+- Projectile_Hit_Impact：8 系统，✅22 ≈5 ✕12
+- Projectile_Muzzle_Flash：5 系统，✅15 ≈4 ✕8
+- Projectile_Orb：13 系统，✅32 ≈11 ✕21
+- Projectile_Orb_small：10 系统，✅19 ≈9 ✕16
+- Projectile_Trail：3 系统，✅6 ≈2 ✕4
+- Telegraph_Cone_green：6 系统，✅16 ≈2 ✕7
+- Telegraph_Nova_green：5 系统，✅10 ≈3 ✕5
+- Telegraph_Rectangle_green：5 系统，✅12 ≈1 ✕5
+- Telegraph_Cone：6 系统，✅16 ≈2 ✕7
+- Telegraph_Nova：5 系统，✅10 ≈3 ✕5
+- Telegraph_Rectangle：5 系统，✅12 ≈1 ✕5
+- AmbarBlade：32 系统，✅60 ≈21 ✕41
+- AmbarBurst：19 系统，✅31 ≈16 ✕22
+- AmbarPillar：13 系统，✅28 ≈10 ✕17
+- AmbarPillar_Single：13 系统，✅28 ≈10 ✕17
+- AureanComets：24 系统，✅53 ≈7 ✕28
+- Aureate：7 系统，✅16 ≈5 ✕9
+- AureateBurst：12 系统，✅24 ≈8 ✕14
+- AureateLotus：12 系统，✅19 ≈11 ✕14
+- BladeStorm：25 系统，✅56 ≈19 ✕35
+- Clockback：21 系统，✅39 ≈10 ✕25
+- ColapsingRings：10 系统，✅27 ≈5 ✕13
+- Collapse_GoldenRing：9 系统，✅25 ≈5 ✕12
+- CrushingDome：14 系统，✅32 ≈18 ✕23
+- Enrust：9 系统，✅18 ≈7 ✕11
+- GodsSight：34 系统，✅75 ≈15 ✕44
+- Golden Spell AOE Impact：6 系统，✅13 ≈4 ✕9
+- GoldenBubbleBurst：13 系统，✅28 ≈5 ✕16
+- GoldenBubbles：35 系统，✅73 ≈16 ✕41
+- GoldenClap：24 系统，✅57 ≈17 ✕33
+- GoldenRain：8 系统，✅19 ≈8 ✕15
+- GoldenStomp：18 系统，✅45 ≈15 ✕28
+- LesserBubbles：42 系统，✅94 ≈22 ✕55
+- PulsatingOrb：29 系统，✅57 ≈17 ✕35
+- ShootingStar：14 系统，✅28 ≈3 ✕15
+- Silver_AmbarBlade：32 系统，✅60 ≈21 ✕41
+- Silver_AmbarBurst：19 系统，✅31 ≈16 ✕22
+- Silver_AmbarPillar：13 系统，✅28 ≈10 ✕17
+- Silver_AmbarPillar_Single：13 系统，✅28 ≈10 ✕17
+- Silver_AureanComets：24 系统，✅53 ≈7 ✕28
+- Silver_Aureate：7 系统，✅16 ≈5 ✕9
+- Silver_AureateBurst：12 系统，✅24 ≈8 ✕14
+- Silver_AureateLotus：12 系统，✅19 ≈11 ✕14
+- Silver_BladeStorm：25 系统，✅56 ≈19 ✕35
+- Silver_Clockback：21 系统，✅39 ≈10 ✕25
+- Silver_ColapsingRings：10 系统，✅27 ≈5 ✕13
+- Silver_Collapse_GoldenRing：9 系统，✅25 ≈5 ✕12
+- Silver_CrushingDome：14 系统，✅32 ≈18 ✕23
+- Silver_Enrust：9 系统，✅18 ≈7 ✕11
+- Silver_GodsSight：34 系统，✅75 ≈15 ✕44
+- Silver_Golden Spell AOE Impact：6 系统，✅13 ≈4 ✕9
+- Silver_GoldenBubbleBurst：13 系统，✅28 ≈5 ✕16
+- Silver_GoldenBubbles：35 系统，✅73 ≈16 ✕41
+- Silver_GoldenClap：24 系统，✅57 ≈17 ✕33
+- Silver_GoldenRain：8 系统，✅19 ≈8 ✕15
+- Silver_GoldenStomp：18 系统，✅45 ≈15 ✕28
+- Silver_LesserBubbles：42 系统，✅94 ≈22 ✕55
+- Silver_PulsatingOrb：29 系统，✅57 ≈17 ✕35
+- Silver_ShootingStar：14 系统，✅28 ≈3 ✕15
+- ARPG_GroudSlam_VerticalPower：28 系统，✅58 ≈17 ✕35
+- ARPG_GroundSlams_BigRockPunch：42 系统，✅95 ≈31 ✕56
+- ARPG_GroundSlams_Cone_Burst：25 系统，✅58 ≈25 ✕37
+- ARPG_GroundSlams_ForwardPunch：30 系统，✅77 ≈16 ✕40
+- ARPG_GroundSlams_ForwardSlash：19 系统，✅53 ≈12 ✕30
+- ARPG_GroundSlams_GroundCrack：19 系统，✅46 ≈10 ✕24
+- ARPG_GroundSlams_GroundHit：27 系统，✅66 ≈24 ✕41
+- ARPG_GroundSlams_GroundHit_Stronger：22 系统，✅50 ≈19 ✕30
+- ARPG_GroundSlams_GroundHit_Three_Phase：68 系统，✅159 ≈54 ✕92
+- ARPG_GroundSlams_Hammer_Combo：65 系统，✅150 ≈42 ✕78
+- ARPG_GroundSlams_Hammer_Hit：22 系统，✅47 ≈12 ✕26
+- ARPG_GroundSlams_Hammer_Line：79 系统，✅207 ≈55 ✕106
+- ARPG_GroundSlams_Impact：14 系统，✅33 ≈10 ✕17
+- ARPG_GroundSlams_Radial_Shockwave：29 系统，✅71 ≈27 ✕45
+- ARPG_GroundSlams_RadialImpacts：55 系统，✅125 ≈30 ✕60
+- ARPG_GroundSlams_Rage：17 系统，✅42 ≈11 ✕20
+- ARPG_GroundSlams_Rocks_Out：26 系统，✅62 ≈23 ✕36
+- ARPG_GroundSlams_RocksPunch：32 系统，✅70 ≈19 ✕37
+- ARPG_GroundSlams_Sismic_Shockwave：43 系统，✅107 ≈24 ✕51
+- ARPG_GroundSlams_ThreeStage_Attack：82 系统，✅212 ≈58 ✕114
+- Frozen_ground：18 系统，✅42 ≈6 ✕19
+- Ice_Beam：46 系统，✅113 ≈32 ✕68
+- Ice_Character_FX：15 系统，✅37 ≈8 ✕17
+- Ice_Hit_FX：9 系统，✅23 ≈5 ✕12
+- Ice_Nova：24 系统，✅58 ≈18 ✕33
+- Ice_Orb_Explotion：43 系统，✅109 ≈29 ✕58
+- Ice_Projectile：10 系统，✅25 ≈11 ✕18
+- Ice_Rune_Explotion：45 系统，✅98 ≈21 ✕54
+- Ice_Shield：24 系统，✅50 ≈14 ✕27
+- Ice_Slash：10 系统，✅22 ≈8 ✕12
+- Icicle_Rain：16 系统，✅36 ≈9 ✕21
+- Water_Beam：46 系统，✅115 ≈31 ✕68
+- Water_Character_FX：22 系统，✅51 ≈10 ✕27
+- Water_Healing_Rain：20 系统，✅43 ≈11 ✕25
+- Water_Hit_FX：10 系统，✅28 ≈7 ✕15
+- Water_Nova：25 系统，✅61 ≈12 ✕33
+- Water_Orb_Explotion：67 系统，✅160 ≈48 ✕92
+- Water_Projectile：12 系统，✅30 ≈12 ✕18
+- Water_Rune_Explotion：45 系统，✅98 ≈24 ✕54
+- Water_shield_new：24 系统，✅47 ≈15 ✕27
+- Water_Slash：20 系统，✅46 ≈16 ✕26
+- Water_Vortrex：24 系统，✅54 ≈13 ✕29
+- Lightning Nova Blue：22 系统，✅49 ≈8 ✕25
+- Melee Hit Blue：9 系统，✅24 ≈5 ✕13
+- Orb Cluster Blue：43 系统，✅110 ≈22 ✕58
+- slash Blue：9 系统，✅18 ≈7 ✕10
+- Mini Shock Nova Buff blue：8 系统，✅20 ≈5 ✕10
+- 4 Beams Orb Blue：105 系统，✅262 ≈78 ✕163
+- Lightning Projectile blue：9 系统，✅23 ≈8 ✕16
+- Projectile Hit blue：16 系统，✅34 ≈14 ✕23
+- Quick Lightning beam Blue：39 系统，✅105 ≈26 ✕59
+- 3 Phase Nova Blue：68 系统，✅158 ≈36 ✕85
+- Lightning Strike Blue：38 系统，✅85 ≈14 ✕47
+- Telegraph AoE Circle Blue：27 系统，✅61 ≈13 ✕33
+- AoE Spear_sword Blue：276 系统，✅709 ≈219 ✕456
+- Character_Body_FX Blue：12 系统，✅29 ≈6 ✕13
+- Slam Circular Blue：60 系统，✅142 ≈26 ✕77
+- Rune AoE aftershock Blue：230 系统，✅598 ≈139 ✕342
+- Shocking_Ground blue：6 系统，✅14 ≈2 ✕7
+- Slam Frontal Blue：38 系统，✅94 ≈24 ✕53
+- Aura blue：10 系统，✅21 ≈5 ✕10
+- Curse AoE blue：16 系统，✅32 ≈8 ✕17
+- Curse De-buff blue：5 系统，✅10 ≈0 ✕3
+- Vertical Lightning blue：20 系统，✅51 ≈8 ✕27
+- Spark blue：12 系统，✅31 ≈6 ✕16
+- Orb Cluster：43 系统，✅110 ≈22 ✕58
+- 4 Beams Orb：105 系统，✅262 ≈78 ✕163
+- 3 Phase Nova：68 系统，✅158 ≈36 ✕85
+- AoE Spear_sword Thingy：276 系统，✅709 ≈219 ✕456
+- Rune AoE aftershock stuff：230 系统，✅598 ≈139 ✕342
+- Lightning Nova：22 系统，✅49 ≈8 ✕25
+- Quick Lightning beam：39 系统，✅105 ≈26 ✕59
+- Lightning Strike：38 系统，✅85 ≈14 ✕47
+- Slam Circular：60 系统，✅142 ≈26 ✕77
+- Slam Frontal：38 系统，✅94 ≈24 ✕53
+- Lightning Nova Purple：22 系统，✅49 ≈8 ✕25
+- Melee Hit Purple：9 系统，✅24 ≈5 ✕13
+- Orb Cluster Purple：43 系统，✅110 ≈22 ✕58
+- slash Purple：9 系统，✅18 ≈7 ✕10
+- Mini Shock Nova Buff Purple：8 系统，✅20 ≈5 ✕10
+- 4 Beams Orb Purple：105 系统，✅262 ≈78 ✕163
+- Lightning Projectile Purple：9 系统，✅23 ≈8 ✕16
+- Projectile Hit Purple：16 系统，✅34 ≈14 ✕23
+- Quick Lightning beam Purple：39 系统，✅105 ≈26 ✕59
+- 3 Phase Nova Purple：68 系统，✅158 ≈36 ✕85
+- Lightning Strike Purple：38 系统，✅85 ≈14 ✕47
+- Telegraph AoE Circle Purple：27 系统，✅61 ≈13 ✕33
+- AoE Spear_sword Purple：276 系统，✅709 ≈219 ✕456
+- Character_Body_FX Purple：12 系统，✅29 ≈6 ✕13
+- Slam Circular Purple：60 系统，✅142 ≈26 ✕77
+- Rune AoE aftershock Purple：230 系统，✅598 ≈139 ✕342
+- Shocking_Ground Purple：6 系统，✅14 ≈2 ✕7
+- Slam Frontal Purple：38 系统，✅94 ≈24 ✕53
+- Aura Purple：10 系统，✅21 ≈5 ✕10
+- Curse AoE Purple：16 系统，✅32 ≈8 ✕17
+- Curse De-buff Purple：5 系统，✅10 ≈0 ✕3
+- Vertical Lightning Purple：20 系统，✅51 ≈8 ✕27
+- Spark Purple：12 系统，✅31 ≈6 ✕16
+- Melee Hit：9 系统，✅24 ≈5 ✕13
+- slash：9 系统，✅18 ≈7 ✕10
+- Mini Shock Nova Buff：8 系统，✅20 ≈5 ✕10
+- Lightning Projectile：9 系统，✅23 ≈8 ✕16
+- Projectile Hit：29 系统，✅67 ≈22 ✕42
+- Telegraph AoE Circle：27 系统，✅61 ≈13 ✕33
+- Character_Body_FX：12 系统，✅29 ≈6 ✕13
+- Shocking_Ground：6 系统，✅14 ≈2 ✕7
+- Aura：10 系统，✅21 ≈5 ✕10
+- Curse AoE：16 系统，✅32 ≈8 ✕17
+- Curse De-buff：5 系统，✅10 ≈0 ✕3
+- Vertical Lightning：20 系统，✅51 ≈8 ✕27
+- Spark：12 系统，✅31 ≈6 ✕16
+- Mana Projectile Rain：47 系统，✅112 ≈30 ✕69
+- Mana Cross Damage Area：419 系统，✅980 ≈273 ✕590
+- Mana Laser thingy：119 系统，✅275 ≈33 ✕140
+- Mana Big Beam：45 系统，✅96 ≈29 ✕65
+- Mana Rune AoE：49 系统，✅98 ≈32 ✕60
+- Mana Nova Explosion：31 系统，✅81 ≈17 ✕43
+- Mana Nova：51 系统，✅124 ≈25 ✕67
+- Mana Mines：205 系统，✅477 ≈72 ✕249
+- Mana Shield：23 系统，✅44 ≈10 ✕23
+- Mana Quick beam：39 系统，✅99 ≈22 ✕55
+- Mana Vertical Rune AoE：53 系统，✅129 ≈30 ✕73
+- Mana Explody Orb：10 系统，✅24 ≈6 ✕13
+- Mana Projectile Boom：24 系统，✅59 ≈17 ✕37
+- Melee hit：12 系统，✅32 ≈4 ✕15
+- Slash：12 系统，✅26 ≈11 ✕16
+- Mana_Character_FX：11 系统，✅29 ≈4 ✕12
+- Projectile：12 系统，✅27 ≈5 ✕14
+- Mana rune：16 系统，✅31 ≈7 ✕16
+- Aura：11 系统，✅22 ≈5 ✕11
+- Curse：16 系统，✅32 ≈8 ✕17
+- Curse Debuff：5 系统，✅10 ≈0 ✕3
+- Mana energy gathering：11 系统，✅22 ≈5 ✕11
+- Mana release：12 系统，✅34 ≈8 ✕18
+- Buff up：16 系统，✅43 ≈11 ✕25
+- Simple Big rune release：22 系统，✅56 ≈9 ✕28
+- Mana Charge：14 系统，✅39 ≈8 ✕20
+- Mana Fizzle：7 系统，✅16 ≈1 ✕7
+- Mana Mine：30 系统，✅71 ≈10 ✕37
+- Mana Projectile Rain Single：18 系统，✅45 ≈12 ✕28
+- Realistic Mana Impact：10 系统，✅25 ≈3 ✕12
+- Double_phase_Beam：40 系统，✅88 ≈27 ✕60
+- Multi_Vertical_Strikes：85 系统，✅187 ≈46 ✕106
+- Orb_Multi_Nova：44 系统，✅80 ≈21 ✕42
+- Super_Explotion：45 系统，✅88 ≈29 ✕54
+- Telegraphed_Rune_Explosion：45 系统，✅92 ≈22 ✕51
+- Clusted_Explotions：61 系统，✅134 ≈23 ✕73
+- Nova：54 系统，✅118 ≈27 ✕62
+- Shield：26 系统，✅48 ≈13 ✕26
+- Shockwave：33 系统，✅69 ≈20 ✕38
+- Vortex：23 系统，✅50 ≈14 ✕27
+- Simple Rune：29 系统，✅63 ≈15 ✕34
+- ARPG_Necromancy_CircularShockwave：7 系统，✅12 ≈7 ✕9
+- ARPG_Necromancy_ElementalSnap：10 系统，✅25 ≈3 ✕12
+- ARPG_Necromancy_EmpoweringBuildup：11 系统，✅27 ≈6 ✕13
+- ARPG_Necromancy_EmpoweringWave：17 系统，✅35 ≈9 ✕18
+- ARPG_Necromancy_FlamingPillar：10 系统，✅18 ≈8 ✕14
+- ARPG_Necromancy_FlashLightning：14 系统，✅37 ≈9 ✕21
+- ARPG_Necromancy_Ground_Burst：24 系统，✅54 ≈11 ✕31
+- ARPG_Necromancy_Ground_Slash_Cut：27 系统，✅55 ≈15 ✕32
+- ARPG_Necromancy_GroundAOEMagic：16 系统，✅31 ≈8 ✕16
+- ARPG_Necromancy_LightningWrath：18 系统，✅42 ≈11 ✕26
+- Attack_Forward：25 系统，✅55 ≈13 ✕34
+- Aura：12 系统，✅26 ≈6 ✕13
+- Character_VFX：9 系统，✅21 ≈5 ✕10
+- Curse：17 系统，✅36 ≈9 ✕19
+- Curse_Debuff：5 系统，✅10 ≈0 ✕3
+- Dark_Energy_Release_loop：13 系统，✅35 ≈8 ✕18
+- Mist_Ground：11 系统，✅31 ≈7 ✕15
+- Simple_Orb：26 系统，✅48 ≈15 ✕28
+- Slash：10 系统，✅17 ≈9 ✕12
+- Slash_hit：14 系统，✅32 ≈7 ✕17
+- Strong_Cursed_Area_loop：21 系统，✅41 ≈9 ✕22
+- ARPG_Paladin_Aura：10 系统，✅18 ≈7 ✕11
+- ARPG_Paladin_Empower：17 系统，✅35 ≈9 ✕18
+- ARPG_Paladin_Ground_Magic：34 系统，✅75 ≈16 ✕39
+- ARPG_Paladin_Ground_Magic_02：25 系统，✅47 ≈13 ✕27
+- ARPG_Paladin_Ground_Slash：39 系统，✅86 ≈24 ✕52
+- ARPG_Paladin_Holy_Protection：31 系统，✅56 ≈16 ✕32
+- ARPG_Paladin_Lunge：24 系统，✅56 ≈19 ✕38
+- ARPG_Paladin_Magic_Forward_Triple：44 系统，✅102 ≈29 ✕64
+- ARPG_Paladin_Magical_Small_Explosion：11 系统，✅20 ≈4 ✕10
+- ARPG_Paladin_Rune_Magic_Forward：28 系统，✅59 ≈15 ✕36
+- ARPG_Paladin_Rune_Power：15 系统，✅27 ≈8 ✕15
+- ARPG_Paladin_Runes_Hemisphere_Explosion：27 系统，✅50 ≈12 ✕25
+- ARPG_Paladin_Shield：16 系统，✅33 ≈10 ✕19
+- ARPG_Paladin_Shield_Buff：20 系统，✅43 ≈11 ✕25
+- ARPG_Paladin_Shock_Calling：80 系统，✅192 ≈52 ✕112
+- ARPG_Paladin_Sword_Buff：19 系统，✅38 ≈12 ✕25
+- ARPG_Paladin_Sword_Rain：36 系统，✅73 ≈19 ✕42
+- ARPG_Paladin_Sword_Shock：34 系统，✅76 ≈23 ✕47
+- ARPG_Paladin_Sword_Swirls：14 系统，✅26 ≈12 ✕17
+- ARPG_Paladin_Wings_Blessing：31 系统，✅56 ≈19 ✕34
+- Speed Buff：9 系统，✅18 ≈6 ✕10
+- Shield Buff：7 系统，✅12 ≈2 ✕6
+- Regen Buff：9 系统，✅20 ≈4 ✕10
+- Power Buff：9 系统，✅26 ≈4 ✕12
+- Magnet Buff：10 系统，✅23 ≈2 ✕9
+- Time Stop Buff：8 系统，✅19 ≈2 ✕9
+- Crit Buff：12 系统，✅26 ≈5 ✕13
+- Evasion Buff：9 系统，✅18 ≈4 ✕10
+- Blessing Buff：10 系统，✅22 ≈3 ✕10
+- Character Speed Buff：11 系统，✅21 ≈6 ✕10
+- Character Shield Buff：10 系统，✅17 ≈3 ✕7
+- Character Regen Buff：8 系统，✅18 ≈4 ✕9
+- Character Power Buff：11 系统，✅28 ≈5 ✕13
+- Character Magnet Buff：12 系统，✅25 ≈4 ✕11
+- Character Time Stop Buff：7 系统，✅17 ≈2 ✕7
+- Character Crit Buff：10 系统，✅22 ≈5 ✕12
+- Character Evasion Buff：8 系统，✅16 ≈4 ✕9
+- Character Blessing：10 系统，✅20 ≈2 ✕9
+- Character Speed Buff Loop：11 系统，✅21 ≈6 ✕10
+- Character Shield Buff Loop：12 系统，✅19 ≈5 ✕9
+- Character Regen Buff Loop：8 系统，✅18 ≈4 ✕9
+- Character Power Buff Loop：11 系统，✅28 ≈5 ✕13
+- Character Magnet Buff Loop：12 系统，✅25 ≈4 ✕11
+- Character Time Stop Buff Loop：7 系统，✅17 ≈2 ✕7
+- Character Crit Buff Loop：10 系统，✅22 ≈5 ✕12
+- Character Evasion Buff Loop：8 系统，✅16 ≈4 ✕9
+- Character Blessing Loop：10 系统，✅20 ≈2 ✕9
+- Chest Ancient BlackGold：24 系统，✅57 ≈13 ✕29
+- Chest Artifact GreenBlack：25 系统，✅56 ≈17 ✕30
+- Chest Common White：9 系统，✅15 ≈4 ✕7
+- Chest Epic Red：14 系统，✅26 ≈8 ✕15
+- Chest Legendary Yellow：22 系统，✅48 ≈15 ✕27
+- Chest Mythic Purple：12 系统，✅22 ≈6 ✕12
+- Chest Rare Blue：13 系统，✅23 ≈7 ✕13
+- Chest Relic BlueOrange：25 系统，✅62 ≈16 ✕33
+- Chest Uncommon Green：12 系统，✅21 ≈7 ✕12
+- Pre open Chest：8 系统，✅15 ≈4 ✕8
+- Common White：10 系统，✅17 ≈2 ✕7
+- Uncommon Green：11 系统，✅21 ≈3 ✕9
+- Rare Blue：11 系统，✅21 ≈3 ✕9
+- Mythic Purple：13 系统，✅27 ≈6 ✕13
+- Epic red：19 系统，✅42 ≈10 ✕21
+- Legendary yellow：18 系统，✅40 ≈10 ✕21
+- Artifact GreenBlack：17 系统，✅37 ≈10 ✕20
+- Relic BlueOrange：19 系统，✅47 ≈11 ✕25
+- Ancient BlackGold：20 系统，✅50 ≈10 ✕26
+- ARPG_Poison_Arrow_Projectile：5 系统，✅10 ≈0 ✕5
+- ARPG_Poison_Arrow_Projectile_Cast：8 系统，✅21 ≈6 ✕11
+- ARPG_Poison_Arrow_Rain：20 系统，✅41 ≈13 ✕27
+- ARPG_Poison_Arrow_Rain_With_Cast：17 系统，✅43 ≈11 ✕24
+- ARPG_Poison_Aura：10 系统，✅29 ≈9 ✕16
+- ARPG_Poison_Beam：31 系统，✅77 ≈23 ✕43
+- ARPG_Poison_Bomb_Ground：12 系统，✅27 ≈8 ✕13
+- ARPG_Poison_Bubble_Explosion：35 系统，✅71 ≈27 ✕43
+- ARPG_Poison_Buff：9 系统，✅26 ≈8 ✕14
+- ARPG_Poison_Dash：6 系统，✅18 ≈4 ✕9
+- ARPG_Poison_Dash_Ground：7 系统，✅22 ≈5 ✕10
+- ARPG_Poison_Debuff：10 系统，✅25 ≈4 ✕12
+- ARPG_Poison_Empower：17 系统，✅35 ≈9 ✕18
+- ARPG_Poison_Explosion：52 系统，✅98 ≈45 ✕65
+- ARPG_Poison_Explosion_Simple：11 系统，✅29 ≈9 ✕16
+- ARPG_Poison_Ground_Burst：13 系统，✅36 ≈11 ✕20
+- ARPG_Poison_Hit：10 系统，✅28 ≈8 ✕15
+- ARPG_Poison_Liquid_Hit：8 系统，✅24 ≈4 ✕11
+- ARPG_Poison_Liquid_Projectile：7 系统，✅18 ≈2 ✕9
+- ARPG_Poison_Liquid_Projectile_Cast：9 系统，✅23 ≈6 ✕12
+- ARPG_Poison_Mesh_FX：6 系统，✅19 ≈2 ✕10
+- ARPG_Poison_Missile_Attack：24 系统，✅66 ≈17 ✕36
+- ARPG_Poison_Radial_Stabs：21 系统，✅44 ≈12 ✕25
+- ARPG_Poison_Self_Burst：26 系统，✅57 ≈16 ✕30
+- ARPG_Poison_Spread：9 系统，✅28 ≈7 ✕14
+- ARPG_Poison_Storm：12 系统，✅32 ≈16 ✕21
+- ARPG_Poison_Throw：14 系统，✅29 ≈9 ✕19
+- Big_Wave_Water：30 系统，✅57 ≈17 ✕32
+- Eye of Poseidon：32 系统，✅87 ≈22 ✕45
+- Ocean Call：59 系统，✅134 ≈33 ✕73
+- Water Ring Vortex：7 系统，✅22 ≈6 ✕10
+- Water_Barrage_Circle：13 系统，✅27 ≈8 ✕18
+- Water_Barrage_Line：29 系统，✅58 ≈15 ✕33
+- Water_Barrier：10 系统，✅17 ≈5 ✕9
+- Water_Barrier_2：16 系统，✅27 ≈10 ✕17
+- WaterBall_Bomb：13 系统，✅24 ≈7 ✕14
+- WaterBall_Bombs：35 系统，✅66 ≈10 ✕32
+- WaterBeam：35 系统，✅73 ≈24 ✕45
+- WaterDrill：15 系统，✅33 ≈13 ✕20
+- WaterDrill_Hit：14 系统，✅25 ≈9 ✕16
+- WaterHit_Big：12 系统，✅28 ≈3 ✕14
+- WaterHit_Small：12 系统，✅28 ≈3 ✕14
+- WaterMass_Slash：9 系统，✅19 ≈7 ✕9
+- WaterSphere_Projectile：16 系统，✅32 ≈10 ✕19
+- WaterSphere_Projectile_Hit：16 系统，✅31 ≈8 ✕18
+- WaterTornado：20 系统，✅40 ≈15 ✕25
+- ARPG_Water_CircleOfConviction：22 系统，✅41 ≈9 ✕20
+- ARPG_Water_CircularShockwave：6 系统，✅11 ≈6 ✕8
+- ARPG_Water_ElementalSnap：10 系统，✅25 ≈3 ✕12
+- ARPG_Water_EmpoweringBuildup：11 系统，✅27 ≈6 ✕13
+- ARPG_Water_EmpoweringWave：17 系统，✅35 ≈9 ✕18
+- ARPG_Water_FlashLightning：14 系统，✅37 ≈9 ✕21
+- ARPG_Water_Ground_Burst：24 系统，✅54 ≈11 ✕31
+- ARPG_Water_Ground_Slash_Cut：27 系统，✅55 ≈15 ✕32
+- ARPG_Water_GroundAOEMagic：16 系统，✅31 ≈8 ✕16
+- ARPG_Water_LightningWrath：18 系统，✅42 ≈11 ✕26
+- ARPG_Water_Lunge：24 系统，✅56 ≈19 ✕38
+- ARPG_Water_MagicPuncture：28 系统，✅59 ≈15 ✕36
+- ARPG_Water_MagicSnap：11 系统，✅20 ≈4 ✕10
+- ARPG_Water_OverwhelmingBuff：17 系统，✅35 ≈11 ✕24
+- ARPG_Water_PoweredUpBuff：9 系统，✅19 ≈10 ✕17
+- ARPG_Water_Protection_Shockwave：11 系统，✅17 ≈5 ✕8
+- ARPG_Water_PulsingField：6 系统，✅14 ≈4 ✕6
+- ARPG_Water_RiffingShockwave：12 系统，✅23 ≈6 ✕12
+- ARPG_Water_Shield：14 系统，✅28 ≈8 ✕16
+- ARPG_Water_Shield_Buff：20 系统，✅43 ≈11 ✕25
+- Wind Big Slam：22 系统，✅45 ≈19 ✕28
+- Wind Tornado：24 系统，✅48 ≈15 ✕26
+- Wind Super Explotion：30 系统，✅59 ≈18 ✕33
+- Wind Double Explotion Vortex：58 系统，✅110 ≈31 ✕62
+- Wind Multi-Nova：27 系统，✅51 ≈15 ✕28
+- Wind Nova：27 系统，✅47 ≈20 ✕32
+- Wind Rune Explotion：32 系统，✅64 ≈15 ✕34
+- Wind Shield：20 系统，✅38 ≈10 ✕18
+- Wind Quick Beam：47 系统，✅88 ≈49 ✕64
+- Wind frontal Blast：30 系统，✅60 ≈22 ✕37
+- Wind Blast：12 系统，✅25 ≈8 ✕15
+- Simple Explotion：13 系统，✅23 ≈6 ✕13
+- Wind Projectile：12 系统，✅20 ≈6 ✕14
+- Wind Projectile hit：10 系统，✅21 ≈6 ✕12
+- Character Body FX：7 系统，✅13 ≈5 ✕6
+- Circular AoE (in)：11 系统，✅19 ≈10 ✕12
+- Circular AoE (out)：11 系统，✅19 ≈10 ✕12
+- Wind Release：7 系统，✅13 ≈6 ✕8
+- Curse：15 系统，✅30 ≈7 ✕15
+- Curse debuff：6 系统，✅12 ≈1 ✕4
+- Mini Tornado：12 系统，✅20 ≈11 ✕14
+- Simple Sphere：10 系统，✅17 ≈8 ✕11

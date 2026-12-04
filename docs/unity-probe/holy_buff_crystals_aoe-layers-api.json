@@ -1,0 +1,7360 @@
+{
+ "Holy_Buff_Crystals_AoE": {
+  "count": 1,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   }
+  ]
+ },
+ "DefaultHDParticleMaterial": {
+  "count": 28,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 10,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5,
+    "lifeMode": "Constant",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard"
+   }
+  ]
+ },
+ "Geometric_Shield_Border_Add_soft": {
+  "count": 16,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Border_Add_soft",
+    "duration": 0.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "PearlyRainbowNoise"
+   }
+  ]
+ },
+ "Geometric_Shield_Inverted_Add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Inverted_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   }
+  ]
+ },
+ "Geometric_Shield_Crystal_in_Add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_Crystal_in_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   }
+  ]
+ },
+ "Geometric_Shield_DS_Add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Geometric_Shield_DS_Add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.35,
+    "lifeMin": 0,
+    "lifeMax": 4.15,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise"
+   }
+  ]
+ },
+ "Smoke_loop_flipbook_thingy_alpha_soft": {
+  "count": 9,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/Smoke_loop_flipbook_thingy_alpha_soft",
+    "duration": 2.5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 4,
+    "lifeMax": 3,
+    "lifeMode": "TwoConstants",
+    "rate": 10,
+    "rateMult": 10,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "HorizontalBillboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   }
+  ]
+ },
+ "FuzzAlpha_Soft": {
+  "count": 16,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FuzzAlpha_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   }
+  ]
+ },
+ "mat_GOW_Flare_Cross_Add": {
+  "count": 32,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.47,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 0.5,
+    "lifeMode": "Constant",
+    "rate": 5,
+    "rateMult": 5,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 3.5,
+    "looping": false,
+    "delay": 1.48,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/mat_GOW_Flare_Cross_Add",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Flare_Glint"
+   }
+  ]
+ },
+ "RainbowSided_Soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RainbowSided_Soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 2,
+    "lifeMode": "TwoConstants",
+    "rate": 4,
+    "rateMult": 4,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowSided"
+   }
+  ]
+ },
+ "Fire_Flames_Green_add_soft": {
+  "count": 24,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 3,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 4,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1,
+    "lifeMode": "Constant",
+    "rate": 30,
+    "rateMult": 30,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Flames_Green_add_soft",
+    "duration": 1,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       12
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Fire_Nova_Fire_Flakes"
+   }
+  ]
+ },
+ "Simple_StarDust_Noise": {
+  "count": 16,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       80
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Simple_StarDust_Noise",
+    "duration": 3.2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 25,
+    "rateMult": 25,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       0
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Simple_Star_Dust_Mask"
+   }
+  ]
+ },
+ "Hit_Holy2_Shockwave_add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Hit_Holy2_Shockwave_add_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       3
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Mask_02"
+   }
+  ]
+ },
+ "FullRainbowFlare_Soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/FullRainbowFlare_Soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 0.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowRound"
+   }
+  ]
+ },
+ "RandomShape_Rainbow_particle_Alpha_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/RandomShape_Rainbow_particle_Alpha_soft",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 1,
+    "lifeMax": 0.7,
+    "lifeMode": "TwoConstants",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       50
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   }
+  ]
+ },
+ "Fire_Casting_add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "CausticNoise"
+   }
+  ]
+ },
+ "Fire_Casting_swirl_add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Fire_Casting_swirl_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 2,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_36"
+   }
+  ]
+ },
+ "Add_Glow 1": {
+  "count": 24,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Add_Glow 1",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 5.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Default-Particle"
+   }
+  ]
+ },
+ "Flecks_Clipped_Alpha 1": {
+  "count": 16,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 2,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Clipped_Alpha 1",
+    "duration": 1.2,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Fleks_AlphaClipped"
+   }
+  ]
+ },
+ "Flecks_Goopy_Alpha": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flecks_Goopy_Alpha",
+    "duration": 0.8,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0.5,
+    "lifeMax": 1,
+    "lifeMode": "TwoConstants",
+    "rate": 50,
+    "rateMult": 50,
+    "bursts": [],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Stretch",
+    "tex": "Flecks_Goopy"
+   }
+  ]
+ },
+ "Flare_simple_add_soft": {
+  "count": 8,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Flare_simple_add_soft",
+    "duration": 5,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.6,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       2
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "flare2_Simple"
+   }
+  ]
+ },
+ "Holy_AOE_Cbuff_rune_bright_Add": {
+  "count": 2,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_Cbuff_rune_bright_Add",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Tx_Noise_12"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_Cbuff_rune_bright_Add",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "Tx_Noise_12"
+   }
+  ]
+ },
+ "Holy_AOE_CBuff_rune_blue_Add": {
+  "count": 3,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_CBuff_rune_blue_Add",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 1.5,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_CBuff_rune_blue_Add",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_CBuff_rune_blue_Add",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   }
+  ]
+ },
+ "Holy_AOE_Strike_Cbuff_dark_Alpha": {
+  "count": 1,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/DefaultHDParticleMaterial/Holy_AOE_Strike_Cbuff_dark_Alpha",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 0,
+    "lifeMin": 0,
+    "lifeMax": 7,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Billboard",
+    "tex": "RainbowMirrorNoise"
+   }
+  ]
+ },
+ "FuzzAlpha": {
+  "count": 1,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/FuzzAlpha",
+    "duration": 5,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "HorizontalBillboard",
+    "tex": "Default-Particle"
+   }
+  ]
+ },
+ "Demon_Circle_panner_alpha": {
+  "count": 1,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/Demon_Circle_panner_alpha",
+    "duration": 0.05,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 1,
+    "rateMult": 1,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "Tx_Noise_12"
+   }
+  ]
+ },
+ "Crystal_Aura_Radial_Bigger_Add": {
+  "count": 2,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/Crystal_Aura_Radial_Bigger_Add",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise_HighRes"
+   },
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/Crystal_Aura_Radial_Bigger_Add",
+    "duration": 1,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 4,
+    "lifeMode": "Constant",
+    "rate": 0,
+    "rateMult": 0,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "Mesh",
+    "tex": "RainbowMirrorNoise_HighRes"
+   }
+  ]
+ },
+ "Crystal_Aura_quad_Add": {
+  "count": 1,
+  "instances": [
+   {
+    "active": true,
+    "activeInHierarchy": true,
+    "rendererEnabled": true,
+    "goPath": "DefaultHDParticleMaterial/Crystal_Aura_quad_Add",
+    "duration": 2,
+    "looping": false,
+    "delay": 1.5,
+    "lifeMin": 0,
+    "lifeMax": 3,
+    "lifeMode": "Constant",
+    "rate": 3,
+    "rateMult": 3,
+    "bursts": [
+     {
+      "t": 0,
+      "count": [
+       0,
+       1
+      ],
+      "cycles": 1
+     }
+    ],
+    "simSpace": 0,
+    "scalingMode": 0,
+    "renderMode": "HorizontalBillboard",
+    "tex": "RainbowMirrorNoise_HighRes"
+   }
+  ]
+ }
+}

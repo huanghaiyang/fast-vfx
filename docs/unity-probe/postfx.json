@@ -1,0 +1,259 @@
+{
+  "probe": "postfx audit — URP Volume / Bloom / Tonemapping / ColorAdjustments / Exposure on the reference batch-render pipeline",
+  "schemaVersion": 1,
+  "generatedDate": "2026-11-26",
+  "scope": "read-only audit of Unity project files + source exporter + sampled reference PNGs. No effects/src edits, no git add/commit.",
+  "editor": {
+    "version": "2022.3.62t18",
+    "projectRoot": "D:\\unity-editor\\projects\\VFXRef",
+    "exporter": "Assets/Editor/BatchRenderVFX.cs",
+    "referenceFrames": "docs/unity-ref/1_speed_buff_loop_cam46 (composite) and docs/unity-ref/1_speed_buff_loop_solo_cam46/<system> (per-system)",
+    "targetPrefabs": [
+      "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Pickups Auras and Buffs/Character VFX/Looping Version/1) Character Speed Buff Loop.prefab (#2 Radial_Flare2_add, #9 CS_Trail_Wind_soft, #10 Smoke_loop_flipbook_thingy_Clean_alpha_soft)",
+      "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Arcane/ARPG_Arcane_Aura.prefab (Trails)"
+    ]
+  },
+
+  "exporterKeywordScan": {
+    "file": "Assets/Editor/BatchRenderVFX.cs",
+    "searched": ["Volume", "Bloom", "Tonemapping", "Tonemap", "ColorAdjustments", "ColorGrading", "Exposure", "postProcess", "renderPostProcessing", "UniversalAdditionalCameraData", "allowHDR", "Vignette", "profile"],
+    "result": "Only 3 hits, all unrelated to post-processing: L992-L994 curve weight fields (inWeight/outWeight/weightedMode). Zero references to Volume, Bloom, Tonemapping, ColorAdjustments, Exposure, postProcess, renderPostProcessing, UniversalAdditionalCameraData, allowHDR, Vignette.",
+    "evidence": [
+      {"line": "L254-L255", "fragment": "var camGo = new GameObject(\"RefCamera\"); var cam = camGo.AddComponent<Camera>();", "note": "plain Camera component; no UniversalAdditionalCameraData fetched, no renderPostProcessing toggle in original code."},
+      {"line": "L256-L257", "fragment": "cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.02f, 0.02f, 0.03f, 1);"},
+      {"line": "L258", "fragment": "cam.fieldOfView = HasFixed ? FixedFov : 40;"},
+      {"line": "L259-L260", "fragment": "cam.nearClipPlane = 0.05f; cam.farClipPlane = 400;"},
+      {"line": "L261", "fragment": "camGo.tag = \"MainCamera\";"},
+      {"line": "L270-L272", "fragment": "var rt = new RenderTexture(Res, Res, 24, RenderTextureFormat.ARGB32); rt.antiAliasing = 4; cam.targetTexture = rt;", "note": "8-bit ARGB32 RT; no float/HDR surface."},
+      {"line": "L273", "fragment": "var tex = new Texture2D(Res, Res, TextureFormat.RGBA32, false);"},
+      {"line": "L1197", "fragment": "cam.Render();"},
+      {"line": "L1198", "fragment": "tex.ReadPixels(new Rect(0, 0, Res, Res), 0, 0);"},
+      {"line": "L1202", "fragment": "var bytes = tex.EncodeToPNG();"},
+      {"line": "L139-L144", "fragment": "EditorSceneManager.NewScene(EmptyScene, Single) then Object.Instantiate(prefab)", "note": "fresh empty scene; demo scenes (and their Volumes) are never loaded."},
+      {"line": "L1299-L1306 (A/B branch added this round)", "fragment": "ApplyPostFx: uca = cam.GetUniversalAdditionalCameraData(); uca.renderPostProcessing = PostFxOn; Profile/Volume are constructed only when -postfx 1.", "note": "default PostFxOn=false; reference frames were rendered with this branch inactive."}
+    ],
+    "runtimeVolumeConstruction": "The exporter never news up a Volume/PostProcessVolume, never loads a VolumeProfile asset, never adds Bloom/Tonemapping/ColorAdjustments/Vignette overrides in the reference pipeline."
+  },
+
+  "pipelineAssets": {
+    "urpAsset": {
+      "path": "Assets/VFXRef/URP_Asset.asset",
+      "m_SupportsHDR": {"value": 1, "line": "L26"},
+      "m_HDRColorBufferPrecision": {"value": 0, "line": "L27"},
+      "m_MSAA": {"value": 1, "line": "L28"},
+      "m_RenderScale": {"value": 1, "line": "L30"},
+      "m_ColorGradingMode": {"value": 0, "name": "LowDynamicRange", "line": "L117", "note": "URP ColorGradingMode 0=LDR, 1=HDR"},
+      "m_ColorGradingLutSize": {"value": 32, "line": "L118"},
+      "m_VolumeFrameworkUpdateMode": {"value": 0, "line": "L136"},
+      "m_DefaultVolumeProfile": {"fileID": 0, "guid": null, "line": "L137", "note": "no default Volume profile assigned"},
+      "bloomInAsset": false,
+      "tonemappingInAsset": false,
+      "note": "URP asset carries no bloom/tonemap settings of its own; those live only in Volume overrides, and the default profile is unassigned."
+    },
+    "urpRenderer": {
+      "path": "Assets/VFXRef/URP_Renderer.asset",
+      "m_RendererFeatures": {"value": [], "line": "L22", "note": "no custom RendererFeature (no bloom/full-screen pass feature)"},
+      "postProcessData": {"fileID": 0, "line": "L25"}
+    },
+    "globalSettings": {
+      "path": "Assets/UniversalRenderPipelineGlobalSettings.asset",
+      "postProcessingReferences": "none; only m_StripUnusedPostProcessingVariants: 0 (L28). No profile/bloom/tonemap/coloradjust/exposure reference."
+    },
+    "projectSettings": {
+      "colorSpace": {"value": 0, "name": "Gamma", "line": "ProjectSettings/ProjectSettings.asset L53 m_ActiveColorSpace: 0"},
+      "sRGBBackBuffer": {"value": 1, "line": "ProjectSettings/ProjectSettings.asset L78"},
+      "allowHDRDisplaySupport": {"value": 0, "line": "ProjectSettings/ProjectSettings.asset L202"},
+      "useHDRDisplay": {"value": 0, "line": "ProjectSettings/ProjectSettings.asset L203"},
+      "lightsUseLinearIntensity": {"value": 0, "line": "ProjectSettings/GraphicsSettings.asset L62"},
+      "customRenderPipelineGuid": "9ade7faaee4100a4aa3e5341faa70274",
+      "customRenderPipelineLine": "ProjectSettings/GraphicsSettings.asset L41",
+      "note": "all six QualitySettings tiers reference the same pipeline GUID; no per-tier pipeline override."
+    },
+    "otherPipelineAssets": "Only URP_Asset.asset + URP_Renderer.asset exist under Assets; no HDRP asset, no second URP pair."
+  },
+
+  "volumeProfiles": {
+    "scanMethod": "All .asset/.unity/.prefab under Assets searched for the VolumeProfile script GUID d7fd9488000d3734a9e00ee676215985 and for component names Bloom/Tonemapping/ColorAdjustments/Vignette/WhiteBalance/ChannelMixer/LiftGammaGain/ColorCurves/DepthOfField/MotionBlur/FilmGrain/LensDistortion/ChromaticAberration/SplitToning.",
+    "profiles": [
+      {
+        "assetPath": "Assets/Piloto Studio/Shaders_Reforged/Exposure Fix Profile.asset",
+        "ownGuid": "dc9f7a3342cbd534d95d36f4aad5d403",
+        "volumeProfileScriptGuid": "d7fd9488000d3734a9e00ee676215985",
+        "components": [
+          {
+            "name": "Exposure",
+            "scriptGuid": "2d08ce26990eb1a4a9177b860541e702",
+            "active": 1,
+            "mode": {"overrideState": 1, "value": 0, "name": "FixedValue"},
+            "fixedExposure": {"overrideState": 1, "value": 10},
+            "compensation": {"overrideState": 1, "value": 0},
+            "meteringMode": {"overrideState": 0, "value": 2},
+            "luminanceSource": {"overrideState": 0, "value": 1},
+            "limitMin": {"overrideState": 0, "value": -1},
+            "limitMax": {"overrideState": 0, "value": 14},
+            "adaptationMode": {"overrideState": 0, "value": 1},
+            "source": "Exposure Fix Profile.asset L17-L50"
+          }
+        ],
+        "absentComponents": ["Bloom", "Tonemapping", "ColorAdjustments", "Vignette", "WhiteBalance", "ChannelMixer", "LiftGammaGain", "ShadowsMidtonesHighlights", "ColorCurves", "DepthOfField", "MotionBlur", "FilmGrain", "LensDistortion", "ChromaticAberration"],
+        "referencedInScenes": [
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Bloody/Demo ARPG Bloody.unity (global Volume, GameObject 'Exposure Fix (HDRP)' L433; Volume L454-L470: m_IsGlobal 1, weight 1, sharedProfile dc9f7a33...)",
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Bonemist/Demo ARPG Bonemist.unity",
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Deathice/Demo ARPG Deathice.unity",
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Earth Bending/Demo ARPG Earth.unity",
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic GroundSlams/Demo ARPG GroundSlams.unity",
+          "Assets/Piloto Studio/Super Realistic FX Bundle/ARPG Realistic Water FX/Demo ARPG Water.unity"
+        ],
+        "referencedInTargetPrefabs": false,
+        "participatesInReferenceFrames": false,
+        "participationNote": "BatchRenderVFX builds a fresh EmptyScene and Instantiates the target prefab; the six demo scenes (and their global Volume with fixedExposure=10) are never loaded. Neither target prefab contains a Volume component (GUID 172515602e62fb746b5d573b38a5fe58) or a sharedProfile reference: 0 grep hits in both prefabs."
+      }
+    ],
+    "otherNamedHits": "6 scenes contain a GameObject named 'Exposure Fix (HDRP)' — this is the Volume node carrying the Exposure-only profile above; it is NOT a second post-processing component."
+  },
+
+  "postFxConclusion": {
+    "referenceFrameHasTonemapping": false,
+    "referenceFrameHasBloom": false,
+    "referenceFrameHasExposure": false,
+    "referenceFrameHasColorGradingVolume": false,
+    "referenceFrameHasVignette": false,
+    "evidence": [
+      "Exporter BatchRenderVFX.cs constructs no Volume/PostProcessVolume and toggles no camera post-processing (keyword scan: 0 relevant hits).",
+      "No prefab carries a Volume component; URP asset m_DefaultVolumeProfile = fileID 0 (L137).",
+      "The only VolumeProfile in Assets is Exposure-only (fixedExposure=10, compensation=0); it is referenced solely by six standalone demo scenes the batch renderer never opens.",
+      "URP renderer has empty m_RendererFeatures (L22) and postProcessData fileID 0 (L25); global settings carry no profile.",
+      "Project is Gamma color space, HDR display off, RT is 8-bit ARGB32."
+    ],
+    "attribution": "The reference-frame white core and the bright>60 gap must NOT be attributed to bloom, tonemapping, exposure, or color-grading post-processing: none of those run in the batch pipeline. Remaining upstream candidates: material shader internal HDR color terms, vertex-color x texture chain, ColorOverLifetime alpha/color, additive layer stacking, soft-particle/alpha ramp, 8-bit Gamma quantization, and the dark clear background (0.02,0.02,0.03)."
+  },
+
+  "whiteCoreAccounting": {
+    "system": "Radial_Flare2_add (#2)",
+    "material": "Assets/Piloto Studio/Materials/Shock/Radial_Flare2_add.mat",
+    "materialFacts": {
+      "shaderGuid": "7f11fe28133f1a74594785107b98f2fe",
+      "_BaseColor": [1, 1, 1, 1],
+      "_Color": [1, 1, 1, 1],
+      "_EmissiveColor": [0, 0, 0, 1],
+      "_EmissiveColorLDR": [0, 0, 0, 1],
+      "_UseEmissiveIntensity": 0,
+      "_EmissiveIntensity": 1,
+      "_USERAMP": 0,
+      "_UseRamp": 0,
+      "_SrcBlend": 5,
+      "_DstBlend": 1,
+      "_MainTexGuid": "7ea8c495bc765b2418d338f167f4c93c",
+      "_MainTexPath": "Assets/Piloto Studio/Textures/flare1_flare2.png",
+      "mainTexCoreTexel": "center 5x5 = RGBA (254/255,254/255,254/255,255): near-white, alpha 255",
+      "hdrRampColorsOnMaterial": {
+        "_WhiteColor": [2.4397905, 2.4397905, 2.4397905, 0],
+        "_MidColor": [2.103823, 1.0934591, 0.62850046, 0],
+        "_LastColor": [0.7075472, 0.0845496, 0.116052814, 0],
+        "note": "ramp color slots exist on the material but _USERAMP/_UseRamp=0; whether the shader still injects the _WhiteColor core term needs shader-graph/A-B follow-up (not a post-processing effect)."
+      }
+    },
+    "particleTruthFromSnapshot": {
+      "source": "docs/unity-probe/particle-snapshots/1_character_speed_buff_loop/Radial_Flare2_add/frame_00.json",
+      "currentColorRGB": [0.400, 0.541177, 0.670588],
+      "startColorRGB": [0.400, 0.541177, 0.670588],
+      "alpha": "varies per particle (0.235 .. 1.0); RGB constant",
+      "screenOverlapPairs": 0,
+      "note": "snapshot proves zero sprite-pair screen overlap; single sprite full alpha."
+    },
+    "chainBeforePostFx": {
+      "vertexRGB": [0.401255, 0.542169, 0.669811],
+      "texelCore": [1.0, 1.0, 1.0],
+      "product": [0.4013, 0.5422, 0.6698],
+      "productLuminance": 0.5214,
+      "eightBitQuantized": [102, 138, 171],
+      "note": "product is a muted blue-grey, not white; 8-bit bytes cannot reach 255 from these values."
+    },
+    "acesFittedHill": {
+      "formula": "ACES(x) = x*(2.51*x+0.03) / (x*(2.43*x+0.59)+0.14)  (Stephen Hill / Unity ACES fitted approximation)",
+      "input": [0.4013, 0.5422, 0.6698],
+      "output": [0.5419, 0.6422, 0.7052],
+      "outputLuminance": 0.6254,
+      "verdict": "ACES is a soft-knee tone mapper: it darkens highlights and compresses dynamic range; it cannot lift a 0.40-0.67 midtone to 1.0, cannot equalize the three channels, and cannot clip a midtone to pure white. Channels stay unequal (R 0.542 < G 0.642 < B 0.705).",
+      "note": "No tonemapping override is active in the reference pipeline anyway, so this ACES number is a hypothetical bound only."
+    },
+    "hypotheticalExposure": {
+      "fixedExposure10EVmultiplier": "2^10 = 1024x",
+      "acesAfter1024x": [1.0323, 1.0325, 1.0326],
+      "verdict": "Only an exposure boost this large (then ACES clipping) would drive all channels to ~1.0 and clip to white. The fixedExposure=10 override lives in the demo-scene-only profile and is NOT active in the batch pipeline; it cannot explain the reference frames.",
+      "activeExposureInBatchPipeline": "none (no Exposure override loaded; camera exposure left at default 1)."
+    },
+    "bloomRole": {
+      "bloomActiveInReference": false,
+      "bloomContributionToWhiteCore": 0,
+      "bloomMechanics": "Bloom thresholds bright pixels and spreads a blurred copy outward; it adds halo/halation around existing highlights but cannot replace a non-white core pixel with flat white, cannot raise a midtone's channel to 1.0, and cannot equalize color channels.",
+      "bloomParametersInProject": "none: no Bloom override exists in any active profile; URP renderer features empty; no bloom threshold/intensity/scatter/tint values are configured anywhere."
+    },
+    "gapDecomposition": {
+      "metric": "bright>60 = pixel relative luminance > 60/255 (~0.235); lum = 0.2126R+0.7152G+0.0722B",
+      "unityCompositeBrightGt60": 0.0897,
+      "oursBrightGt60": 0.0073,
+      "absoluteGap": 0.0824,
+      "bloomShareOfGap": 0.0,
+      "attributableToPostFx": "0% — no bloom/tonemap/exposure/colorgrading runs in the reference pipeline.",
+      "residualUpstreamCauses": "material shader HDR color terms and ramp/core blend, vertex color x texture, ColorOverLifetime alpha/color, additive stacking across the 11 systems, soft alpha/particle fade, 8-bit Gamma quantization."
+    }
+  },
+
+  "referenceFrameMeasurements": {
+    "method": "PIL 13.0.0 direct sample of shipped reference PNGs; threshold lum>60/255.",
+    "composite": {
+      "dir": "docs/unity-ref/1_speed_buff_loop_cam46",
+      "frames": 8,
+      "meanLum": 0.0768,
+      "brightGt60": 0.0897,
+      "white255Fraction": 0.00024,
+      "perFrameBrightGt60": [0.0040, 0.0029, 0.0026, 0.0042, 0.0037, 0.0049, 0.0058, 0.0028],
+      "note": "per-frame per-frame bright>60 list uses lum>153.6/255 in the scanner; the 0.0897 baseline uses lum>60/255. Top pixel in every frame is pure white (255,255,255) at a different coordinate each frame."
+    },
+    "soloLayers": [
+      {"system": "CS_Trail_Wind_soft (#9)", "meanLum": 0.0237, "brightGt60": 0.0045, "peakLum": 1.0},
+      {"system": "Desat_Ice_Shockwave_wide_add_Soft_1", "meanLum": 0.0396, "brightGt60": 0.0074, "peakLum": 0.3656},
+      {"system": "FuzzAlpha", "meanLum": 0.0311, "brightGt60": 0.0000, "peakLum": 0.1810},
+      {"system": "Radial_Flare2_add (#2)", "meanLum": 0.0206, "brightGt60": 0.0001, "peakLum": 1.0},
+      {"system": "Smoke_loop_flipbook_thingy_Clean_alpha_soft (#10)", "meanLum": 0.0253, "brightGt60": 0.0003, "peakLum": 0.2790},
+      {"system": "Wind_Blade_Pickbook_Add", "meanLum": 0.0260, "brightGt60": 0.0013, "peakLum": 0.4098}
+    ],
+    "soloSumBrightGt60Approx": 0.0136,
+    "note": "Solo layers sum to ~0.0136 vs composite 0.0897; the composite surplus comes from additive stacking of soft-gradient pixels crossing the threshold, not from white cores. #2's own solo bright>60 is only 0.0001."
+  },
+
+  "abRender": {
+    "purpose": "render #2 solo 8 frames twice: -postfx 0 (reference condition) vs -postfx 1 (runtime Volume: Bloom + ACES Tonemapping + neutral ColorAdjustments), compare core peak and bright>60.",
+    "status": "blocked",
+    "blockedReason": "interactive Unity editor occupies the project (ProjectAlreadyOpenInAnotherInstance); batchmode was NOT launched, no dirty data used.",
+    "occupiedProcess": {"pid": 65480, "path": "D:\\unity-editor\\editor\\2022.3.62t18\\Editor\\Tuanjie.exe"},
+    "statusFile": "docs/unity-probe/ab/ab-status.json",
+    "scripts": {
+      "exporterHook": "Assets/Editor/BatchRenderVFX.cs: ApplyPostFx() L1299-L1360; args -postfx 0/1, -bloomIntensity, -bloomThreshold, -bloomScatter, -tonemap",
+      "runner": "tools/unity-ref/ab-postfx-render.ps1",
+      "compare": "tools/unity-ref/ab-postfx-compare.py",
+      "peekScanner": "tools/unity-ref/postfx-scan-peaks.py"
+    },
+    "rerunCommand": "pwsh -NoProfile -File tools/unity-ref/ab-postfx-render.ps1",
+    "expectedOutputs": [
+      "docs/unity-probe/ab/postfx0/ (8 frames, reference condition)",
+      "docs/unity-probe/ab/postfx1/ (8 frames, postfx on)",
+      "docs/unity-probe/ab/postfx-ab.json (per-frame meanLum / bright>60 / white255 / peak, plus deltas)"
+    ],
+    "branchDefaultsWhenPostfx1": {
+      "bloom": {"intensity": 1.0, "threshold": 0.85, "scatter": 0.7, "tint": "white"},
+      "tonemapping": "ACES (enum in this build: None / Neutral / ACES; selectable via -tonemap)",
+      "colorAdjustments": {"postExposure": 0, "contrast": 0, "saturation": 0, "hueShift": 0, "colorFilter": "white"},
+      "note": "these are synthetic A/B defaults constructed in code; the reference pipeline has no such profile. Adjust via -bloomIntensity/-bloomThreshold/-bloomScatter/-tonemap."
+    },
+    "batchmodeNote": "After a .cs edit, the first batchmode launch may only compile/domain-reload and drop executeMethod; if the log lacks the [VFXRef] completion line, release the editor and rerun the script once.",
+    "resultsAvailable": false
+  },
+
+  "constraints": {
+    "git": "no git add/commit executed; staged area 0; HEAD 53b7f512c08b7580198512efe5340e5ede649423",
+    "untouched": ["src/", "public/unity-presets/effects/*.vfx.json"],
+    "docsJsonNotStaged": true
+  }
+}

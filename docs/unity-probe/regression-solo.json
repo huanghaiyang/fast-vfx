@@ -1,0 +1,4168 @@
+{
+ "seed": 1234,
+ "res": 1024,
+ "note": "BG=(0.02,0.02,0.03) tol12; bbox 8 帧最大包络; 其余 8 帧均值; solo 为 cam46 固定机位",
+ "presets": {
+  "embers": {
+   "systems": 2,
+   "stretchTotal": 1,
+   "layers": [
+    {
+     "layer": "Embers",
+     "san": "Embers",
+     "hitCount": null,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       1
+      ],
+      "lifeMax": [
+       5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\embers_solo_cam46\\Embers\\Embers",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Flecks_Shiny_Additive",
+     "san": "Flecks_Shiny_Additive",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.08
+      ],
+      "lifeMax": [
+       1
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0218,
+      "bright60": 0.0022,
+      "cover": 0.0043,
+      "maskMean": 0.3331,
+      "peak": 0.9151,
+      "bboxW": 0.993,
+      "bboxH": 0.6,
+      "perFrame": [
+       {
+        "meanLum": 0.0218,
+        "bright60": 0.0023,
+        "cover": 0.0041,
+        "maskMean": 0.3385,
+        "peak": 0.9301,
+        "bboxW": 0.8242,
+        "bboxH": 0.4736
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0016,
+        "cover": 0.003,
+        "maskMean": 0.3389,
+        "peak": 0.8573,
+        "bboxW": 0.7871,
+        "bboxH": 0.4717
+       },
+       {
+        "meanLum": 0.0224,
+        "bright60": 0.0032,
+        "cover": 0.0062,
+        "maskMean": 0.3354,
+        "peak": 0.9082,
+        "bboxW": 0.5791,
+        "bboxH": 0.2793
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0014,
+        "cover": 0.0029,
+        "maskMean": 0.3186,
+        "peak": 0.9301,
+        "bboxW": 0.9443,
+        "bboxH": 0.459
+       },
+       {
+        "meanLum": 0.0216,
+        "bright60": 0.0018,
+        "cover": 0.0036,
+        "maskMean": 0.3195,
+        "peak": 0.9301,
+        "bboxW": 0.9932,
+        "bboxH": 0.5098
+       },
+       {
+        "meanLum": 0.0224,
+        "bright60": 0.0032,
+        "cover": 0.006,
+        "maskMean": 0.3376,
+        "peak": 0.9301,
+        "bboxW": 0.7695,
+        "bboxH": 0.5996
+       },
+       {
+        "meanLum": 0.0223,
+        "bright60": 0.003,
+        "cover": 0.006,
+        "maskMean": 0.3215,
+        "peak": 0.9046,
+        "bboxW": 0.915,
+        "bboxH": 0.498
+       },
+       {
+        "meanLum": 0.0212,
+        "bright60": 0.0014,
+        "cover": 0.0023,
+        "maskMean": 0.3549,
+        "peak": 0.9301,
+        "bboxW": 0.7695,
+        "bboxH": 0.3877
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\embers_solo_cam46\\Flecks_Shiny_Additive\\Flecks_Shiny_Additive",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    }
+   ],
+   "stretchGroups": [
+    {
+     "layer": "Flecks_Shiny_Additive",
+     "instances": 1,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      2
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.08
+     ],
+     "lifeMax": [
+      1
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    }
+   ]
+  },
+  "deathice_tripleconefrezing": {
+   "systems": 91,
+   "stretchTotal": 12,
+   "layers": [
+    {
+     "layer": "Fire_cone_Decal_dark_Alpha",
+     "san": "Fire_cone_Decal_dark_Alpha",
+     "hitCount": 3,
+     "fields": {
+      "instances": 3,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       23
+      ],
+      "lifeMax": [
+       5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0204,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\Fire_cone_Decal_dark_Alpha\\Fire_cone_Decal_dark_Alpha",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Fire_cone_Decal_bright_Add",
+     "san": "Fire_cone_Decal_bright_Add",
+     "hitCount": 3,
+     "fields": {
+      "instances": 3,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       21.9
+      ],
+      "lifeMax": [
+       5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0208,
+      "bright60": 0.0004,
+      "cover": 0.0018,
+      "maskMean": 0.1473,
+      "peak": 0.6748,
+      "bboxW": 0.275,
+      "bboxH": 0.059,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0002,
+        "cover": 0.0009,
+        "maskMean": 0.1894,
+        "peak": 0.8401,
+        "bboxW": 0.1143,
+        "bboxH": 0.0322
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0006,
+        "cover": 0.0025,
+        "maskMean": 0.1789,
+        "peak": 0.8401,
+        "bboxW": 0.2754,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0006,
+        "cover": 0.0025,
+        "maskMean": 0.1795,
+        "peak": 0.844,
+        "bboxW": 0.2754,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0006,
+        "cover": 0.0025,
+        "maskMean": 0.1794,
+        "peak": 0.844,
+        "bboxW": 0.2754,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0005,
+        "cover": 0.0024,
+        "maskMean": 0.173,
+        "peak": 0.8205,
+        "bboxW": 0.2754,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0003,
+        "cover": 0.0021,
+        "maskMean": 0.1511,
+        "peak": 0.6989,
+        "bboxW": 0.2754,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0001,
+        "cover": 0.0015,
+        "maskMean": 0.1273,
+        "peak": 0.5107,
+        "bboxW": 0.2734,
+        "bboxH": 0.0586
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\Fire_cone_Decal_bright_Add\\Fire_cone_Decal_bright_Add",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Lightning_Strike_Shockwave_thin_add_1",
+     "san": "Lightning_Strike_Shockwave_thin_add_1",
+     "hitCount": 3,
+     "fields": {
+      "instances": 3,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       1.67
+      ],
+      "lifeMax": [
+       0.5
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0002,
+      "maskMean": 0.0175,
+      "peak": 0.0188,
+      "bboxW": 0.057,
+      "bboxH": 0.056,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.001,
+        "maskMean": 0.0723,
+        "peak": 0.0793,
+        "bboxW": 0.0566,
+        "bboxH": 0.0557
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0004,
+        "maskMean": 0.0674,
+        "peak": 0.0714,
+        "bboxW": 0.0518,
+        "bboxH": 0.0537
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\Lightning_Strike_Shockwave_thin_add_1\\Lightning_Strike_Shockwave_thin_add_1",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Flecks_Clipped_Alpha 1",
+     "san": "Flecks_Clipped_Alpha_1",
+     "hitCount": 6,
+     "fields": {
+      "instances": 6,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.05
+      ],
+      "lifeMax": [
+       1
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0912,
+      "peak": 0.1042,
+      "bboxW": 0.045,
+      "bboxH": 0.018,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.2302,
+        "peak": 0.3064,
+        "bboxW": 0.0449,
+        "bboxH": 0.0176
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.236,
+        "peak": 0.2636,
+        "bboxW": 0.0029,
+        "bboxH": 0.0068
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.2636,
+        "peak": 0.2636,
+        "bboxW": 0.0107,
+        "bboxH": 0.0039
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\Flecks_Clipped_Alpha_1\\Flecks_Clipped_Alpha_1",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Fire_Flames_Green_add_soft",
+     "san": "Fire_Flames_Green_add_soft",
+     "hitCount": 6,
+     "fields": {
+      "instances": 6,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.3,
+       1
+      ],
+      "lifeMax": [
+       0.6
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0311,
+      "peak": 0.1114,
+      "bboxW": 0.021,
+      "bboxH": 0.045,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0001,
+        "cover": 0.0003,
+        "maskMean": 0.2489,
+        "peak": 0.891,
+        "bboxW": 0.0205,
+        "bboxH": 0.0449
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\Fire_Flames_Green_add_soft\\Fire_Flames_Green_add_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "trail_SHINY_1",
+     "san": "trail_SHINY_1",
+     "hitCount": 3,
+     "fields": {
+      "instances": 3,
+      "renderMode": "None",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.1
+      ],
+      "lifeMax": [
+       0.34
+      ],
+      "mesh": "Ice_Crystal_shield",
+      "meshBounds": [
+       1.574887,
+       1.51764,
+       1.567546
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\deathice_tripleconefrezing_solo_cam46\\trail_SHINY_1\\trail_SHINY_1",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    }
+   ],
+   "stretchGroups": [
+    {
+     "layer": "Flecks_Clipped_Alpha 1",
+     "instances": 6,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      3
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.05
+     ],
+     "lifeMax": [
+      1
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Fire_Flames_Green_add_soft",
+     "instances": 6,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      2
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.3,
+      1
+     ],
+     "lifeMax": [
+      0.6
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    }
+   ]
+  },
+  "aoe_spear_sword_blue": {
+   "systems": 276,
+   "stretchTotal": 127,
+   "layers": [
+    {
+     "layer": "Flare_simple_add_soft",
+     "san": "Flare_simple_add_soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       85.18
+      ],
+      "lifeMax": [
+       0.25
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Flare_simple_add_soft\\Flare_simple_add_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Simple_StarDust_Noise_Desaturated_Add",
+     "san": "Simple_StarDust_Noise_Desaturated_Add",
+     "hitCount": 18,
+     "fields": {
+      "instances": 18,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       1,
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.8,
+       2
+      ],
+      "lifeMax": [
+       2,
+       3
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Simple_StarDust_Noise_Desaturated_Add\\Simple_StarDust_Noise_Desaturated_Add",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Hit_Holy2_Shockwave_add_soft",
+     "san": "Hit_Holy2_Shockwave_add_soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       5
+      ],
+      "lifeMax": [
+       0.5
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Hit_Holy2_Shockwave_add_soft\\Hit_Holy2_Shockwave_add_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Lightning_big_shockwave_mom2_add",
+     "san": "Lightning_big_shockwave_mom2_add",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       3.8
+      ],
+      "lifeMax": [
+       0.9
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Lightning_big_shockwave_mom2_add\\Lightning_big_shockwave_mom2_add",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Hex_Aura_Lines_add_soft",
+     "san": "Hex_Aura_Lines_add_soft",
+     "hitCount": 2,
+     "fields": {
+      "instances": 2,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       1.69,
+       2.77
+      ],
+      "lifeMax": [
+       3,
+       6
+      ],
+      "mesh": "Simple_Cylinder_Hexagon",
+      "meshBounds": [
+       1.732051,
+       2,
+       2
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0207,
+      "bright60": 0.0004,
+      "cover": 0.0006,
+      "maskMean": 0.3805,
+      "peak": 0.7916,
+      "bboxW": 0.053,
+      "bboxH": 0.02,
+      "perFrame": [
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0003,
+        "cover": 0.0004,
+        "maskMean": 0.3774,
+        "peak": 0.7916,
+        "bboxW": 0.0371,
+        "bboxH": 0.0137
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0003,
+        "cover": 0.0004,
+        "maskMean": 0.383,
+        "peak": 0.7916,
+        "bboxW": 0.0371,
+        "bboxH": 0.0137
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0003,
+        "cover": 0.0004,
+        "maskMean": 0.3728,
+        "peak": 0.7916,
+        "bboxW": 0.0371,
+        "bboxH": 0.0137
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0003,
+        "cover": 0.0004,
+        "maskMean": 0.3774,
+        "peak": 0.7916,
+        "bboxW": 0.0371,
+        "bboxH": 0.0137
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0003,
+        "cover": 0.0008,
+        "maskMean": 0.2757,
+        "peak": 0.7916,
+        "bboxW": 0.0527,
+        "bboxH": 0.0195
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0005,
+        "cover": 0.0009,
+        "maskMean": 0.3415,
+        "peak": 0.7916,
+        "bboxW": 0.0527,
+        "bboxH": 0.0195
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0007,
+        "cover": 0.0009,
+        "maskMean": 0.4506,
+        "peak": 0.7916,
+        "bboxW": 0.0527,
+        "bboxH": 0.0195
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0007,
+        "cover": 0.0009,
+        "maskMean": 0.466,
+        "peak": 0.7916,
+        "bboxW": 0.0527,
+        "bboxH": 0.0195
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Hex_Aura_Lines_add_soft\\Hex_Aura_Lines_add_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Flecks_Clipped_Alpha 1",
+     "san": "Flecks_Clipped_Alpha_1",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.025
+      ],
+      "lifeMax": [
+       1
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Flecks_Clipped_Alpha_1\\Flecks_Clipped_Alpha_1",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Flecks_Shiny_Additive",
+     "san": "Flecks_Shiny_Additive",
+     "hitCount": 54,
+     "fields": {
+      "instances": 54,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       2,
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.01,
+       0.02,
+       0.05
+      ],
+      "lifeMax": [
+       1,
+       1.4,
+       2,
+       2.5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.1548,
+      "peak": 0.2389,
+      "bboxW": 0.062,
+      "bboxH": 0.08,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1501,
+        "peak": 0.2479,
+        "bboxW": 0.0332,
+        "bboxH": 0.0801
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1614,
+        "peak": 0.2165,
+        "bboxW": 0.0029,
+        "bboxH": 0.0059
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1473,
+        "peak": 0.2154,
+        "bboxW": 0.0146,
+        "bboxH": 0.0029
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.142,
+        "peak": 0.2322,
+        "bboxW": 0.0322,
+        "bboxH": 0.0098
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1429,
+        "peak": 0.2322,
+        "bboxW": 0.0547,
+        "bboxH": 0.0654
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1627,
+        "peak": 0.2518,
+        "bboxW": 0.0615,
+        "bboxH": 0.0527
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1419,
+        "peak": 0.2636,
+        "bboxW": 0.0469,
+        "bboxH": 0.0244
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.1903,
+        "peak": 0.2515,
+        "bboxW": 0.0537,
+        "bboxH": 0.0205
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Flecks_Shiny_Additive\\Flecks_Shiny_Additive",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Beam_Fire_Bg_Add",
+     "san": "Beam_Fire_Bg_Add",
+     "hitCount": 34,
+     "fields": {
+      "instances": 34,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       1
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.57,
+       0.7,
+       0.96,
+       2
+      ],
+      "lifeMax": [
+       1,
+       3
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0208,
+      "bright60": 0.0005,
+      "cover": 0.001,
+      "maskMean": 0.3445,
+      "peak": 0.7993,
+      "bboxW": 0.072,
+      "bboxH": 0.077,
+      "perFrame": [
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0001,
+        "cover": 0.002,
+        "maskMean": 0.1087,
+        "peak": 0.6569,
+        "bboxW": 0.0527,
+        "bboxH": 0.0703
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0001,
+        "cover": 0.0003,
+        "maskMean": 0.2406,
+        "peak": 0.8385,
+        "bboxW": 0.0439,
+        "bboxH": 0.0205
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0002,
+        "cover": 0.0004,
+        "maskMean": 0.2902,
+        "peak": 0.8516,
+        "bboxW": 0.0439,
+        "bboxH": 0.0215
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0003,
+        "maskMean": 0.1073,
+        "peak": 0.1957,
+        "bboxW": 0.043,
+        "bboxH": 0.0195
+       },
+       {
+        "meanLum": 0.022,
+        "bright60": 0.0022,
+        "cover": 0.0034,
+        "maskMean": 0.4664,
+        "peak": 1.0,
+        "bboxW": 0.0723,
+        "bboxH": 0.0771
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0006,
+        "cover": 0.0008,
+        "maskMean": 0.6301,
+        "peak": 1.0,
+        "bboxW": 0.0596,
+        "bboxH": 0.0371
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0005,
+        "cover": 0.0007,
+        "maskMean": 0.5849,
+        "peak": 1.0,
+        "bboxW": 0.0586,
+        "bboxH": 0.0371
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0003,
+        "cover": 0.0006,
+        "maskMean": 0.328,
+        "peak": 0.8516,
+        "bboxW": 0.0576,
+        "bboxH": 0.0352
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Beam_Fire_Bg_Add\\Beam_Fire_Bg_Add",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Trail_Flame_blue_soft_alpha",
+     "san": "Trail_Flame_blue_soft_alpha",
+     "hitCount": 17,
+     "fields": {
+      "instances": 17,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       1
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       3
+      ],
+      "lifeMax": [
+       0.25,
+       0.3,
+       0.5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Trail_Flame_blue_soft_alpha\\Trail_Flame_blue_soft_alpha",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Horizontal_Lightning_Pan_yellow_add_Soft",
+     "san": "Horizontal_Lightning_Pan_yellow_add_Soft",
+     "hitCount": 22,
+     "fields": {
+      "instances": 22,
+      "renderMode": "Stretch",
+      "lengthScale": [
+       -2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.7,
+       1,
+       3.02
+      ],
+      "lifeMax": [
+       0.2
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0002,
+      "maskMean": 0.0185,
+      "peak": 0.125,
+      "bboxW": 0.058,
+      "bboxH": 0.145,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0003,
+        "cover": 0.0019,
+        "maskMean": 0.1478,
+        "peak": 1.0,
+        "bboxW": 0.0576,
+        "bboxH": 0.1445
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Horizontal_Lightning_Pan_yellow_add_Soft\\Horizontal_Lightning_Pan_yellow_add_Soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Lightning_Sword_thingy_dark_fres_alpha",
+     "san": "Lightning_Sword_thingy_dark_fres_alpha",
+     "hitCount": 17,
+     "fields": {
+      "instances": 17,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       1.5
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.5,
+       0.51,
+       0.6,
+       1.4
+      ],
+      "lifeMax": [
+       3,
+       6.7
+      ],
+      "mesh": "SM_KingSwordMagic_ColorA",
+      "meshBounds": [
+       0.086322,
+       1.825161,
+       0.418108
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0001,
+      "maskMean": 0.1884,
+      "peak": 0.594,
+      "bboxW": 0.054,
+      "bboxH": 0.027,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0001,
+        "maskMean": 0.163,
+        "peak": 0.594,
+        "bboxW": 0.0391,
+        "bboxH": 0.0176
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.2048,
+        "peak": 0.594,
+        "bboxW": 0.0391,
+        "bboxH": 0.0156
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.2048,
+        "peak": 0.594,
+        "bboxW": 0.0391,
+        "bboxH": 0.0156
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.2048,
+        "peak": 0.594,
+        "bboxW": 0.0391,
+        "bboxH": 0.0156
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0001,
+        "maskMean": 0.1854,
+        "peak": 0.594,
+        "bboxW": 0.0527,
+        "bboxH": 0.0264
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0001,
+        "maskMean": 0.1617,
+        "peak": 0.594,
+        "bboxW": 0.0527,
+        "bboxH": 0.0273
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0001,
+        "maskMean": 0.1869,
+        "peak": 0.594,
+        "bboxW": 0.0537,
+        "bboxH": 0.0264
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0001,
+        "maskMean": 0.1956,
+        "peak": 0.594,
+        "bboxW": 0.0537,
+        "bboxH": 0.0264
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\aoe_spear_sword_blue_solo_cam46\\Lightning_Sword_thingy_dark_fres_alpha\\Lightning_Sword_thingy_dark_fres_alpha",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    }
+   ],
+   "stretchGroups": [
+    {
+     "layer": "Flecks_Shiny_Additive",
+     "instances": 52,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      2,
+      3
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.01,
+      0.02,
+      0.05
+     ],
+     "lifeMax": [
+      1,
+      2,
+      2.5
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Beam_Fire_Bg_Add",
+     "instances": 34,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      1
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.57,
+      0.7,
+      0.96,
+      2
+     ],
+     "lifeMax": [
+      1,
+      3
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Horizontal_Lightning_Pan_yellow_add_Soft",
+     "instances": 22,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      -2
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.7,
+      1,
+      3.02
+     ],
+     "lifeMax": [
+      0.2
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Trail_Flame_blue_soft_alpha",
+     "instances": 17,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      1
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      3
+     ],
+     "lifeMax": [
+      0.25,
+      0.3,
+      0.5
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Lightning_flecks_dis_add_Soft",
+     "instances": 1,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      2
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      1
+     ],
+     "lifeMax": [
+      4
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Flecks_Clipped_Alpha 1",
+     "instances": 1,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      3
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.025
+     ],
+     "lifeMax": [
+      1
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    }
+   ]
+  },
+  "mini_shock_nova_buff": {
+   "systems": 8,
+   "stretchTotal": 0,
+   "layers": [
+    {
+     "layer": "10) Mini Shock Nova Buff",
+     "san": "10__Mini_Shock_Nova_Buff",
+     "hitCount": 0,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       1
+      ],
+      "lifeMax": [
+       5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\mini_shock_nova_buff_solo_cam46\\10__Mini_Shock_Nova_Buff\\10__Mini_Shock_Nova_Buff",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "FuzzAdd_Soft",
+     "san": "FuzzAdd_Soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       3
+      ],
+      "lifeMax": [
+       0.7
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0644,
+      "bright60": 0.0803,
+      "cover": 0.201,
+      "maskMean": 0.2325,
+      "peak": 0.6073,
+      "bboxW": 0.694,
+      "bboxH": 0.386,
+      "perFrame": [
+       {
+        "meanLum": 0.0732,
+        "bright60": 0.0933,
+        "cover": 0.2021,
+        "maskMean": 0.276,
+        "peak": 0.6994,
+        "bboxW": 0.668,
+        "bboxH": 0.375
+       },
+       {
+        "meanLum": 0.0675,
+        "bright60": 0.0858,
+        "cover": 0.2138,
+        "maskMean": 0.235,
+        "peak": 0.6192,
+        "bboxW": 0.6807,
+        "bboxH": 0.3799
+       },
+       {
+        "meanLum": 0.0643,
+        "bright60": 0.0804,
+        "cover": 0.219,
+        "maskMean": 0.2143,
+        "peak": 0.5931,
+        "bboxW": 0.6943,
+        "bboxH": 0.3857
+       },
+       {
+        "meanLum": 0.0687,
+        "bright60": 0.087,
+        "cover": 0.2134,
+        "maskMean": 0.241,
+        "peak": 0.652,
+        "bboxW": 0.6709,
+        "bboxH": 0.376
+       },
+       {
+        "meanLum": 0.0614,
+        "bright60": 0.0775,
+        "cover": 0.1998,
+        "maskMean": 0.2194,
+        "peak": 0.5606,
+        "bboxW": 0.6396,
+        "bboxH": 0.3789
+       },
+       {
+        "meanLum": 0.0721,
+        "bright60": 0.0919,
+        "cover": 0.2043,
+        "maskMean": 0.2676,
+        "peak": 0.6719,
+        "bboxW": 0.6572,
+        "bboxH": 0.3799
+       },
+       {
+        "meanLum": 0.0568,
+        "bright60": 0.0666,
+        "cover": 0.1849,
+        "maskMean": 0.2109,
+        "peak": 0.5693,
+        "bboxW": 0.627,
+        "bboxH": 0.3535
+       },
+       {
+        "meanLum": 0.0513,
+        "bright60": 0.0598,
+        "cover": 0.1705,
+        "maskMean": 0.1956,
+        "peak": 0.4927,
+        "bboxW": 0.624,
+        "bboxH": 0.3252
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\mini_shock_nova_buff_solo_cam46\\FuzzAdd_Soft\\FuzzAdd_Soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "FuzzAlpha",
+     "san": "FuzzAlpha",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "HorizontalBillboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       6.47
+      ],
+      "lifeMax": [
+       1
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0202,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0203,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0202,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0202,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0203,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0202,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0202,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0203,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0202,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\mini_shock_nova_buff_solo_cam46\\FuzzAlpha\\FuzzAlpha",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Lightning_sword_Shockwave_add",
+     "san": "Lightning_sword_Shockwave_add",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       2
+      ],
+      "lifeMax": [
+       1
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0214,
+      "bright60": 0.0,
+      "cover": 0.0086,
+      "maskMean": 0.0782,
+      "peak": 0.1906,
+      "bboxW": 0.461,
+      "bboxH": 0.083,
+      "perFrame": [
+       {
+        "meanLum": 0.0215,
+        "bright60": 0.0,
+        "cover": 0.0088,
+        "maskMean": 0.0823,
+        "peak": 0.1951,
+        "bboxW": 0.4336,
+        "bboxH": 0.0801
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.008,
+        "maskMean": 0.0724,
+        "peak": 0.1696,
+        "bboxW": 0.4414,
+        "bboxH": 0.0801
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.0083,
+        "maskMean": 0.0753,
+        "peak": 0.1915,
+        "bboxW": 0.4482,
+        "bboxH": 0.0791
+       },
+       {
+        "meanLum": 0.0215,
+        "bright60": 0.0,
+        "cover": 0.0102,
+        "maskMean": 0.0797,
+        "peak": 0.1842,
+        "bboxW": 0.4375,
+        "bboxH": 0.0811
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.008,
+        "maskMean": 0.0757,
+        "peak": 0.1987,
+        "bboxW": 0.4502,
+        "bboxH": 0.083
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.0085,
+        "maskMean": 0.0798,
+        "peak": 0.1951,
+        "bboxW": 0.4609,
+        "bboxH": 0.0801
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.0085,
+        "maskMean": 0.0798,
+        "peak": 0.1951,
+        "bboxW": 0.46,
+        "bboxH": 0.0801
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0,
+        "cover": 0.0085,
+        "maskMean": 0.0803,
+        "peak": 0.1951,
+        "bboxW": 0.458,
+        "bboxH": 0.0801
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\mini_shock_nova_buff_solo_cam46\\Lightning_sword_Shockwave_add\\Lightning_sword_Shockwave_add",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Horizontal_Lightning_Pan_yellow_add_Soft",
+     "san": "Horizontal_Lightning_Pan_yellow_add_Soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Mesh",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       0.8
+      ],
+      "lifeMax": [
+       0.5
+      ],
+      "mesh": "TwistyRing_Inner",
+      "meshBounds": [
+       4.706493,
+       4.735516,
+       1.706116
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0208,
+      "bright60": 0.0001,
+      "cover": 0.0016,
+      "maskMean": 0.1122,
+      "peak": 0.327,
+      "bboxW": 0.454,
+      "bboxH": 0.128,
+      "perFrame": [
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0003,
+        "cover": 0.003,
+        "maskMean": 0.125,
+        "peak": 0.5007,
+        "bboxW": 0.4307,
+        "bboxH": 0.126
+       },
+       {
+        "meanLum": 0.021,
+        "bright60": 0.0004,
+        "cover": 0.0031,
+        "maskMean": 0.1346,
+        "peak": 0.4498,
+        "bboxW": 0.3994,
+        "bboxH": 0.0967
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.0007,
+        "maskMean": 0.1071,
+        "peak": 0.3115,
+        "bboxW": 0.4209,
+        "bboxH": 0.0781
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0001,
+        "cover": 0.0015,
+        "maskMean": 0.1234,
+        "peak": 0.3625,
+        "bboxW": 0.3564,
+        "bboxH": 0.0625
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.0009,
+        "maskMean": 0.0938,
+        "peak": 0.2278,
+        "bboxW": 0.4121,
+        "bboxH": 0.0615
+       },
+       {
+        "meanLum": 0.021,
+        "bright60": 0.0003,
+        "cover": 0.0028,
+        "maskMean": 0.1296,
+        "peak": 0.4498,
+        "bboxW": 0.4111,
+        "bboxH": 0.1279
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.0006,
+        "maskMean": 0.0904,
+        "peak": 0.1696,
+        "bboxW": 0.4053,
+        "bboxH": 0.0674
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.0005,
+        "maskMean": 0.0935,
+        "peak": 0.1442,
+        "bboxW": 0.4541,
+        "bboxH": 0.1221
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\mini_shock_nova_buff_solo_cam46\\Horizontal_Lightning_Pan_yellow_add_Soft\\Horizontal_Lightning_Pan_yellow_add_Soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    }
+   ],
+   "stretchGroups": []
+  },
+  "curse_debuff": {
+   "systems": 5,
+   "stretchTotal": 0,
+   "layers": [
+    {
+     "layer": "DefaultHDParticleMaterial",
+     "san": "DefaultHDParticleMaterial",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       1
+      ],
+      "lifeMax": [
+       5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0205,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\curse_debuff_solo_cam46\\DefaultHDParticleMaterial\\DefaultHDParticleMaterial",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "FuzzAlpha_Soft",
+     "san": "FuzzAlpha_Soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       1
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       5
+      ],
+      "lifeMax": [
+       10
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0212,
+      "bright60": 0.0,
+      "cover": 0.0127,
+      "maskMean": 0.0787,
+      "peak": 0.2006,
+      "bboxW": 0.13,
+      "bboxH": 0.135,
+      "perFrame": [
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0,
+        "cover": 0.0101,
+        "maskMean": 0.0585,
+        "peak": 0.1154,
+        "bboxW": 0.1133,
+        "bboxH": 0.1143
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0137,
+        "maskMean": 0.0805,
+        "peak": 0.2097,
+        "bboxW": 0.1299,
+        "bboxH": 0.1338
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0135,
+        "maskMean": 0.0819,
+        "peak": 0.2133,
+        "bboxW": 0.1289,
+        "bboxH": 0.1348
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0133,
+        "maskMean": 0.0818,
+        "peak": 0.2133,
+        "bboxW": 0.127,
+        "bboxH": 0.1348
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0131,
+        "maskMean": 0.0819,
+        "peak": 0.2133,
+        "bboxW": 0.125,
+        "bboxH": 0.1348
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0129,
+        "maskMean": 0.0818,
+        "peak": 0.2133,
+        "bboxW": 0.123,
+        "bboxH": 0.1348
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0127,
+        "maskMean": 0.0818,
+        "peak": 0.2133,
+        "bboxW": 0.1211,
+        "bboxH": 0.1348
+       },
+       {
+        "meanLum": 0.0213,
+        "bright60": 0.0,
+        "cover": 0.0125,
+        "maskMean": 0.0818,
+        "peak": 0.2133,
+        "bboxW": 0.1191,
+        "bboxH": 0.1348
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\curse_debuff_solo_cam46\\FuzzAlpha_Soft\\FuzzAlpha_Soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Smoke_loop_flipbook_thingy_alpha_soft",
+     "san": "Smoke_loop_flipbook_thingy_alpha_soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       1.5
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       3
+      ],
+      "lifeMax": [
+       2.5
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0207,
+      "bright60": 0.0,
+      "cover": 0.0054,
+      "maskMean": 0.0423,
+      "peak": 0.0699,
+      "bboxW": 0.118,
+      "bboxH": 0.132,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0,
+        "cover": 0.0043,
+        "maskMean": 0.0475,
+        "peak": 0.0741,
+        "bboxW": 0.1084,
+        "bboxH": 0.0791
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0063,
+        "maskMean": 0.0506,
+        "peak": 0.084,
+        "bboxW": 0.1123,
+        "bboxH": 0.1143
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0068,
+        "maskMean": 0.048,
+        "peak": 0.0793,
+        "bboxW": 0.1035,
+        "bboxH": 0.1318
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0064,
+        "maskMean": 0.0482,
+        "peak": 0.081,
+        "bboxW": 0.1064,
+        "bboxH": 0.1172
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0067,
+        "maskMean": 0.0476,
+        "peak": 0.0763,
+        "bboxW": 0.0986,
+        "bboxH": 0.1318
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0061,
+        "maskMean": 0.0495,
+        "peak": 0.0872,
+        "bboxW": 0.1064,
+        "bboxH": 0.1104
+       },
+       {
+        "meanLum": 0.0207,
+        "bright60": 0.0,
+        "cover": 0.0065,
+        "maskMean": 0.0473,
+        "peak": 0.0771,
+        "bboxW": 0.1182,
+        "bboxH": 0.1191
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\curse_debuff_solo_cam46\\Smoke_loop_flipbook_thingy_alpha_soft\\Smoke_loop_flipbook_thingy_alpha_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    },
+    {
+     "layer": "Mana_rune_curse_symbol_add_soft",
+     "san": "Mana_rune_curse_symbol_add_soft",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       2
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       2
+      ],
+      "lifeMax": [
+       10
+      ],
+      "mesh": null,
+      "meshBounds": null,
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0209,
+      "bright60": 0.0007,
+      "cover": 0.001,
+      "maskMean": 0.4526,
+      "peak": 0.7916,
+      "bboxW": 0.067,
+      "bboxH": 0.06,
+      "perFrame": [
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0006,
+        "cover": 0.0009,
+        "maskMean": 0.4668,
+        "peak": 0.7916,
+        "bboxW": 0.0596,
+        "bboxH": 0.0527
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.001,
+        "maskMean": 0.4644,
+        "peak": 0.7916,
+        "bboxW": 0.0625,
+        "bboxH": 0.0557
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.001,
+        "maskMean": 0.4494,
+        "peak": 0.7916,
+        "bboxW": 0.0645,
+        "bboxH": 0.0576
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.001,
+        "maskMean": 0.4474,
+        "peak": 0.7916,
+        "bboxW": 0.0664,
+        "bboxH": 0.0586
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.0011,
+        "maskMean": 0.4518,
+        "peak": 0.7916,
+        "bboxW": 0.0664,
+        "bboxH": 0.0596
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.0011,
+        "maskMean": 0.4479,
+        "peak": 0.7916,
+        "bboxW": 0.0674,
+        "bboxH": 0.0596
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.0011,
+        "maskMean": 0.4507,
+        "peak": 0.7916,
+        "bboxW": 0.0664,
+        "bboxH": 0.0596
+       },
+       {
+        "meanLum": 0.0209,
+        "bright60": 0.0007,
+        "cover": 0.0011,
+        "maskMean": 0.4422,
+        "peak": 0.7916,
+        "bboxW": 0.0664,
+        "bboxH": 0.0596
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\curse_debuff_solo_cam46\\Mana_rune_curse_symbol_add_soft\\Mana_rune_curse_symbol_add_soft",
+     "ours": {
+      "dir": null,
+      "metrics": null,
+      "deviation": null
+     }
+    }
+   ],
+   "stretchGroups": []
+  },
+  "holy_buff_crystals_aoe": {
+   "systems": 281,
+   "stretchTotal": 24,
+   "layers": [
+    {
+     "layer": "Holy_AOE_Cbuff_rune_bright_Add",
+     "san": "Holy_AOE_Cbuff_rune_bright_Add",
+     "hitCount": 2,
+     "fields": {
+      "instances": 2,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       21.32
+      ],
+      "lifeMax": [
+       1.7,
+       4
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0209,
+      "bright60": 0.0003,
+      "cover": 0.003,
+      "maskMean": 0.1359,
+      "peak": 0.4334,
+      "bboxW": 0.448,
+      "bboxH": 0.052,
+      "perFrame": [
+       {
+        "meanLum": 0.0206,
+        "bright60": 0.0002,
+        "cover": 0.0013,
+        "maskMean": 0.149,
+        "peak": 0.488,
+        "bboxW": 0.2666,
+        "bboxH": 0.0322
+       },
+       {
+        "meanLum": 0.0214,
+        "bright60": 0.0018,
+        "cover": 0.0043,
+        "maskMean": 0.2192,
+        "peak": 0.8759,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0031,
+        "maskMean": 0.1225,
+        "peak": 0.3616,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0031,
+        "maskMean": 0.1225,
+        "peak": 0.3616,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0031,
+        "maskMean": 0.1225,
+        "peak": 0.3616,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0031,
+        "maskMean": 0.1225,
+        "peak": 0.3616,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0031,
+        "maskMean": 0.1225,
+        "peak": 0.3616,
+        "bboxW": 0.4482,
+        "bboxH": 0.0518
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0,
+        "cover": 0.0027,
+        "maskMean": 0.107,
+        "peak": 0.295,
+        "bboxW": 0.4463,
+        "bboxH": 0.0518
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Holy_AOE_Cbuff_rune_bright_Add\\Holy_AOE_Cbuff_rune_bright_Add",
+     "ours": {
+      "dir": "holy_buff_crystals_aoe-solo",
+      "metrics": {
+       "frames": 8,
+       "meanLum": 0.0362,
+       "bright60": 0.0,
+       "cover": 0.0007,
+       "maskMean": 0.082,
+       "peak": 0.1776,
+       "bboxW": 0.469,
+       "bboxH": 0.046,
+       "perFrame": [
+        {
+         "meanLum": 0.0363,
+         "bright60": 0.0001,
+         "cover": 0.0015,
+         "maskMean": 0.1106,
+         "peak": 0.3535,
+         "bboxW": 0.4688,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0363,
+         "bright60": 0.0001,
+         "cover": 0.0015,
+         "maskMean": 0.1106,
+         "peak": 0.3535,
+         "bboxW": 0.4688,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0006,
+         "maskMean": 0.0921,
+         "peak": 0.1581,
+         "bboxW": 0.4629,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0006,
+         "maskMean": 0.0921,
+         "peak": 0.1581,
+         "bboxW": 0.4629,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0006,
+         "maskMean": 0.0921,
+         "peak": 0.1581,
+         "bboxW": 0.4629,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0006,
+         "maskMean": 0.0921,
+         "peak": 0.1581,
+         "bboxW": 0.4629,
+         "bboxH": 0.0459
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0002,
+         "maskMean": 0.0664,
+         "peak": 0.0817,
+         "bboxW": 0.4521,
+         "bboxH": 0.0449
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        }
+       ]
+      },
+      "deviation": {
+       "meanLum": 0.0153,
+       "bright60": 0.0003,
+       "cover": 0.0023,
+       "maskMean": 0.0539,
+       "peak": 0.2558,
+       "bboxW": 0.021,
+       "bboxH": 0.006,
+       "sumAbs": 0.3546
+      }
+     }
+    },
+    {
+     "layer": "Holy_AOE_CBuff_rune_blue_Add",
+     "san": "Holy_AOE_CBuff_rune_blue_Add",
+     "hitCount": 3,
+     "fields": {
+      "instances": 3,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       21.32
+      ],
+      "lifeMax": [
+       1.5,
+       4
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0218,
+      "bright60": 0.0012,
+      "cover": 0.0094,
+      "maskMean": 0.1278,
+      "peak": 0.5563,
+      "bboxW": 0.483,
+      "bboxH": 0.055,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.066,
+        "peak": 0.0802,
+        "bboxW": 0.1729,
+        "bboxH": 0.0283
+       },
+       {
+        "meanLum": 0.0208,
+        "bright60": 0.0001,
+        "cover": 0.0024,
+        "maskMean": 0.1179,
+        "peak": 0.342,
+        "bboxW": 0.4258,
+        "bboxH": 0.0508
+       },
+       {
+        "meanLum": 0.0219,
+        "bright60": 0.0012,
+        "cover": 0.011,
+        "maskMean": 0.1343,
+        "peak": 0.593,
+        "bboxW": 0.4795,
+        "bboxH": 0.0547
+       },
+       {
+        "meanLum": 0.0222,
+        "bright60": 0.0017,
+        "cover": 0.0128,
+        "maskMean": 0.1441,
+        "peak": 0.7067,
+        "bboxW": 0.4834,
+        "bboxH": 0.0547
+       },
+       {
+        "meanLum": 0.0222,
+        "bright60": 0.0017,
+        "cover": 0.0127,
+        "maskMean": 0.1435,
+        "peak": 0.7067,
+        "bboxW": 0.4834,
+        "bboxH": 0.0547
+       },
+       {
+        "meanLum": 0.0222,
+        "bright60": 0.0017,
+        "cover": 0.0126,
+        "maskMean": 0.1429,
+        "peak": 0.7028,
+        "bboxW": 0.4834,
+        "bboxH": 0.0547
+       },
+       {
+        "meanLum": 0.0222,
+        "bright60": 0.0016,
+        "cover": 0.0125,
+        "maskMean": 0.1415,
+        "peak": 0.6989,
+        "bboxW": 0.4834,
+        "bboxH": 0.0547
+       },
+       {
+        "meanLum": 0.0219,
+        "bright60": 0.0013,
+        "cover": 0.0113,
+        "maskMean": 0.1322,
+        "peak": 0.6198,
+        "bboxW": 0.4824,
+        "bboxH": 0.0537
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Holy_AOE_CBuff_rune_blue_Add\\Holy_AOE_CBuff_rune_blue_Add",
+     "ours": {
+      "dir": "holy_buff_crystals_aoe-solo-rune-blue",
+      "metrics": {
+       "frames": 8,
+       "meanLum": 0.0363,
+       "bright60": 0.0,
+       "cover": 0.003,
+       "maskMean": 0.053,
+       "peak": 0.1765,
+       "bboxW": 0.477,
+       "bboxH": 0.053,
+       "perFrame": [
+        {
+         "meanLum": 0.0363,
+         "bright60": 0.0,
+         "cover": 0.0036,
+         "maskMean": 0.0533,
+         "peak": 0.1359,
+         "bboxW": 0.4766,
+         "bboxH": 0.0518
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0364,
+         "bright60": 0.0,
+         "cover": 0.0043,
+         "maskMean": 0.0782,
+         "peak": 0.2848,
+         "bboxW": 0.4756,
+         "bboxH": 0.0518
+        },
+        {
+         "meanLum": 0.0364,
+         "bright60": 0.0,
+         "cover": 0.0043,
+         "maskMean": 0.0776,
+         "peak": 0.2807,
+         "bboxW": 0.4746,
+         "bboxH": 0.0518
+        },
+        {
+         "meanLum": 0.0364,
+         "bright60": 0.0,
+         "cover": 0.0043,
+         "maskMean": 0.0765,
+         "peak": 0.2705,
+         "bboxW": 0.4746,
+         "bboxH": 0.0518
+        },
+        {
+         "meanLum": 0.0364,
+         "bright60": 0.0,
+         "cover": 0.0043,
+         "maskMean": 0.0766,
+         "peak": 0.2702,
+         "bboxW": 0.4746,
+         "bboxH": 0.0527
+        },
+        {
+         "meanLum": 0.0363,
+         "bright60": 0.0,
+         "cover": 0.0033,
+         "maskMean": 0.0617,
+         "peak": 0.1701,
+         "bboxW": 0.4736,
+         "bboxH": 0.0518
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        }
+       ]
+      },
+      "deviation": {
+       "meanLum": 0.0145,
+       "bright60": 0.0012,
+       "cover": 0.0064,
+       "maskMean": 0.0748,
+       "peak": 0.3798,
+       "bboxW": 0.006,
+       "bboxH": 0.002,
+       "sumAbs": 0.4847
+      }
+     }
+    },
+    {
+     "layer": "Holy_AOE_Strike_Cbuff_dark_Alpha",
+     "san": "Holy_AOE_Strike_Cbuff_dark_Alpha",
+     "hitCount": 1,
+     "fields": {
+      "instances": 1,
+      "renderMode": "Billboard",
+      "lengthScale": [
+       3
+      ],
+      "velocityScale": [
+       0
+      ],
+      "sizeMax": [
+       21.32
+      ],
+      "lifeMax": [
+       7
+      ],
+      "mesh": "UV_Distorted_PolarCords",
+      "meshBounds": [
+       2,
+       2,
+       0
+      ],
+      "active": true
+     },
+     "metrics": {
+      "frames": 8,
+      "meanLum": 0.0204,
+      "bright60": 0.0,
+      "cover": 0.0,
+      "maskMean": 0.0,
+      "peak": 0.0,
+      "bboxW": 0.0,
+      "bboxH": 0.0,
+      "perFrame": [
+       {
+        "meanLum": 0.0205,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       },
+       {
+        "meanLum": 0.0204,
+        "bright60": 0.0,
+        "cover": 0.0,
+        "maskMean": 0.0,
+        "peak": 0.0,
+        "bboxW": 0.0,
+        "bboxH": 0.0
+       }
+      ]
+     },
+     "frameDir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Holy_AOE_Strike_Cbuff_dark_Alpha\\Holy_AOE_Strike_Cbuff_dark_Alpha",
+     "ours": {
+      "dir": "holy_buff_crystals_aoe-solo-rune-dark",
+      "metrics": {
+       "frames": 8,
+       "meanLum": 0.0362,
+       "bright60": 0.0,
+       "cover": 0.0,
+       "maskMean": 0.0,
+       "peak": 0.0,
+       "bboxW": 0.0,
+       "bboxH": 0.0,
+       "perFrame": [
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0362,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0361,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0361,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        },
+        {
+         "meanLum": 0.0361,
+         "bright60": 0.0,
+         "cover": 0.0,
+         "maskMean": 0.0,
+         "peak": 0.0,
+         "bboxW": 0.0,
+         "bboxH": 0.0
+        }
+       ]
+      },
+      "deviation": {
+       "meanLum": 0.0158,
+       "bright60": 0.0,
+       "cover": 0.0,
+       "maskMean": 0.0,
+       "peak": 0.0,
+       "bboxW": 0.0,
+       "bboxH": 0.0,
+       "sumAbs": 0.0158
+      }
+     }
+    }
+   ],
+   "stretchGroups": [
+    {
+     "layer": "Flecks_Clipped_Alpha 1",
+     "instances": 16,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      3
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.01,
+      0.05
+     ],
+     "lifeMax": [
+      1
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    },
+    {
+     "layer": "Flecks_Goopy_Alpha",
+     "instances": 8,
+     "renderMode": "Stretch",
+     "lengthScale": [
+      3
+     ],
+     "velocityScale": [
+      0
+     ],
+     "sizeMax": [
+      0.02
+     ],
+     "lifeMax": [
+      1
+     ],
+     "mesh": null,
+     "meshBounds": null,
+     "active": true
+    }
+   ]
+  }
+ }
+}

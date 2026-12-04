@@ -1,0 +1,1988 @@
+[
+  {
+    "preset": "crimson_pain",
+    "file": "crimson_pain.vfx.json",
+    "objName": "Smoke_HarshBlack_Soft",
+    "modules": {
+      "emission": true,
+      "shape": true,
+      "colorOverLifetime": true,
+      "sizeOverLifetime": true,
+      "rotationOverLifetime": false,
+      "velocityOverLifetime": false,
+      "noise": false,
+      "trails": false,
+      "forceOverLifetime": true,
+      "limitVelocityOverLifetime": true,
+      "textureSheetAnimation": true,
+      "rotationBySpeed": false,
+      "sizeBySpeed": false,
+      "colorBySpeed": false
+    },
+    "emission": {
+      "rate": 0,
+      "lifetimeMin": 0.4,
+      "lifetimeMax": 0.6,
+      "speedMin": 18,
+      "speedMax": 12
+    },
+    "flipbook": {
+      "enabled": true,
+      "cols": 2,
+      "rows": 2,
+      "holdLast": true,
+      "fps": 30
+    },
+    "tracks": {
+      "forceOL.x": {
+        "key": "forceOL.x",
+        "module": "forceOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "forceOL.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.y": {
+        "key": "forceOL.y",
+        "module": "forceOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "forceOL.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "forceOL.z": {
+        "key": "forceOL.z",
+        "module": "forceOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "forceOL.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.space": {
+        "key": "forceOL.space",
+        "module": "forceOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "forceOL.space",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "forceOL.randomized": {
+        "key": "forceOL.randomized",
+        "module": "forceOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "forceOL.randomized",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL": {
+        "key": "limitVelocityOL",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limit",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 5,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "inT": 0,
+              "outT": 0
+            },
+            {
+              "t": 0.2981,
+              "v": 0.1018,
+              "inT": 0,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "limitVelocityOL.limitX": {
+        "key": "limitVelocityOL.limitX",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitY": {
+        "key": "limitVelocityOL.limitY",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitZ": {
+        "key": "limitVelocityOL.limitZ",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitZ",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.drag": {
+        "key": "limitVelocityOL.drag",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.drag",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.3,
+          "constantMin": 0,
+          "constantMax": 0.3
+        }
+      },
+      "limitVelocityOL.dampen": {
+        "key": "limitVelocityOL.dampen",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.dampen",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.3,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.separateAxes": {
+        "key": "limitVelocityOL.separateAxes",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.separateAxes",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleSize": {
+        "key": "limitVelocityOL.multiplyDragByParticleSize",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleSize",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleVelocity": {
+        "key": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "rotationOL.x": {
+        "key": "rotationOL.x",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.x",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.y": {
+        "key": "rotationOL.y",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.y",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.z": {
+        "key": "rotationOL.z",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.z",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.349066,
+          "constantMin": -0.349066,
+          "constantMax": 0.349066
+        }
+      },
+      "sizeBySpeed": {
+        "key": "sizeBySpeed",
+        "module": "sizeBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "sizeBySpeed.size",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 1,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 1,
+              "inT": 0,
+              "outT": 0
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": 0,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "colorBySpeed": {
+        "key": "colorBySpeed",
+        "module": "colorBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "colorBySpeed.color",
+        "mode": "Gradient",
+        "kind": "gradient",
+        "multiplier": 1,
+        "gradient": {
+          "colorKeys": [
+            {
+              "t": 0,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ],
+          "alphaKeys": [
+            {
+              "t": 0,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "a": 1
+            }
+          ],
+          "mode": "Blend"
+        }
+      },
+      "rotationBySpeed.x": {
+        "key": "rotationBySpeed.x",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.y": {
+        "key": "rotationBySpeed.y",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.z": {
+        "key": "rotationBySpeed.z",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.785398,
+          "constantMin": 0,
+          "constantMax": 0.785398
+        }
+      },
+      "tas.frameOverTime": {
+        "key": "tas.frameOverTime",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.frameOverTime",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.9999,
+          "constantMin": 0,
+          "constantMax": 0.9999
+        }
+      },
+      "tas.startFrame": {
+        "key": "tas.startFrame",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.startFrame",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.9999,
+          "constantMin": 0,
+          "constantMax": 0.9999
+        }
+      },
+      "tas.cycleCount": {
+        "key": "tas.cycleCount",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.cycleCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowMode": {
+        "key": "tas.rowMode",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.rowMode",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": "Random",
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowIndex": {
+        "key": "tas.rowIndex",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.rowIndex",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesX": {
+        "key": "tas.numTilesX",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 2,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesY": {
+        "key": "tas.numTilesY",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 2,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.fps": {
+        "key": "tas.fps",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.fps",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 30,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.speedRange": {
+        "key": "tas.speedRange",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.speedRange",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": [
+            0,
+            1
+          ],
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.strength": {
+        "key": "noise.strength",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.strength",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "noise.frequency": {
+        "key": "noise.frequency",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.frequency",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.scrollSpeed": {
+        "key": "noise.scrollSpeed",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.scrollSpeed",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "noise.damping": {
+        "key": "noise.damping",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.damping",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveCount": {
+        "key": "noise.octaveCount",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveMultiplier": {
+        "key": "noise.octaveMultiplier",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveMultiplier",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveScale": {
+        "key": "noise.octaveScale",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveScale",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 2,
+          "constantMin": null,
+          "constantMax": null
+        }
+      }
+    }
+  },
+  {
+    "preset": "arpg_arcane_radial_projectiles",
+    "file": "arpg_arcane_radial_projectiles.vfx.json",
+    "objName": "Bombs_Longer",
+    "modules": {
+      "emission": true,
+      "shape": true,
+      "colorOverLifetime": true,
+      "sizeOverLifetime": true,
+      "rotationOverLifetime": false,
+      "velocityOverLifetime": true,
+      "noise": false,
+      "trails": false,
+      "forceOverLifetime": false,
+      "limitVelocityOverLifetime": true,
+      "textureSheetAnimation": false,
+      "rotationBySpeed": false,
+      "sizeBySpeed": false,
+      "colorBySpeed": false
+    },
+    "emission": {
+      "rate": 10,
+      "lifetimeMin": 1,
+      "lifetimeMax": 1,
+      "speedMin": 0,
+      "speedMax": 0
+    },
+    "flipbook": {
+      "enabled": false,
+      "cols": 1,
+      "rows": 1,
+      "holdLast": true,
+      "fps": 20
+    },
+    "tracks": {
+      "forceOL.x": {
+        "key": "forceOL.x",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.y": {
+        "key": "forceOL.y",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.z": {
+        "key": "forceOL.z",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.space": {
+        "key": "forceOL.space",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.space",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "forceOL.randomized": {
+        "key": "forceOL.randomized",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.randomized",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL": {
+        "key": "limitVelocityOL",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limit",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitX": {
+        "key": "limitVelocityOL.limitX",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitY": {
+        "key": "limitVelocityOL.limitY",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitZ": {
+        "key": "limitVelocityOL.limitZ",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.limitZ",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.drag": {
+        "key": "limitVelocityOL.drag",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.drag",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 0.5,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0.1395,
+              "v": 0,
+              "inT": 2.338,
+              "outT": 2.338
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": 0,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "limitVelocityOL.dampen": {
+        "key": "limitVelocityOL.dampen",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.dampen",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.separateAxes": {
+        "key": "limitVelocityOL.separateAxes",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.separateAxes",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleSize": {
+        "key": "limitVelocityOL.multiplyDragByParticleSize",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleSize",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleVelocity": {
+        "key": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "module": "limitVelocityOverLifetime",
+        "enabled": true,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "rotationOL.x": {
+        "key": "rotationOL.x",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.y": {
+        "key": "rotationOL.y",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.z": {
+        "key": "rotationOL.z",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "sizeBySpeed": {
+        "key": "sizeBySpeed",
+        "module": "sizeBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "sizeBySpeed.size",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 1,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "inT": 0,
+              "outT": 1
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": 1,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "colorBySpeed": {
+        "key": "colorBySpeed",
+        "module": "colorBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "colorBySpeed.color",
+        "mode": "Gradient",
+        "kind": "gradient",
+        "multiplier": 1,
+        "gradient": {
+          "colorKeys": [
+            {
+              "t": 0,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ],
+          "alphaKeys": [
+            {
+              "t": 0,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "a": 1
+            }
+          ],
+          "mode": "Blend"
+        }
+      },
+      "rotationBySpeed.x": {
+        "key": "rotationBySpeed.x",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.y": {
+        "key": "rotationBySpeed.y",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.z": {
+        "key": "rotationBySpeed.z",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.785398,
+          "constantMin": 0,
+          "constantMax": 0.785398
+        }
+      },
+      "tas.frameOverTime": {
+        "key": "tas.frameOverTime",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.frameOverTime",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 0.9999,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "inT": 0,
+              "outT": 1
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": 1,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "tas.startFrame": {
+        "key": "tas.startFrame",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.startFrame",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "tas.cycleCount": {
+        "key": "tas.cycleCount",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.cycleCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowMode": {
+        "key": "tas.rowMode",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.rowMode",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": "Random",
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowIndex": {
+        "key": "tas.rowIndex",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.rowIndex",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesX": {
+        "key": "tas.numTilesX",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesY": {
+        "key": "tas.numTilesY",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.fps": {
+        "key": "tas.fps",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.fps",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 30,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.speedRange": {
+        "key": "tas.speedRange",
+        "module": "textureSheetAnimation",
+        "enabled": false,
+        "source": "api",
+        "api": "textureSheetAnimation.speedRange",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": [
+            0,
+            1
+          ],
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.strength": {
+        "key": "noise.strength",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.strength",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "noise.frequency": {
+        "key": "noise.frequency",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.frequency",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.scrollSpeed": {
+        "key": "noise.scrollSpeed",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.scrollSpeed",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "noise.damping": {
+        "key": "noise.damping",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.damping",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveCount": {
+        "key": "noise.octaveCount",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveMultiplier": {
+        "key": "noise.octaveMultiplier",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveMultiplier",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveScale": {
+        "key": "noise.octaveScale",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveScale",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 2,
+          "constantMin": null,
+          "constantMax": null
+        }
+      }
+    }
+  },
+  {
+    "preset": "arpg_arcane_explosion_simple",
+    "file": "arpg_arcane_explosion_simple.vfx.json",
+    "objName": "ARPG_Arcane_Explosion_Simple",
+    "modules": {
+      "emission": true,
+      "shape": true,
+      "colorOverLifetime": true,
+      "sizeOverLifetime": true,
+      "rotationOverLifetime": false,
+      "velocityOverLifetime": true,
+      "noise": false,
+      "trails": false,
+      "forceOverLifetime": false,
+      "limitVelocityOverLifetime": false,
+      "textureSheetAnimation": true,
+      "rotationBySpeed": false,
+      "sizeBySpeed": false,
+      "colorBySpeed": false
+    },
+    "emission": {
+      "rate": 0,
+      "lifetimeMin": 0.5,
+      "lifetimeMax": 1,
+      "speedMin": 0,
+      "speedMax": 0
+    },
+    "flipbook": {
+      "enabled": true,
+      "cols": 5,
+      "rows": 5,
+      "holdLast": true,
+      "fps": 30
+    },
+    "tracks": {
+      "forceOL.x": {
+        "key": "forceOL.x",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.y": {
+        "key": "forceOL.y",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.z": {
+        "key": "forceOL.z",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "forceOL.space": {
+        "key": "forceOL.space",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.space",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "forceOL.randomized": {
+        "key": "forceOL.randomized",
+        "module": "forceOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "forceOL.randomized",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL": {
+        "key": "limitVelocityOL",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.limit",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitX": {
+        "key": "limitVelocityOL.limitX",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.limitX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitY": {
+        "key": "limitVelocityOL.limitY",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.limitY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.limitZ": {
+        "key": "limitVelocityOL.limitZ",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.limitZ",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "limitVelocityOL.drag": {
+        "key": "limitVelocityOL.drag",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.drag",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "limitVelocityOL.dampen": {
+        "key": "limitVelocityOL.dampen",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.dampen",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.separateAxes": {
+        "key": "limitVelocityOL.separateAxes",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.separateAxes",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": false,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleSize": {
+        "key": "limitVelocityOL.multiplyDragByParticleSize",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleSize",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "limitVelocityOL.multiplyDragByParticleVelocity": {
+        "key": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "module": "limitVelocityOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "limitVelocityOL.multiplyDragByParticleVelocity",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "rotationOL.x": {
+        "key": "rotationOL.x",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.x",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.y": {
+        "key": "rotationOL.y",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.y",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationOL.z": {
+        "key": "rotationOL.z",
+        "module": "rotationOverLifetime",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationOL.z",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": -0.785398,
+          "constantMin": 0.785398,
+          "constantMax": -0.785398
+        }
+      },
+      "sizeBySpeed": {
+        "key": "sizeBySpeed",
+        "module": "sizeBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "sizeBySpeed.size",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 1,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "inT": 0,
+              "outT": 1
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": 1,
+              "outT": 0
+            }
+          ]
+        }
+      },
+      "colorBySpeed": {
+        "key": "colorBySpeed",
+        "module": "colorBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "colorBySpeed.color",
+        "mode": "Gradient",
+        "kind": "gradient",
+        "multiplier": 1,
+        "gradient": {
+          "colorKeys": [
+            {
+              "t": 0,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          ],
+          "alphaKeys": [
+            {
+              "t": 0,
+              "a": 1
+            },
+            {
+              "t": 1,
+              "a": 1
+            }
+          ],
+          "mode": "Blend"
+        }
+      },
+      "rotationBySpeed.x": {
+        "key": "rotationBySpeed.x",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.x",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.y": {
+        "key": "rotationBySpeed.y",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.y",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "rotationBySpeed.z": {
+        "key": "rotationBySpeed.z",
+        "module": "rotationBySpeed",
+        "enabled": false,
+        "source": "api",
+        "api": "rotationBySpeed.z",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.785398,
+          "constantMin": 0,
+          "constantMax": 0.785398
+        }
+      },
+      "tas.frameOverTime": {
+        "key": "tas.frameOverTime",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.frameOverTime",
+        "mode": "Curve",
+        "kind": "minmax",
+        "multiplier": 0.9999,
+        "max": {
+          "length": 2,
+          "keys": [
+            {
+              "t": 0,
+              "v": 0,
+              "inT": 2.744,
+              "outT": 2.744
+            },
+            {
+              "t": 1,
+              "v": 1,
+              "inT": -0.16,
+              "outT": -0.16
+            }
+          ]
+        }
+      },
+      "tas.startFrame": {
+        "key": "tas.startFrame",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.startFrame",
+        "mode": "TwoConstants",
+        "kind": "random",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.9999,
+          "constantMin": 0,
+          "constantMax": 0.9999
+        }
+      },
+      "tas.cycleCount": {
+        "key": "tas.cycleCount",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.cycleCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowMode": {
+        "key": "tas.rowMode",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.rowMode",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": "Random",
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.rowIndex": {
+        "key": "tas.rowIndex",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.rowIndex",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesX": {
+        "key": "tas.numTilesX",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesX",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.numTilesY": {
+        "key": "tas.numTilesY",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.numTilesY",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.fps": {
+        "key": "tas.fps",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.fps",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 30,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "tas.speedRange": {
+        "key": "tas.speedRange",
+        "module": "textureSheetAnimation",
+        "enabled": true,
+        "source": "api",
+        "api": "textureSheetAnimation.speedRange",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": [
+            0,
+            1
+          ],
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.strength": {
+        "key": "noise.strength",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.strength",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": 0,
+          "constantMax": 1
+        }
+      },
+      "noise.frequency": {
+        "key": "noise.frequency",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.frequency",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.scrollSpeed": {
+        "key": "noise.scrollSpeed",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.scrollSpeed",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0,
+          "constantMin": 0,
+          "constantMax": 0
+        }
+      },
+      "noise.damping": {
+        "key": "noise.damping",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.damping",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": true,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveCount": {
+        "key": "noise.octaveCount",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveCount",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 1,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveMultiplier": {
+        "key": "noise.octaveMultiplier",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveMultiplier",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 0.5,
+          "constantMin": null,
+          "constantMax": null
+        }
+      },
+      "noise.octaveScale": {
+        "key": "noise.octaveScale",
+        "module": "noise",
+        "enabled": false,
+        "source": "api",
+        "api": "noise.octaveScale",
+        "mode": "Constant",
+        "kind": "constant",
+        "multiplier": 1,
+        "constants": {
+          "constant": 2,
+          "constantMin": null,
+          "constantMax": null
+        }
+      }
+    }
+  }
+]

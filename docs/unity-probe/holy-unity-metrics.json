@@ -1,0 +1,108 @@
+{
+ "slug": "holy_buff_crystals_aoe",
+ "cameraBasis": "cam46 [15.4109,5.9866,48.8013] target [0,-3.26,0] fov46",
+ "spanSec": 5,
+ "frames": 8,
+ "unity": {
+  "full/cam46": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_cam46",
+   "meanLum": 0.0343,
+   "bright60": 0.0244,
+   "cover": 0.0679,
+   "maskMean": 0.2352,
+   "peak": 0.941,
+   "bboxW": 0.593,
+   "bboxH": 0.207
+  },
+  "full/auto": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_auto",
+   "meanLum": 0.1072,
+   "bright60": 0.157,
+   "cover": 0.4185,
+   "maskMean": 0.227,
+   "peak": 0.9376,
+   "bboxW": 1,
+   "bboxH": 0.626
+  },
+  "solo/Add_Glow_1": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Add_Glow_1\\Add_Glow_1",
+   "meanLum": 0.0238,
+   "bright60": 0.0047,
+   "cover": 0.0246,
+   "maskMean": 0.147,
+   "peak": 0.8809,
+   "bboxW": 0.457,
+   "bboxH": 0.095
+  },
+  "solo/Fire_Flames_Green_add_soft": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Fire_Flames_Green_add_soft\\Fire_Flames_Green_add_soft",
+   "meanLum": 0.0257,
+   "bright60": 0.0065,
+   "cover": 0.013,
+   "maskMean": 0.457,
+   "peak": 1,
+   "bboxW": 0.505,
+   "bboxH": 0.09
+  },
+  "solo/Flecks_Clipped_Alpha_1": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Flecks_Clipped_Alpha_1\\Flecks_Clipped_Alpha_1",
+   "meanLum": 0.0205,
+   "bright60": 0.0001,
+   "cover": 0.0001,
+   "maskMean": 0.1671,
+   "peak": 0.4882,
+   "bboxW": 0.473,
+   "bboxH": 0.08
+  },
+  "solo/Flecks_Goopy_Alpha": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Flecks_Goopy_Alpha\\Flecks_Goopy_Alpha",
+   "meanLum": 0.0205,
+   "bright60": 0,
+   "cover": 0,
+   "maskMean": 0.0333,
+   "peak": 0.0951,
+   "bboxW": 0.418,
+   "bboxH": 0.062
+  },
+  "solo/Geometric_Shield_Border_Add_soft": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Geometric_Shield_Border_Add_soft\\Geometric_Shield_Border_Add_soft",
+   "meanLum": 0.021,
+   "bright60": 0.0014,
+   "cover": 0.0017,
+   "maskMean": 0.3103,
+   "peak": 0.857,
+   "bboxW": 0.433,
+   "bboxH": 0.098
+  },
+  "solo/mat_GOW_Flare_Cross_Add": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\mat_GOW_Flare_Cross_Add\\mat_GOW_Flare_Cross_Add",
+   "meanLum": 0.0211,
+   "bright60": 0.0008,
+   "cover": 0.0028,
+   "maskMean": 0.2122,
+   "peak": 0.9492,
+   "bboxW": 0.473,
+   "bboxH": 0.109
+  },
+  "solo/RandomShape_Rainbow_particle_Alpha_soft": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\RandomShape_Rainbow_particle_Alpha_soft\\RandomShape_Rainbow_particle_Alpha_soft",
+   "meanLum": 0.0206,
+   "bright60": 0.0003,
+   "cover": 0.0006,
+   "maskMean": 0.038,
+   "peak": 0.125,
+   "bboxW": 0.474,
+   "bboxH": 0.116
+  },
+  "solo/Simple_StarDust_Noise": {
+   "dir": "docs\\unity-ref\\holy_buff_crystals_aoe_solo_cam46\\Simple_StarDust_Noise\\Simple_StarDust_Noise",
+   "meanLum": 0.0205,
+   "bright60": 0,
+   "cover": 0,
+   "maskMean": 0,
+   "peak": 0,
+   "bboxW": 0,
+   "bboxH": 0
+  }
+ }
+}
