@@ -601,11 +601,12 @@ npm run dev -- --port 5275
 
 ## 10. 下一步建议（前 3 件）
 
-> **【r84 当前指针】** **idx18 第四轮：AO 采样的图集格/朝向对表**（详见 `pipeline-cutover.md §14.50`）。
+> **【r84 当前指针】** **idx18 第五轮：AO 遮罩的 mip / 派生贴图**（详见 `pipeline-cutover.md §14.50` + `ROADMAP §8.r84.8`）。
 > 一句话：侵蚀线已关闭（公式对、Unity Custom1.y 1.53 ≈ 我方 1.56、贡献 ≤5%），
 > 缺口在 `_AlphaOverride`：关 AO 让 cover 从 0.0126 涨到 0.0362（t=0.8，+187%），Unity 夹在中间。
-> 下一步 dump Unity `BakeMesh` 逐顶点 uv0 真值（格索引 + V 朝向），浏览器端 dump 同粒子 `vUv/aoUv`，
-> 判「差半格 / 错行 / V 翻转」。**AO uv 定案前不得调任何 α 系数。**
+> 已排除：图集格（Unity uv0 每片跨 1/5 格、25 格 R 均值 0.213–0.230 极均匀）、uv1（恒 0，说明 uv0.zw 就是 Custom1）。
+> `?dbgAlpha=1` 三联对照：我方遮罩是高频斑驳、Unity 平滑 ⇒ 下一步验 `preloadImage` 灰度派生贴图是否真的吃了 mip
+>（§8.2 的全局 mip 实验很可能没覆盖派生 canvas）。**AO 定案前不得调任何 α 系数。**
 > 已否决出口：`?legacyAlphaUv=1`（形态错）、`?legacyTileAtlas=1`（无影响）、mip+2048（无收益，已回退）。
 > 新增诊断开关：`?erosionW=<f>`（默认 -1＝按 Custom1.y，产品路径逐字节不变）。
 >
