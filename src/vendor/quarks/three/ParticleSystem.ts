@@ -1144,6 +1144,10 @@ export class ParticleSystem implements IParticleSystem {
                 }
             }
         }
+        // 这里只改 JS 粒子对象；实例属性是 batch 在渲染前 collectVisibleSystems 时一次性写进
+        // instanceBuffer（BaseSpriteBatch.update）。所以 settle 之后还要让 batch 重写一遍，
+        // 否则落点帧画的仍是「滞后一个步长」的颜色（idx17 t=0.2 peak 0.1637 vs 真值 0.18893）。
+        // 重写由 Engine.seekQuarks 统一驱动（batch.update()），此处不引入渲染依赖。
     }
 
     /**

@@ -906,7 +906,15 @@ export class FXEngine {
       t += d
       if (exact) this.fireLoopBoundaries(t)
     }
-    if (exact) for (const rt of this.runtimes.values()) (rt.qs as any)?.settleAgeState?.()
+    if (exact) {
+      for (const rt of this.runtimes.values()) (rt.qs as any)?.settleAgeState?.()
+      // settle 只改 JS 粒子对象（color/size/age>=life 置 0），实例属性要 batch 重写才生效；
+      // 不刷这一遍，落点帧画的是「滞后一个步长」的颜色（idx17 t=0.2 / 新生帧的残余）。
+      // batch.update() 只做 buffer 重建（collectVisibleSystems → 写 instanceBuffer + instanceCount），
+      // 不推进模拟，不会二次发射。
+      const batches = (this.quarks as any)?.batches as any[] | undefined
+      for (const b of batches || []) b?.update?.()
+    }
     this.qsClock = time
   }
 

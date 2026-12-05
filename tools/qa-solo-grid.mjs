@@ -146,6 +146,7 @@ for (let i = 0; i < times.length; i++) {
       particles: ps.slice(0, Math.min(8, n)).map(p=>({
         age:+((p.age||0).toFixed(4)), life:+((p.life||0).toFixed(4)),
         size:+(p.size && p.size.x ? p.size.x.toFixed(3) : 0),
+        pos: p.position ? [ +p.position.x.toFixed(4), +p.position.y.toFixed(4), +p.position.z.toFixed(4) ] : null,
         color: p.color ? [ +p.color.x.toFixed(4), +p.color.y.toFixed(4), +p.color.z.toFixed(4), +p.color.w.toFixed(4) ] : null
       }))
     }

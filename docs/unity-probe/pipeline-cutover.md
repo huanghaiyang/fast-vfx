@@ -3441,3 +3441,37 @@ holy_buff 6 帧差异 ≤3.6%（该 preset 真值帧受机位差主导，不作�
 `simple_flames` 仅 `_02` bboxH 0.848→0.854、`_06` cover 0.7145→0.7146，
 即非 holy 系 preset 的像素影响 ≈0；结合 vortex 9 帧逐位相同，判定 `exactSeek` 是
 「只在整数秒/循环边界处改变结果」的收窄修复，非全局重标定。
+
+## §14.43 r77 · P1-8 闭合：settle 后未重写实例 buffer；sizeOL 嫌疑撤销
+
+### 判据
+`?spriteSizeCal=1` 重抓 `holy_trail` idx17 solo 30 帧（同机位同 seed，times 与 Unity 共用）：
+state A `peak 0.1889 / cover 0.0206 / bboxW 0.162 / bboxH 0.163`、state B
+`0.3515 / 0.0271 / 0.187 / 0.186`，**与 Unity 真值逐帧全等**；默认（0.77）时几何精确等比 ×0.77。
+⇒ 尺寸链无需改，`SPRITE_SIZE_CAL` 是外来系数（→ P2-7）。
+
+### 根因
+`settleAgeState()` 改的是 JS 侧 `particle.color/size`；实例属性由 `BaseSpriteBatch.update()`
+在渲染前 `collectVisibleSystems()` 一次性写入 `instanceBuffer`。`seekQuarks` 结算后未通知 batch，
+落点帧仍按「上一步年龄」的颜色出图：t=0.2 的 u=0.1 被画成 u=0.0833（alpha 0.848），
+`0.1889×0.848 ≈ 0.160`，与实测 0.1637 吻合。
+
+### 改动
+- `src/core/engine.ts` `seekQuarks`：settle 之后对 `this.quarks.batches` 逐个 `update()`。
+  只重建 buffer（实例数组 + `addUpdateRange` + `instanceCount`），不推进模拟、不二次发射；播放路径不动。
+
+### sizeOL 嫌疑撤销
+Unity 30 帧 `bboxW` 在 u=0.1→0.9 恒定（0.162/0.187）⇒ 运行时未套 sizeOL；我方式 `size` 恒 9.34 正确。
+
+### A/B
+| 帧 | 修前 peak | 修后 peak | Unity |
+|---|---|---|---|
+| t=0.2 | 0.1639 | **0.1889** | 0.1889 |
+| t=1.2 / 2.2 / … | 0.3321 | **0.3515** | 0.3515 |
+| t=0.4（对照） | 0.1889 | 0.1889 | 0.1889 |
+
+回归（默认路径 8 帧）：`embers` maskMean −0.003~−0.010 / peak ±0.007；`simple_flames` meanLum +1%~2.4%；
+`vortex` 同量级（基线网格不同，不逐帧比）。
+
+### 门禁
+`vue-tsc` exit 0 / `qa-trace` 1905 行 `diffs 0` / `vite build` ✓223 modules。
