@@ -1,6 +1,6 @@
 # FastVFX · Unity 语义复刻研发 Roadmap
 
-口径日期：**2026-12-05（r83 · P2-7 翻默认：`SPRITE_SIZE_CAL` 0.77 → **1.0**，`?spriteSizeCal=0.77` 保留回退。依据＝r78「无任何层类支持 0.77」＋r80/r82 已把 0.77 当初掩盖的 idx4/idx18 层内超量在语义层修掉，本轮补全幅抽样 A/B（holy_trail / rock_pulsing_wall / silver_shootingstar / blood_cross_explosions × t=0.2/0.8/1.6，cam46 seed1234）：holy cover 0.0152/0.0180/0.0224 → **0.0224/0.0245/0.0305**（Unity 0.0218/0.0276/0.0274）、bbox 0.147/0.163/0.181 → **0.169/0.177/0.200**（Unity 0.165/0.188/0.187）；rpw cover 0.0371/0.0392/0.0322 → **0.0525/0.0565/0.0463**（Unity 0.0953/0.0787/0.0824）；silver/blood 同向不差。默认路径与 `?spriteSizeCal=1` **逐字节相同**，门禁三件套全绿（commit f8ce7c8）。P2-7 ✅ 关闭 → 看板 25 ✅ / 3 🟡。r82 详见 §8.r82：idx18 定位到 VertexOffset 语义错误并修正 —— HLSL L737-779 是 `position += (scale × ChannelPicker(DetailNoise, mask).rgb) × ObjectSpaceNormal`，我方却写成「屏幕 XY × size 位移」，把 idx18 拉成 2.2× 环状雾块；改为 `voDepth = uVertexOffsetZ × pick.z` 沿视空间 Z 后与 `?legacyVertexOffset=1` 逐项相同（导出端无 Custom2 ⇒ scale=0，掩码只含 R ⇒ pick.z=0，Unity 侧同样惰性）。同时给 `QuadProbe.cs` 加 `[PARTS]` 逐粒子 dump，证实 4/19/25 粒**全部重合在 (0,0,−1.01)**、`size`＝quad 边长，Unity bbox 0.187＝`4.491×1.414`（旋转 quad 的 AABB）⇒ r81 遗留的「bbox 大于单张 quad」之谜闭合。silver/blood 两预设 default≡legacy 逐字节相同、门禁三件套全绿（commit b96a1a8）。残余：idx18 cover 仍 0.40× Unity，缺口移到 alpha 填充率 / tile uv 对位 / 热核饱和）**
+口径日期：**2026-12-05（r84 · P2-8 尾 idx18 第三轮：证伪「Unity 有 mip / 2048 上限」假设（已实现 mip+2048 降采样并 A/B，cover 变化 ≤0.0004，按纪律回退，登记缺口 41），并把缺口量成径向剖面——Unity 外圈柔尾（r=75/85/95 → 30/20/14）我方整段缺失（16/9/8）。逐行核对 HLSL L993-1024 确认侵蚀公式与我方完全一致，问题只在输入 `uv0.w`（Custom1.y）：侵蚀开 cover 0.28/0.43/0.41×，侵蚀关（`?dbgNoDissolve=1`）却 0.84/1.97/2.63× ⇒ 反向误差，Unity 侵蚀强度远弱于我方。下一判据＝用 `QuadProbe`/`GetVertexStreamCustom` 读 Unity 的 Custom1 流真值，拿到前不得改侵蚀。r83（P2-7 翻默认 0.77 → 1.0）详见 §8.r83：`SPRITE_SIZE_CAL` 0.77 → **1.0**，`?spriteSizeCal=0.77` 保留回退。依据＝r78「无任何层类支持 0.77」＋r80/r82 已把 0.77 当初掩盖的 idx4/idx18 层内超量在语义层修掉，本轮补全幅抽样 A/B（holy_trail / rock_pulsing_wall / silver_shootingstar / blood_cross_explosions × t=0.2/0.8/1.6，cam46 seed1234）：holy cover 0.0152/0.0180/0.0224 → **0.0224/0.0245/0.0305**（Unity 0.0218/0.0276/0.0274）、bbox 0.147/0.163/0.181 → **0.169/0.177/0.200**（Unity 0.165/0.188/0.187）；rpw cover 0.0371/0.0392/0.0322 → **0.0525/0.0565/0.0463**（Unity 0.0953/0.0787/0.0824）；silver/blood 同向不差。默认路径与 `?spriteSizeCal=1` **逐字节相同**，门禁三件套全绿（commit f8ce7c8）。P2-7 ✅ 关闭 → 看板 25 ✅ / 3 🟡。r82 详见 §8.r82：idx18 定位到 VertexOffset 语义错误并修正 —— HLSL L737-779 是 `position += (scale × ChannelPicker(DetailNoise, mask).rgb) × ObjectSpaceNormal`，我方却写成「屏幕 XY × size 位移」，把 idx18 拉成 2.2× 环状雾块；改为 `voDepth = uVertexOffsetZ × pick.z` 沿视空间 Z 后与 `?legacyVertexOffset=1` 逐项相同（导出端无 Custom2 ⇒ scale=0，掩码只含 R ⇒ pick.z=0，Unity 侧同样惰性）。同时给 `QuadProbe.cs` 加 `[PARTS]` 逐粒子 dump，证实 4/19/25 粒**全部重合在 (0,0,−1.01)**、`size`＝quad 边长，Unity bbox 0.187＝`4.491×1.414`（旋转 quad 的 AABB）⇒ r81 遗留的「bbox 大于单张 quad」之谜闭合。silver/blood 两预设 default≡legacy 逐字节相同、门禁三件套全绿（commit b96a1a8）。残余：idx18 cover 仍 0.40× Unity，缺口移到 alpha 填充率 / tile uv 对位 / 热核饱和）**
 权威来源：`docs/HANDOFF.md` §8 缺口表 / §10 下一步、`docs/unity-probe/pipeline-cutover.md` §14.20–§14.38、
 `docs/unity-semantics-map.md`（字段级明细）、`docs/unity-trace-csb.md`、当前 `src/` 代码与 `tools/` 探针。
 
@@ -185,7 +185,7 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | 状态 | 数量 | ID |
 |---|---|---|
 | ✅ 完成 | **25** | **P2-7**（r83 翻默认：`SPRITE_SIZE_CAL` 0.77→1.0，全幅 4 预设抽样 A/B 全面不差、默认路径与 `?spriteSizeCal=1` 逐字节相同）、**P1-8**（r77 idx17 残余闭合：settle 后补 batch 重写 + sizeOL 旁路嫌疑撤销）、**P1-4**（r76 idx17 state A/B 相位闭合）、**P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P2-4**（r75 实测闭合：age 槽前提被 Unity 材质/HLSL 证伪，Web 8 帧 meanLum 0.020488 vs Unity 0.020457）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
-| 🟡 残余 | **3** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh）。**r78 抽样完成**：两类可用层均不支持 0.77（billboard idx17 全等、silver idx10 0.82×；翻页 rpw idx20 bboxW 0.90–0.94×）⇒ 0.77 收益来自掩盖 **P2-8**（holy idx4 Stretch+size3D / idx18 flipbook 层内超量）。**r79 已定性 P2-8 的机制**：idx4 真值是居中小圆斑（bbox 0.116×0.136 / 质心居中），我方是朝相机拉 20.34 单位的 edge-on 斜楔（0.315×0.448 / 质心 (111,754) 出画），根因＝`velocityOL` 让速度 0.011 非零 → 越过 `ZERO_SPEED_EPS` → `sizeY×lengthScale` 沿 +Z 拉伸；相机与发射器落位已排除。新增缺口 **40**（原生 `particles.ts` 路径 `iPos=NaN`、`iSize` 系统性 ×0.7303，当前不贡献像素但会污染归因）。**r80 P2-8 主项已闭合**：`QuadProbe` 证 Unity quad＝20.342×8 且沿 −Z 落在粒子后方，「尺寸/方形 quad」假设撤销；真因＝我方 `velocityOL` 速度 0.011 使长轴翻 +Z 朝向相机，修复＝Stretch 判速钉在发射初速（`stretchZeroSpeed` 全链路，`?legacyStretchVelocity=1` 回退），idx4 cover 0.1006→**0.0147**、holy 全幅 →**0.0176/0.0317/0.0511**、rpw idx19 →0.0519、vortex/silver/blood 三预设零变化。P2-8 只剩 **idx18 flipbook smoke**；**r82 已完成该层第一轮归因**：证伪「侵蚀掩码全 0」，落定 VertexOffset 语义错（屏幕 XY 位移 → 沿法线深度位移，`uVertexOffsetZ` 待接 Custom2），修后 idx18 与 legacy 开关逐项相同、silver/blood 零像素变化；`QuadProbe` 新增逐粒子 dump 证明粒子全重合、`size`＝quad 边长、Unity bbox ＝ 旋转 quad 的 AABB ⇒ 「bbox > 单张 quad」作废。剩余 cover 0.40× Unity 的缺口移到 alpha 填充率 / tile uv 对位 / 热核饱和；P2-7 的阻塞已解除。**r83 P2-7 ✅ 关闭**：翻默认抽样（4 预设 ×3 时刻全幅，cam46 seed1234）证明 1.0 全面不差于 0.77（holy cover 0.0224/0.0245/0.0305 vs Unity 0.0218/0.0276/0.0274，0.77 为 0.0152/0.0180/0.0224），默认改 1.0、`?spriteSizeCal=0.77` 回退。**剩余只 P1-5/P1-7（silver idx12 mesh trail）与 P2-8 尾（idx18 alpha 填充率）** |
+| 🟡 残余 | **3** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh）。**r78 抽样完成**：两类可用层均不支持 0.77（billboard idx17 全等、silver idx10 0.82×；翻页 rpw idx20 bboxW 0.90–0.94×）⇒ 0.77 收益来自掩盖 **P2-8**（holy idx4 Stretch+size3D / idx18 flipbook 层内超量）。**r79 已定性 P2-8 的机制**：idx4 真值是居中小圆斑（bbox 0.116×0.136 / 质心居中），我方是朝相机拉 20.34 单位的 edge-on 斜楔（0.315×0.448 / 质心 (111,754) 出画），根因＝`velocityOL` 让速度 0.011 非零 → 越过 `ZERO_SPEED_EPS` → `sizeY×lengthScale` 沿 +Z 拉伸；相机与发射器落位已排除。新增缺口 **40**（原生 `particles.ts` 路径 `iPos=NaN`、`iSize` 系统性 ×0.7303，当前不贡献像素但会污染归因）。**r80 P2-8 主项已闭合**：`QuadProbe` 证 Unity quad＝20.342×8 且沿 −Z 落在粒子后方，「尺寸/方形 quad」假设撤销；真因＝我方 `velocityOL` 速度 0.011 使长轴翻 +Z 朝向相机，修复＝Stretch 判速钉在发射初速（`stretchZeroSpeed` 全链路，`?legacyStretchVelocity=1` 回退），idx4 cover 0.1006→**0.0147**、holy 全幅 →**0.0176/0.0317/0.0511**、rpw idx19 →0.0519、vortex/silver/blood 三预设零变化。P2-8 只剩 **idx18 flipbook smoke**；**r82 已完成该层第一轮归因**：证伪「侵蚀掩码全 0」，落定 VertexOffset 语义错（屏幕 XY 位移 → 沿法线深度位移，`uVertexOffsetZ` 待接 Custom2），修后 idx18 与 legacy 开关逐项相同、silver/blood 零像素变化；`QuadProbe` 新增逐粒子 dump 证明粒子全重合、`size`＝quad 边长、Unity bbox ＝ 旋转 quad 的 AABB ⇒ 「bbox > 单张 quad」作废。剩余 cover 0.40× Unity 的缺口移到 alpha 填充率 / tile uv 对位 / 热核饱和；P2-7 的阻塞已解除。**r83 P2-7 ✅ 关闭**：翻默认抽样（4 预设 ×3 时刻全幅，cam46 seed1234）证明 1.0 全面不差于 0.77（holy cover 0.0224/0.0245/0.0305 vs Unity 0.0218/0.0276/0.0274，0.77 为 0.0152/0.0180/0.0224），默认改 1.0、`?spriteSizeCal=0.77` 回退。**剩余只 P1-5/P1-7（silver idx12 mesh trail）与 P2-8 尾（idx18 alpha 填充率）**。**r84 进展（仍是 🟡）**：证伪 mip/2048 贴图导入差异（A/B ≤0.0004，已回退，登记缺口 41）；量出径向剖面差异（Unity 外圈柔尾 30/20/14 全丢）；逐行核对 HLSL L993-1024 确认侵蚀公式一致，缺口收敛到唯一输入 `uv0.w`（Custom1.y）——侵蚀开 0.28/0.43/0.41×、关 0.84/1.97/2.63× 的反向误差 ⇒ 下一判据＝Unity Custom1 流真值 |
 | ⬜ 未开始 | — | — （r76 起 P1-4 已闭合，主干项全部进入 ✅ / 🟡） |
 
 > r67 修正：`_MiddlePointPos`/`_MiddlePointPos1` 全库 15201 非零实是**默认值 0.5** — VFXRef 样本全 0.5，Unity shader 硬编码默认，**假缺口**。
@@ -337,10 +337,13 @@ r83 P2-7 翻默认（§8.r83）：
   质心呈 ±0.05 镜像对称（Unity −0.051 / 我方 +0.049，y 两侧同为 −0.029）⇒ 更像行/列翻转或两边粒子
   旋转集不同带来的聚合偏置，非 tile 尺寸错；`?legacyTileAtlas=1` 无影响。
         │
-        ├─► 当前指针 ─► **P2-8 尾（idx18 第三轮：alpha 填充率）**：我方 quad 比 Unity 大 1.23×、可见轮廓
-        │    只占 0.77，`?dbgAlpha=1` 显示每片 puff 在 quad 内基本贴边 ⇒ 优先查 alpha 逐像素强度分布
-        │    （COL alpha 我方 0.16–0.34 vs doc 曲线 ~0.05、AO 遮罩阈值）而不是继续调几何/尺寸；
-        │    `?legacyAlphaUv=1`、`?legacyTileAtlas=1` 两条已试并按形态/数据否决，不得再用它们抬 cover
+r84 idx18 第三轮（§8.r84）：证伪 mip/2048 → 径向剖面量差 → 侵蚀公式与 HLSL 逐行一致
+  ⇒ 缺口收敛到唯一输入 `uv0.w`（Custom1.y）：侵蚀开 cover 0.28/0.43/0.41×、关 0.84/1.97/2.63×（反向误差）。
+        │
+        ├─► 当前指针 ─► **P2-8 尾（idx18 第四轮：读 Unity Custom1 流真值）**：给 `QuadProbe.cs` 加
+        │    `GetVertexStreamCustom` / `GetVertexBuffer` 读 TEXCOORD0.zw，逐粒子 dump `(x,y)`，
+        │    与 side table（curveMultiplier 2.0）和我方 `custom1` attribute 三方对表；拿到前**不得**
+        │    改侵蚀窗口/系数。已否决的出口：`?legacyAlphaUv=1`、`?legacyTileAtlas=1`、mip+2048（均无收益）
         │
         └─ 可并行 ─► P1-5/P1-7（silver idx12 mesh trail：Unity 逐帧 bboxW 0.076→0.475 抖动，
                我方恒 ≈0.24 —— 形状/方差语义缺口，非尺寸系数）
@@ -1653,3 +1656,76 @@ r82.6 里的 0.77 是**阈值下的可见轮廓**（bright60 掩膜）占 quad �
 ⇒ 翻默认之后 holy 全幅在**整条时间轴上稳定在 +9% 左右**，不再有"越往后越超量"的趋势（旧系数时代的
 0.83→1.86 是 idx4 拉伸随寿命增长被 0.77 部分压住的假象）。残余 +9% 与 bright60 +25% 属 alpha 强度层
 （idx18 那条线），不再动尺寸。产物：`.qa-p28/p27-holy30/`、`.qa-p28/u30.txt`、`.qa-p28/o30.txt`。
+---
+
+## 8.r84 · P2-8 尾 · idx18 第三轮：证伪 mip 假设，量到「双边误差」并锁定下一判据（2026-12-05）
+
+### 8.r84.1 出发点：先把「缺口在哪」量成一条曲线
+
+idx18 solo、t=0.8，以各自亮度质心为原点做径向剖面（`max(rgb)` 均值，10px 环）：
+
+| r(px) | 5 | 15 | 25 | 35 | 45 | 55 | 65 | 75 | 85 | 95 | 105 | 115 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Unity | 255 | 255 | 255 | 246 | 143 | 80 | 48 | 30 | 20 | 14 | 11 | 9 |
+| 我方 | 255 | 255 | 252 | 231 | 162 | 62 | 16 | 9 | 8 | 8 | 8 | 8 |
+
+蓝占比（b/(r+g+b)）：Unity 0.33→0.59（外圈变蓝），我方 0.36→0.44（始终偏中性）。
+⇒ 我方**核心更宽、外圈柔尾整段缺失**；`maskMean` 我方 0.58 vs Unity 0.28 也说明"同样的掩膜里我方更亮"。
+几何上两个 quad 尺度相近（我方 size 均值 4.15 / Unity 3.37），所以差异不在尺寸而在**alpha 沿半径的分布**。
+
+### 8.r84.2 证伪「Unity 有 mip / maxTextureSize 2048，我方没有」
+
+`.meta` 真值（`Assets/Piloto Studio/Textures/Smoke_loop_thingy_alpha2025-05-30.png.meta`）：
+`enableMipMap: 1` / `filterMode: 1` / `aniso: 1` / `sRGBTexture: 1` / `maxTextureSize: 2048`，源图 4096²。
+我方 `textures.ts` 是 `generateMipmaps=false` + `LinearFilter` + 原始 4096 加载 —— 语义上确实不一致。
+
+按此实现（`generateMipmaps=true` + `LinearMipmapLinearFilter`，并在解码后按 2048 等比降采样，
+统一挂 `?legacyNoMips=1` 回退），A/B 抓 idx18 solo t=0.2/0.8/1.6：
+
+| | cover | bboxW | peak |
+|---|---|---|---|
+| mip 开 | 0.0059 / 0.0120 / 0.0132 | 0.087 / 0.128 / 0.142 | 0.8638 / 0.9760 / 0.9894 |
+| mip 关 | 0.0059 / 0.0117 / 0.0129 | 0.089 / 0.134 / 0.135 | 0.8588 / 0.9807 / 0.9894 |
+
+变化 ≤0.0004，形态只从"纤维"变"略糊"，离 Unity 的紧凑蓝盘仍很远 ⇒ **按纪律回退**（无收益不采纳，
+且该改动是全库贴图管线级）。**mip / 2048 不是本轮缺口的来源**，但语义差异作为「缺口 41」登记备查。
+
+### 8.r84.3 逐行核对 Unity 的侵蚀（erosion）——公式完全一致
+
+`docs/uberfxsg.hlsl` L993-1024：
+
+```
+t   = uv0.w - 1                                   // L1000
+e0  = Remap(t, (0,1), _Disolve_Fade_Range)        // L1003  → range.x + (range.y-range.x)·t
+e1  = e0 - range.x                                // L1009-1011
+s   = saturate(smoothstep(e0, e1, ChannelPicker(_DetailNoise)))   // L1017-1019
+f   = _DISABLEEROSION ? 1 : s                     // L1020-1023
+```
+
+我方 `tile_fragment.glsl.ts` 的 `dT / dE0 / dE1 / smoothstep` 与之逐项相同（含 `e1 = e0 - range.x`，
+`range=[-0.25,1]` 时等价 `+0.25`）。**侵蚀公式没有语义错**，错的一定是喂进去的数。
+
+### 8.r84.4 关键新事实：两边是「反向误差」，不是单边偏小
+
+| idx18 t=0.2/0.8/1.6 | cover | 与 Unity 比 |
+|---|---|---|
+| Unity | 0.0211 / 0.0277 / 0.0325 | — |
+| 我方（默认，侵蚀开） | 0.0059 / 0.0120 / 0.0132 | 0.28 / 0.43 / 0.41 |
+| 我方 `?dbgNoDissolve=1`（侵蚀关） | 0.0177 / 0.0547 / 0.0854 | 0.84 / **1.97** / **2.63** |
+
+侵蚀关掉后我方反而 **2.6×** 超量、侵蚀打开只有 0.4× ⇒ **Unity 的侵蚀强度介于两者之间，且远弱于我方的开态**。
+按 L1000，侵蚀窗口由逐粒子 `uv0.w`（＝Custom1.y）推动：side table 给的是
+`Curve(curveMultiplier 2.0, keys [0→1.0, 0.0707→0.66021, 1→1.0])`，u≈0.8 处 ≈0.95×2＝1.9；
+我方实测 `custom1.y=1.5605` ⇒ t≈0.56 ⇒ `e0≈0.45, e1≈0.70`，噪声只要 <0.45 就被整片抠掉。
+若 Unity 侧 `uv0.w≈0`（t=−1 ⇒ `e0≈−1.5, e1≈−1.25` ⇒ smoothstep 恒 1），则 Unity **几乎不侵蚀**，
+正好解释"Unity 外圈柔尾存在、面积随时间增长"。
+
+### 8.r84.5 结论与下一判据（不要再猜 side table）
+
+- 本轮**没有落代码改动**（mip 实验已回退），工作区干净。
+- 侵蚀公式＝HLSL 逐行一致（已核）；剩余分歧全部集中在 `uv0.w`（Custom1.y）这一个输入上。
+- **下一轮唯一动作**：给 `QuadProbe.cs` 加 `**Custom1 流读取**`（`BakeMesh` 拿不到，用
+  `ParticleSystemRenderer.GetVertexStreamCustom` / `GetVertexBuffer` 读 TEXCOORD0.zw，逐粒子 dump
+  `(x, y)`），同刻对表我方 `custom1` attribute；拿到真值前不得再改侵蚀系数或窗口。
+- 顺带登记：`?dbgNoDissolve=1` 在 t=0.8/1.6 明显超量（1.97×/2.63×），可作为"侵蚀开/关"的界桩；
+  任何新实现都必须让 cover 落在 0.0211–0.0325 区间，而不是靠关侵蚀。
