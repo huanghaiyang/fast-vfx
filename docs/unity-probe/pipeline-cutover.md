@@ -3761,3 +3761,88 @@ Unity 中心 20+ 张 quad 叠加后**饱和到 1.0**，只有亮核被阈到 bbo
    `RainbowMirrorNoise_HighRes` 上的实际取值。
 
 **禁止**用全局 alpha/brightness 系数兜（§9.3）。
+
+---
+
+## §14.48 r82 · idx18：VertexOffset 语义修正 + 逐粒子真值闭合「bbox > quad」
+
+### 14.48.1 先证伪 r81 的 alpha 掩码假设
+
+`VFXBatch.systems` 是 `Set`，层归属不能靠 `uAlphaMap` 尺寸猜（4096 有 4 张图共用）。改为
+`Array.from(b.systems).some(s => s.__docName === o.name)` 后 dump 出 idx18 自己的批次：
+defines 含 `UBERFX_ALPHAOV / ALPHAMAP / DISTORT / DISSOLVE / DETAIL / VO`，
+uniform `uDisolveCh=[1,0,0,0]`、`uAlphaOv=[1,0,0,0]`、`uChannel=[1,1,1,0]`、`uAlphaCh=[1,1,1,1]`、
+`softParams=[0,3.367]`、`uDistortMask=[1,0,0,0]`、`uDetailMul/Add=0`。
+
+doc 真值（`holy_trail.json` systems[18].mats[0]）：`c_DetailDisolveChannel=[1,0,0,0]`（**不是旧记录的全 0**）、
+`c_MainTextureChannel=[1,1,1,0]`、`c_MainAlphaChannel=[1,1,1,1]`、`c_AlphaOverrideChannel=[1,0,0,0]`、
+`f_SrcBlend=5 / f_DstBlend=10`、`f_SoftFadeFactor=0.297`、`f_DistortionIntensity=0.03`；
+纹理槽 `_MainTex=RainbowMirrorNoise_HighRes(1024², st 5,5)`、`_AlphaOverride=Smoke_loop_thingy_alpha2025-05-30(4096², st 1,1)`、
+`_DetailNoise=Tx_Noise_12(st 5,5, pan 0.04)`。两边掩码**一致**，r81 那条假设作废。
+
+> 踩坑：`b.material` 是 clone，three 的 `Material.copy` 会把 `userData` JSON 化、纹理变 `{}`；
+> 读 uberfx 必须走 `pick.settings.material.userData.uberfx`。
+
+### 14.48.2 受控 A/B（`?spriteSizeCal=1`、seed 1234、1024²、idx18 solo、t=0.2/0.8/1.6）
+
+| 变体 | cover | bboxW×H | 结论 |
+|---|---|---|---|
+| base | 0.0165 / 0.0446 / 0.0568 | 0.153×0.202 / 0.285×0.339 / 0.338×0.434 | 复现 r81 |
+| `?dbgNoDissolve=1` | 0.0177 / 0.0547 / 0.0854 | 更大 | 侵蚀项真在削减 |
+| `?noAlphaOv=1` | 0.0372 / 0.0930 / 0.1280 | 显著更大 | AO 是主要收缩源 |
+| `?dbgAlpha=1` | — | — | 每片一格 tile、puff 占 quad ≈2/3 ⇒ tile 裁切正常 |
+| `?legacyVertexOffset=1` | 0.0059 / 0.0117 / 0.0129 | 0.089×0.099 / 0.134×0.130 / 0.135×0.146 | 关 VO 后 bbox 1.5×→0.7× |
+
+Unity `-vfxNoColOL 1` 重渲：cover 0.0267/0.0267/0.0325、bbox 0.183–0.203、peak 恒 1.0 ⇒ COL 对该层影响很小。
+
+### 14.48.3 真因与修复
+
+`docs/uberfxsg.hlsl` L734–782：`scale = IN.uv1.z`（Custom2.z）→ `pick = ChannelPickerClamped(DetailNoise, mask)`
+→ `offset = scale.xxx * pick.rgb` → `position += offset * IN.ObjectSpaceNormal`。billboard 四边面 normal=(0,0,1)，
+逐分量相乘只剩 z ⇒ 位移 = `scale × pick.z`，**沿法线（深度）**，不改屏幕足迹。
+
+我方原实现 `alignedPosition += voAmt * size.xy` 是自造语义（幅度最高一个整片），把 idx18 拉成 2.2× 环状雾块。
+
+修复（commit `b96a1a8`）：
+`particle_vert.glsl.ts` 加 `uVertexOffsetZ`，`voPick = texture2D(uDetailMap, voUv) * uVertexOffsetCh;`
+`voDepth = uVertexOffsetZ * voPick.z;`，`mvPosition` 组装后 `#ifdef UBERFX_VO mvPosition.z += voDepth; #endif`；
+`uberfxMaterial.ts` 在 `hasVertexOffset` 内补 `uniforms['uVertexOffsetZ'] = new Uniform(Number(uf.vertexOffsetZ) || 0)`。
+导出端无 Custom2 流 ⇒ `scale=0`，本预设掩码只含 R ⇒ `pick.z=0`，双重为 0，与 Unity 一致惰性。
+
+### 14.48.4 逐粒子真值（`QuadProbe.cs` 新增 `[PARTS]`）
+
+| t | n | size 范围 | 世界坐标 | rotation |
+|---|---|---|---|---|
+| 0.2 | 4 | 2.805–3.576 | 全部 (0,0,−1.01) | 42.9–276.8° |
+| 0.8 | 19 | 2.631–4.491 | 全部 (0,0,−1.01) | 3.1–334.0° |
+| 1.6 | 25 | 2.414–6.306 | 全部 (0,0,−1.01) | 4.5–352.7° |
+
+`quadEdge` 恒等于最大 size ⇒ **size 就是 quad 边长**；粒子完全重合、无位置扩散。
+旋转正方形 AABB = 边长×(|cos|+|sin|) ≤ 1.41×：`4.491×1.414 = 6.35` 世界 ÷ 34.0 px/世界 ≈ **0.187**
+= Unity 真值 bboxW ⇒ 「bbox 比单张 quad 大 1.5×」是 rotationOverLifetime 的 AABB，不是散开、也不是 bounds pad。
+30 帧 cover 只在 0.0211–0.0277 以 5 帧周期脉动、粒子 4→25 只抬亮度不抬面积（同点重合 ⇒ 面积早饱和）。
+
+### 14.48.5 残余与下一步
+
+| 指标 | Unity | r82 后 | 比 |
+|---|---|---|---|
+| cover | 0.0211 / 0.0277 / 0.0325 | 0.0059 / 0.0117 / 0.0129 | 0.28 / 0.42 / 0.40 |
+| bboxW | 0.165 / 0.187 / 0.202 | 0.089 / 0.134 / 0.135 | 0.54 / 0.72 / 0.67 |
+| peak | 1.0 | 0.8588 / 0.9807 / 0.9894 | 略低 |
+| 质心 x（t=0.8） | 0.4486 | 0.5491 | +0.10 帧宽（≈3 世界单位） |
+| 能量和 | 582306 | 478438 | 0.82 |
+
+粒子级 t=0.8：我方 size 3.414–5.458（均 4.15）vs Unity 2.631–4.491（均 3.37）⇒ **我方 quad 大 1.23×**，
+但可见轮廓只占 quad 0.77（Unity 基本顶到 quad 边）⇒ 面积差在「alpha 在 quad 内的填充率」，不是尺寸。
+
+下一步三条：① dump 我方 `vUv` 的 tileTransform 与 Unity TAS `frameOverTime` 对表，解释质心 +0.10 偏移；
+② 查 alpha 填充率（`?legacyAlphaUv=1` 已试：cover 0.0102/0.0259/0.0300 更接近，但形态变成 5×5 花瓣阵列
+⇒ **按形态否决**，不得据此推进产品路径）；③ 热核饱和（Unity 中心硬饱和 255，我方 247 且整片灰白）。
+
+### 14.48.6 门禁 / 回归
+
+- `npx vue-tsc --noEmit` → exit 0
+- `node tools/qa-trace.mjs` → rows 1905 / 一致 1779 / 派生 104 / 无出处 22 / diffs 0
+- `npx vite build` → ✓ built in 44.24s（`index-BQr_G0ig.js` 1508.12 kB）
+- `silver_shootingstar`、`blood_cross_explosions`（t=0.5/1.5，1024²，seed 1234）default vs
+  `?legacyVertexOffset=1` → **meanAbsDiff 0.000000 / maxByte 0**（逐字节相同）
