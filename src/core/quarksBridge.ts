@@ -2233,6 +2233,14 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     shape: poseEmitter(flattenShape(alignEmitter(emitterOf(doc), align, opts.cameraQuaternion ?? null), doc), doc),
     startLife: new Q.IntervalValue(lifetimeMin, lifetimeMax),
     startSpeed: new Q.IntervalValue(Number(motion.speedMin) || 0, Number(motion.speedMax) || 0),
+    // r79 / P2-8 本体：Unity StretchedBillBoard 的渲染长轴只认「发射初速」，Velocity-over-Lifetime
+    // 叠加出来的速度不参与方向判定。QuadProbe 实证 holy idx4：Unity 端 `vel=(0,0,0)`、quad 长轴
+    // 恰好世界 -Z、长 20.342（=sizeY×lengthScale）；我方因 velocityOL（z∈[0,0.11]）速度 0.011
+    // 越过 EPS，长轴翻成 +Z（朝相机）、20.34 长度顶到近裁面 → bbox 0.315×0.448 出画。
+    // 系统 startSpeed 全 0 ⇒ 渲染侧固定按零速分支画（见 SpriteBatch 的 uStretchZeroSpeed）。
+    stretchZeroSpeed:
+      renderMode === Q.RenderMode.StretchedBillBoard &&
+      !(Number(motion.speedMin) || Number(motion.speedMax)),
     startRotation,
     startSize: new Q.Vector3Function(
       [sizeXGen, sizeYGen, sizeZGen][sizeAxisPerm[0]],

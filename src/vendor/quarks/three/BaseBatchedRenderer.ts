@@ -64,6 +64,12 @@ export interface VFXBatchSettings {
      * @see {@link https://github.com/mrdoob/three.js/blob/master/src/core/Layers.js | Source}
      */
     layers: Layers;
+    /**
+     * r79 / P2-8：StretchedBillBoard 的渲染判速口径。true = 该系统发射初速全 0，
+     * 长轴固定按「零速分支（本地 -Z）」处理，不吃 velocityOL 叠加出来的速度
+     * （Unity QuadProbe 实证：holy idx4 velocityOL 使速度 0.011，Unity 仍画零速 quad）。
+     */
+    stretchZeroSpeed?: boolean;
 }
 
 /**
@@ -142,6 +148,9 @@ export abstract class BaseBatchedRenderer extends Object3D {
             a.softNearFade === b.softNearFade &&
             a.uTileCount === b.uTileCount &&
             a.vTileCount === b.vTileCount &&
+            // r79 / P2-8：判速口径是每个系统各自的 uniform，口径不同的系统绝不能并批，
+            // 否则后一个系统的 uStretchZeroSpeed 会覆盖前一个（同 uberfx 签名那条注释）。
+            (a.stretchZeroSpeed ?? false) === (b.stretchZeroSpeed ?? false) &&
             a.instancingGeometry === b.instancingGeometry &&
             a.renderOrder === b.renderOrder &&
             a.layers.mask === b.layers.mask

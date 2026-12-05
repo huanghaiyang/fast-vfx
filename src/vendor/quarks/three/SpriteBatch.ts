@@ -212,17 +212,18 @@ export class SpriteBatch extends BaseSpriteBatch {
             if (!legacyZeroSpeedStretch) {
                 defines['ZERO_SPEED_STRETCH'] = '';
             }
-            // r79 / P2-8 实验开关：零速（速度≈0）时不再沿世界 -Z 拉长，改为居中方形 quad（边长 size.x）。
-// Unity 真值（holy idx4，cam46）是居中方形小斑；我方当前把 20.34 的长度轴沿 +Z 堆成朝相机的
-// edge-on 斜楔（bbox 0.315×0.448、质心出画）。但「Unity 的方形 quad 到底多大」尚未用
-// quad 剪影探针量到（见 ROADMAP §8.r79 下一步），故**默认关闭**，仅在显式 ?zeroSpeedQuad=1
-// 时注入：默认渲染与 r78 逐像素一致，不构成回归面。
-            const zeroSpeedQuad =
+            // r79 / P2-8 本体：渲染判速只认「发射初速」。Unity StretchedBillBoard 的长轴不是拿
+            // quarks 的积分速度（含 Velocity-over-Lifetime 叠加）算的 —— QuadProbe 实证 holy idx4
+            // velocityOL 让速度到 0.011，Unity 仍画零速 quad（长轴本地 -Z、长 20.342）。若继续吃
+            // 积分速度，长轴会翻成 +Z（朝相机）并把 20.34 长度怼到近裁面，整层炸成出画斜楔。
+            // stretchZeroSpeed 由 quarksBridge 按 startSpeed 是否全 0 下发（见 ParticleSystem.ts）。
+            // 回退：?legacyStretchVelocity=1 一律按 0 装配，shader 退回「只看 vlength」的老行为。
+            const legacyStretchVelocity =
                 typeof location !== 'undefined' &&
-                /(?:^|[?&])zeroSpeedQuad=1(?:[&#]|$)/.test(location.search);
-            if (zeroSpeedQuad) {
-                defines['ZERO_SPEED_QUAD'] = '';
-            }
+                /(?:^|[?&])legacyStretchVelocity=1(?:[&#]|$)/.test(location.search);
+            uniforms['uStretchZeroSpeed'] = new Uniform(
+                !legacyStretchVelocity && (this.settings as any).stretchZeroSpeed ? 1 : 0
+            );
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,

@@ -35,6 +35,17 @@ uniform float speedFactor;
 // 预处理裁掉下面整段，shader 退化为 r55 及之前的 vendor 原版，A/B 逐像素吻合。
 #define ZERO_SPEED_EPS 1e-4
 
+// r79 / P2-8 本体：Unity 的 StretchedBillBoard 长轴只认「发射初速（startSpeed）」，
+// **不认 Velocity over Lifetime 叠加出来的速度**。实证（holy idx4，cam46）：
+//   Unity QuadProbe vel=(0,0,0)、quad 长轴恰好世界 -Z、长 20.342（= sizeY×lengthScale）、
+//   四角 z 全部在为粒子后方；我方 velocityOL（z: constant 0 / max 0.11）把速度抬到 0.011，
+//   越过 EPS 后长轴翻成 +Z（朝相机）、20.34 长度顶到近裁面 → bbox 0.315×0.448、质心出画。
+//   把渲染判速钉在 startSpeed 上（本层全 0）后，同机位同刻七项指标落到 Unity 区间：
+//   cover 0.0147（U 0.0117–0.0145）/ bbox 0.131×0.146（U 0.115×0.136）/ peak 0.3490（U 0.3490）。
+// uStretchZeroSpeed 由 SpriteBatch 按系统 startSpeed 装配（1 = 渲染侧按零速处理），
+// ?legacyStretchVelocity=1 时为 0，回到 r78 之前「吃积分速度」的行为。
+uniform float uStretchZeroSpeed;
+
 // Unity 方向（非零速）或本地 -Z 方向（零速）统一入口：
 //   - longAxis: 拉伸方向（屏幕空间视图方向）
 //   - 长度 = size.y * lengthFactor（lengthScale 带符号，负值镜像方向）
@@ -64,16 +75,8 @@ void main() {
     float vlength = length(viewVelocity);
 #ifdef ZERO_SPEED_STRETCH
     // r56 Unity 语义：速度只定方向，长度 = size * lengthScale
-    if (vlength < ZERO_SPEED_EPS) {
-#ifdef ZERO_SPEED_QUAD
-        // r79 / P2-8 实验分支（默认关闭，?zeroSpeedQuad=1 才注入）：
-        // Unity 真值（holy idx4，cam46）此处是居中方形小斑；旧实现把 20.34 的长度堆成 edge-on
-        // 斜楔 —— 实测 bbox 0.315×0.448、质心 (111,754) 出画。此分支改为边长 size.x 的居中 quad，
-        // 待 quad 剪影探针量出 Unity 真实边长后再定默认值（见 ROADMAP §8.r79 下一步）。
-        mvPosition.xy += position.xy * size.x;
-#else
+    if (uStretchZeroSpeed > 0.5 || vlength < ZERO_SPEED_EPS) {
         applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
-#endif
     } else {
         vec3 longAxisWorld = normalize(velocity.xyz);
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);
@@ -88,16 +91,8 @@ void main() {
     float vlength = length(viewVelocity); 
 #ifdef ZERO_SPEED_STRETCH
     // r56 Unity 语义：速度只定方向，长度 = size * lengthScale
-    if (vlength < ZERO_SPEED_EPS) {
-#ifdef ZERO_SPEED_QUAD
-        // r79 / P2-8 实验分支（默认关闭，?zeroSpeedQuad=1 才注入）：
-        // Unity 真值（holy idx4，cam46）此处是居中方形小斑；旧实现把 20.34 的长度堆成 edge-on
-        // 斜楔 —— 实测 bbox 0.315×0.448、质心 (111,754) 出画。此分支改为边长 size.x 的居中 quad，
-        // 待 quad 剪影探针量出 Unity 真实边长后再定默认值（见 ROADMAP §8.r79 下一步）。
-        mvPosition.xy += position.xy * size.x;
-#else
+    if (uStretchZeroSpeed > 0.5 || vlength < ZERO_SPEED_EPS) {
         applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
-#endif
     } else {
         vec3 longAxisWorld = normalize(velocity.xyz);
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);

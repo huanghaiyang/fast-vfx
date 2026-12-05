@@ -15,6 +15,8 @@ export interface StoredBatchSettings {
     renderMode: RenderMode;
     renderOrder: number;
     layers: Layers;
+    /** r79 / P2-8：StretchedBillBoard 渲染判速口径（true = 发射初速全 0，固定零速分支）。 */
+    stretchZeroSpeed?: boolean;
 }
 /**
  * Enum representing the render modes for particles.
@@ -76,6 +78,9 @@ export abstract class VFXBatch extends Mesh {
             softParticles: settings.softParticles,
             softNearFade: settings.softNearFade,
             softFarFade: settings.softFarFade,
+            // r79 / P2-8：判速口径必须随 settings 一起存下来 —— SpriteBatch 建材质时读的是
+            // this.settings（StoredBatchSettings），漏这一行会让 uStretchZeroSpeed 恒 0。
+            stretchZeroSpeed: settings.stretchZeroSpeed,
             layers: layers,
         };
         this.frustumCulled = false;
