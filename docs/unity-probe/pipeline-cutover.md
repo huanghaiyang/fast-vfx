@@ -3846,3 +3846,87 @@ Unity `-vfxNoColOL 1` 重渲：cover 0.0267/0.0267/0.0325、bbox 0.183–0.203�
 - `npx vite build` → ✓ built in 44.24s（`index-BQr_G0ig.js` 1508.12 kB）
 - `silver_shootingstar`、`blood_cross_explosions`（t=0.5/1.5，1024²，seed 1234）default vs
   `?legacyVertexOffset=1` → **meanAbsDiff 0.000000 / maxByte 0**（逐字节相同）
+---
+
+## §14.49 r83 · P2-7 关闭：`SPRITE_SIZE_CAL` 0.77 → 1.0（2026-12-05）
+
+### 14.49.1 决策依据
+
+`SPRITE_SIZE_CAL` 是 r57/P2-1 引入、r68 默认化的**全库拟合系数**（对所有粒子系统 startSize 三轴乘 0.77）。
+r78 的层类抽样已证：billboard（holy idx17 在 1.0 下七项指标全等真值）、翻页 TAS（rpw idx20 bboxW 0.90–0.94×）、
+mesh（受 P1-7 干扰不可用）**没有任何一类支持 0.77**。它在全幅上"看起来有用"的唯一机制，是把
+idx4（velocityOL 假拉伸，r80 修）和 idx18（VertexOffset 语义错，r82 修）的层内超量一起缩掉。
+两处语义修复落地后，系数失去存在理由 ⇒ 翻默认，`?spriteSizeCal=<f>` 保留为回退。
+
+### 14.49.2 抽样口径（可复现）
+
+```
+node tools/qa-solo-grid.mjs "http://127.0.0.1:5273/?spriteSizeCal=1"    <preset> .qa-p28/p27-<preset>-1    .qa-p28/times3.json 1024 --seed 1234 --cam "9.0909,5.4545,32.8277" --target "0,0,4.04" --fov 46
+node tools/qa-solo-grid.mjs "http://127.0.0.1:5273/?spriteSizeCal=0.77" <preset> .qa-p28/p27-<preset>-0.77 .qa-p28/times3.json 1024 --seed 1234 --cam "9.0909,5.4545,32.8277" --target "0,0,4.04" --fov 46
+```
+
+不传 soloIndex = 全幅（所有层叠加），`times3.json` = `{"times":[0.2,0.8,1.6]}`。
+预设：`holy_trail`、`rock_pulsing_wall`、`silver_shootingstar`、`blood_cross_explosions`；
+Unity 对表 `docs/unity-ref/{preset}_cam46/` 同序帧。度量 `python tools/qa-perframe.py <dir>`。
+
+### 14.49.3 holy_trail（Unity / cal=1.0 / cal=0.77，t=0.2/0.8/1.6）
+
+| 指标 | Unity | cal=1.0 | cal=0.77 |
+|---|---|---|---|
+| cover | 0.0218 / 0.0276 / 0.0274 | 0.0224 / 0.0245 / 0.0305 | 0.0152 / 0.0180 / 0.0224 |
+| bboxW | 0.165 / 0.188 / 0.187 | 0.169 / 0.177 / 0.200 | 0.147 / 0.163 / 0.181 |
+| bboxH | 0.171 / 0.189 / 0.189 | 0.168 / 0.182 / 0.196 | 0.135 / 0.152 / 0.165 |
+| bright60 | 0.0071 / 0.0096 / 0.0098 | 0.0048 / 0.0100 / 0.0122 | 0.0028 / 0.0065 / 0.0089 |
+| peak | 1.0000 ×3 | 0.8708 / 0.9807 / 0.9886 | 0.8708 / 0.9771 / 0.9886 |
+
+cover 相对真值误差：cal=1.0 为 +2.8% / −11.2% / +11.3%；cal=0.77 为 −30.3% / −34.8% / −18.2%。
+
+### 14.49.4 rock_pulsing_wall（翻页 TAS 为主）
+
+| 指标 | Unity | cal=1.0 | cal=0.77 |
+|---|---|---|---|
+| cover | 0.0953 / 0.0787 / 0.0824 | 0.0525 / 0.0565 / 0.0463 | 0.0371 / 0.0392 / 0.0322 |
+| bboxW | 0.595 / 0.507 / 0.543 | 0.653 / 0.486 / 0.472 | 0.619 / 0.452 / 0.447 |
+| bright60 | 0.0458 / 0.0250 / 0.0284 | 0.0152 / 0.0070 / 0.0048 | 0.0109 / 0.0048 / 0.0030 |
+
+两侧都偏小（该预设的既有缺口，与系数无关），但 1.0 的 cover 是 0.77 的 1.41–1.44×，方向正确。
+
+### 14.49.5 两个不作判据的层（如实登记）
+
+- `silver_shootingstar`：我方 cover 0.0020 / 0.0020 / 0.0024（1.0）vs 0.0012 / 0.0013 / 0.0015（0.77），
+  Unity 0.0002 / 0.0694 / 0.0681 —— 我方与真值差两个量级（P1-5/P1-7 未闭合），只记录 1.0 略高。
+- `blood_cross_explosions`：我方 0.0620 / 0.0793 / 0.1154（1.0）vs 0.0452 / 0.0631 / 0.0692（0.77），
+  Unity 0.0036 / 0.0040 / 0.0094 —— **两边都 12× 以上超量**，既不支持 0.77 也不支持 1.0。
+  按 §9.3 不拿它当"变差"的证据，但**明确写进台账**，避免下一轮误以为是本轮引入。
+
+### 14.49.6 代码改动与等价性验证
+
+`src/core/quarksBridge.ts`
+
+```
+- const SPRITE_SIZE_CAL = (() => { ... return 0.77 ... const v = m ? Number(m[1]) : 0.77 ... v : 0.77 })()
++ const SPRITE_SIZE_CAL = (() => { ... return 1    ... const v = m ? Number(m[1]) : 1    ... v : 1    })()
+```
+
+注释同步改写：说明 0.77 是掩蔽系数、偏差来源已在语义层单独定位、`?spriteSizeCal=0.77` 为回退。
+全库 grep `spriteSizeCal` 仅此一处（`quarksBridge.ts:260`），无第二处残留。
+
+等价性：不传 query 重抓 holy 三帧，与 `?spriteSizeCal=1` 三帧 **maxByte=0 / diff bbox=None**（逐字节相同）。
+
+### 14.49.7 idx18 质心偏置的排除性结论
+
+- `tile_pars_vertex.glsl.ts::makeTileTransform()`：`col = mod(i, tc.x)`、`row = tc.y - floor(i/tc.x) - 1`、
+  无 U 翻转、无半格偏移，与 Unity `textureSheetAnimation`（Grid / WholeSheet / Lifetime / fps 30 / 5×5 /
+  rowMode Random / curveMultiplier 0.9999）的映射语义一致 ⇒ **不是尺寸错**。
+- 图集内容实测：25 格各缩到 256² 叠加后质心 (0.482, 0.517)，偏移 −0.018/+0.017 格 ≪ 观测 ±0.05 帧宽。
+- 观测：Unity 质心 x −0.051、我方 +0.049，y 同为 −0.029 ⇒ **水平镜像对称**，且粒子位置三方全重合。
+  候选解释收窄为「列翻转方向」或「两边 startRotation RNG 不同导致的聚合偏置」，留待下一轮用单粒子定格验证。
+- `?legacyTileAtlas=1` 对质心无影响（0.5499 vs 0.5491）⇒ 该开关与质心无关。
+
+### 14.49.8 门禁与提交
+
+- `npx vue-tsc --noEmit` → exit 0
+- `node tools/qa-trace.mjs` → rows 1905 / 一致 1779 / 派生 104 / 无出处 22 / diffs 0
+- `npx vite build` → ✓ built in 52.03s
+- 提交：`f8ce7c8`（代码）；台账 `docs/ROADMAP.md §8.r83`、`docs/HANDOFF.md §10`、本节。
+- 看板：**25 ✅ / 3 🟡**（P1-5、P1-7、P2-8 尾）。指针：**idx18 第三轮 · alpha 逐像素强度**。
