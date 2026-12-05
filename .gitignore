@@ -94,3 +94,12 @@ tmp-*.ps1
 
 tmp-round*/
 tmp-after*/
+
+# research 仓库（贴袋中间产物，独立 git 仓库）
+fast-vfx-research/
+
+# 本地一次性探针脚本（不在 tools/ 里）
+fvx-*.mjs
+fvx-*.py
+_split-*.txt
+_move-*.txt
