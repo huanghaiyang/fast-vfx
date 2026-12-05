@@ -3353,3 +3353,91 @@ unity-api holy_buff_crystals_aoe: Flecks_Goopy_Alpha desat=1 rampOn=false
 - `ROADMAP.md` P3-1 状态 → `🟡 部分完成（r61）`，缺口 36 移至剩余清单外
 - `HANDOFF.md` 缺口表 36 → ✅ 已解决
 - 本文件 §14.40.4 追加「r61 已解决」、新增 §14.41
+
+## §14.42 r76 · P1-4 闭合：idx17 整数秒 `state A / state B` 是「可见粒子数 1 vs 2」
+
+### 真值（先复核「二值态是不是噪声」）
+
+P5-7 已把 Unity 批渲的 `useAutoRandomSeed=false / randomSeed=1234` 锁死。重渲
+`-vfxSoloIndex 17 -vfxTimes <200ms 网格>` → `docs/unity-ref/holy_trail_solo_seedcheck/`：
+30 帧仍**只有 2 个不同哈希**（20 + 10），且 state A 与 r50 的 `holy_trail_solo_grid200` 帧
+**逐字节相同**（A 是确定态，B 随 URP pass 微差漂 0.5 KB）。⇒ 二值态是真值，不是随机。
+
+`VFXBatchRenderer.DumpParticles -vfxOnly Holy_Trail`（`docs/unity-probe/particles-holy-seedcheck/`）：
+
+```
+idx17 FuzzAdd_Soft  duration=1  looping=True  rateOverTime=0  maxParticles=2
+  burst(t=0, count=1, cycles=1)   startLifetime=2   startSize=9.34
+  colorOL alphaKeys = 0→0, 0.098238→1, 0.968566→1, 1→0
+  t=0.2 .. 1.0 : count=1  alive=1   ← state A
+  t=1.2 .. 1.8 : count=2  alive=2   ← state B
+  t=2,3,4,5,6   : count=2  alive=1  colorMean.a=0.5  ← state A
+```
+
+机制：`duration=1` + `looping` ⇒ 每秒整点再发一颗 burst@0。整数秒时**新粒子 u=0（alpha 0）+
+老粒子到寿命上限（alpha 0）**，只剩「1 秒前那颗」可见；非整数秒两颗都亮。
+`count=2 / alive=1 / a=0.5` 与 solo 图 A 态一一对应 —— 真值侧没有「周期态」这种玄学，就是粒子数。
+
+### Web 取证（新增 `tools/qa-solo-grid.mjs`）
+
+绝对时间表（与 `-vfxTimes` 共用 `times.json`）+ 按下标 solo（同名层也能单独抓）+ 逐帧粒子快照
+（`age/life/size/color`，即 Unity `DumpParticles` 的对端；`count` 只数 `[0,particleNum)` 有效段）。
+
+- `t=3.0`：ages `1.9667 / 0.9667`，两颗全亮 —— Unity 是 `1.0 / 0`；
+- `t=2.2`：新生粒子 `alpha 0.679` —— Unity `1.0`。
+
+### 根因（两处，都在 seek 路径）
+
+1. **burst 晚一个步长出生**：`seekQuarks` 步长 `1/30`，上游 wrap 判据是
+   `emissionState.time > duration`，而 `time += delta` 在 `emit()` 末尾 ⇒ 到 `1.000s` 这一步不 wrap，
+   下一个步长才 wrap ⇒ burst@0 在 clock `1.0333` 出生。Unity 在 duration 整倍数处精确 restart burst。
+2. **落点帧颜色沿用上一步年龄**：`update()` 先跑 behaviors、末尾才 `age += delta` ⇒ 定位到 t 的那帧
+   颜色对应 `t - 1/30`；`age == life` 的将死粒子因此仍以 0.53 alpha 参与绘制（Unity 该刻已 alpha 0）。
+
+### 改动
+
+| 文件 | 作用 |
+|------|------|
+| `src/vendor/quarks/three/ParticleSystem.ts` | 新增 `wrapEmissionAtBoundary()`：落在 duration 整倍数时把时钟塞到 `duration+1e-6` 交给 `emit()` 自己的 wrap 分支，并按 `time≈0` 重发 burst@0；新增 `settleAgeState()`：`delta=0` 重跑 `ColorOverLife`/`SizeOverLife`（纯年龄函数）→ 颜色对应精确年龄，`age>=life` 置 `alpha=0` |
+| `src/core/engine.ts` | `seekQuarks` 在 emission 循环边界处**分段步进**（`nextLoopBoundary`），到点 `fireLoopBoundaries`，循环末尾 `settleAgeState`；`EngineState.exactSeek` 开关 |
+| `src/core/store.ts` | `exactSeek`：默认 `true`，`?seek=legacy` 回退（A/B 用） |
+
+影响面：`seek → renderFrame → PNG 序列导出` 全部经过，**预览与成片同步修正**；播放推进
+（`stepEmitters → stepQuarks(update)`）未改动。
+
+### A/B（solo 30 帧，同机位 9.0909,5.4545,32.8277 → 0,0,4.04 / fov46 / seed 1234）
+
+| 指标 | legacy | exact（r76） | Unity |
+|---|---|---|---|
+| state 判错帧 | 4（t=3/4/5/6） | **0** | — |
+| 与真值不符帧（含程度差） | 10/30 | **6/30** | — |
+| 整数秒 peak | 0.3515（B，错） | **0.1886** | 0.18893 |
+| 非整数秒 peak | 0.3515 | **0.3515** | 0.35145 |
+| 新生帧（t=1.2 类）peak | 0.3024 | **0.3318** | 0.35145 |
+| 首帧 t=0.2 peak | 0.1637 | 0.1637 | 0.18893 |
+
+回归抽查：vortex 9 帧 exact vs legacy **全指标逐位相同**（非循环/无边界 ⇒ 零影响）；
+holy_buff 6 帧差异 ≤3.6%（该 preset 真值帧受机位差主导，不作判据，只证不出炸）。
+
+### 残余（→ P1-8）
+
+`u≈0.1` 区间：t=0.2 单粒子 `-13%`、各新生帧 `-5.6%`；逐帧 `size` 恒 7.192 而 Unity `startSize 9.34`。
+`alpha` 已排除（`settleAgeState` 后实测 1.0）。下一嫌疑＝`sizeOL`（Unity `keys [[0,0,0],[1,1,1]]` +
+`curveMultiplier 1`）是否被 `size3D=false` 旁路 —— 先拿 `.mat`/inspector 判据，**不动 alpha 链**。
+
+### 门禁
+
+`vue-tsc` exit 0 / `qa-trace` 1905 rows `diffs 0` / `vite build` ✓223 modules。
+
+### 台账
+
+- `ROADMAP.md`：口径日期 r76 / P1-4 ✅ / 新登记 P1-8 / §4 看板 23-2-0 / §5 指针 → P1-8 / §8.r76
+- `HANDOFF.md`：口径日期 / §3 台账 / §10
+- 本文件：新增 §14.42
+
+### 回归（补测，r76 收尾）
+`?seek=legacy` vs 产品路径，8 帧均匀时刻（0.625..5.0，1024²）：
+`embers` 八帧七指标**逐项相同**（仅 bboxH 0.956/0.956、cover 0.0014 同级），
+`simple_flames` 仅 `_02` bboxH 0.848→0.854、`_06` cover 0.7145→0.7146，
+即非 holy 系 preset 的像素影响 ≈0；结合 vortex 9 帧逐位相同，判定 `exactSeek` 是
+「只在整数秒/循环边界处改变结果」的收窄修复，非全局重标定。

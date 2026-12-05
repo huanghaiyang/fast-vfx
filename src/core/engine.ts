@@ -63,6 +63,11 @@ export interface EngineState {
   showPaths?: boolean
   /** 粒子渲染后端：true = three.quarks（Unity 语义），false = 旧自研渲染 */
   useQuarks?: boolean
+  /**
+   * 时间轴定位口径：true（默认）= 落点帧按精确时间点对齐（循环边界精确 wrap + 年龄→颜色重算），
+   * false = 旧的 1/30 粗步进口径。`?seek=legacy` 回退，仅用于 A/B 对照。
+   */
+  exactSeek?: boolean
 }
 
 export interface EngineCallbacks {
@@ -885,15 +890,50 @@ export class FXEngine {
       any = true
     }
     if (!any) return
+    // r76：落点帧按「精确时间点」对齐（?seek=legacy 回退到旧的粗步进口径做 A/B）
+    const exact = this.state.exactSeek !== false
     const step = 1 / 30
     let t = 0
     while (t < time - 1e-6) {
-      const d = Math.min(step, time - t)
+      let d = Math.min(step, time - t)
+      // 不跨越 emission 循环边界：越过去会让 burst 晚一个步长出生（见 wrapEmissionAtBoundary）
+      if (exact) {
+        const b = this.nextLoopBoundary(t, d)
+        if (b > t + 1e-6) d = Math.min(d, b - t)
+      }
       this.applyDelays(t + d)
       this.stepQuarks(d)
       t += d
+      if (exact) this.fireLoopBoundaries(t)
     }
+    if (exact) for (const rt of this.runtimes.values()) (rt.qs as any)?.settleAgeState?.()
     this.qsClock = time
+  }
+
+  /** 下一次 emission 循环边界（各系统 duration 整倍数的最小值），落在 [from, from+window] 内才返回 */
+  private nextLoopBoundary(from: number, window: number): number {
+    let best = Infinity
+    for (const rt of this.runtimes.values()) {
+      const qs: any = rt.qs
+      const dur = Number(qs?.duration) || 0
+      if (!qs?.looping || dur <= 1e-6) continue
+      const k = Math.floor(from / dur + 1e-9) + 1
+      const b = k * dur
+      if (b <= from + 1e-6) continue
+      if (b - from <= window + 1e-6) best = Math.min(best, b)
+    }
+    return best === Infinity ? -1 : best
+  }
+
+  /** 落点正好踩在循环边界上：立刻 wrap 并重发 burst@0（Unity 在 duration 整倍数处精确 restart） */
+  private fireLoopBoundaries(t: number) {
+    for (const rt of this.runtimes.values()) {
+      const qs: any = rt.qs
+      const dur = Number(qs?.duration) || 0
+      if (!qs?.looping || dur <= 1e-6) continue
+      if (Math.abs(t / dur - Math.round(t / dur)) > 1e-5) continue
+      qs.wrapEmissionAtBoundary?.()
+    }
   }
 
   private resetEmitters() {

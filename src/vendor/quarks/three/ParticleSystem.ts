@@ -1095,6 +1095,58 @@ export class ParticleSystem implements IParticleSystem {
     }
 
     /**
+     * FastVFX `seek` 专用：落点正好落在 emission 循环边界（duration 整倍数）时，把这次 wrap
+     * 立刻执行掉。
+     *
+     * 上游 quarks 的 wrap 判据是 `emissionState.time > duration`，而 `time += delta` 在 emit 末尾，
+     * 于是「刚好 1.000s」这一步不会 wrap，要等下一个步长才 wrap —— burst(time=0) 因此晚 1/30s 出生。
+     * Unity 的 emission 循环在 duration 整倍数处精确 restart burst：holy_trail idx17（duration=1、
+     * burst@0 每秒一发、life=2、maxParticles=2）在 t=1..6 整数秒的真值是「新粒子刚出生（色标
+     * u=0 端 alpha=0）、老粒子已到年龄上限」，晚一步就会把整数秒画成「两颗粒子都亮」的态。
+     *
+     * 只在时间轴定位时调用；播放路径仍是上游的逐步推进，不受影响。
+     */
+    public wrapEmissionAtBoundary(eps = 1e-4): boolean {
+        if (this.paused || !this.looping || !(this.duration > 0)) return false;
+        const st = this.emissionState;
+        const mod = ((st.time % this.duration) + this.duration) % this.duration;
+        if (Math.abs(mod) > eps && Math.abs(mod - this.duration) > eps) return false;
+        // 塞到 duration 之后一点点，让 emit 自己的 wrap 分支（减 duration、burstIndex 归零、
+        // behavior.reset）照常执行，再按 time≈0 重发 burst(time=0) 的粒子。
+        st.time = this.duration + 1e-6;
+        this.emit(0, st, this.emitter.matrixWorld as unknown as Matrix4);
+        return true;
+    }
+
+    /**
+     * FastVFX `seek` 专用：把落点帧的「年龄 → 颜色/尺寸」对齐到精确年龄。
+     *
+     * update() 是先跑 behaviors、末尾才 `age += delta`，所以定位到 t 的那一帧颜色对应的是
+     * t 减一个步长的年龄。holy_trail idx17 的色标在 u=0.098 就到满亮，滞后一步会让 u=0.1 的
+     * 粒子只有 0.848 而不是 1.0（该帧峰值 0.3024 vs 真值 0.3515）。
+     *
+     * 同时把 `age >= lifetime` 的粒子 alpha 清零：Unity 在年龄到达 lifetime 的这一帧粒子已处于
+     * 死亡态（DumpParticles 里 count 仍含它但 alpha=0、solo 渲染不可见），而 quarks 要等到下一次
+     * update 才把它移出数组，否则整数秒会多画一颗将死粒子。
+     */
+    public settleAgeState(eps = 1e-6): void {
+        for (let i = 0; i < this.particleNum; i++) {
+            const particle = this.particles[i];
+            if (particle.died) continue;
+            if (particle.life > 0 && particle.age >= particle.life - eps) {
+                particle.color.w = 0;
+                continue;
+            }
+            for (let j = 0; j < this.behaviors.length; j++) {
+                const type = this.behaviors[j].type;
+                if (type === 'ColorOverLife' || type === 'SizeOverLife') {
+                    this.behaviors[j].update(particle, 0);
+                }
+            }
+        }
+    }
+
+    /**
      * Emit particles
      * @param delta the duration of the frame
      * @param emissionState the state of the emission

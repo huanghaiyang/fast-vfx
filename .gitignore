@@ -90,6 +90,7 @@ docs/matprobe*.json
 
 # 临时目录
 tmp-*/
+.qa-*/
 tmp-*.ps1
 
 tmp-round*/

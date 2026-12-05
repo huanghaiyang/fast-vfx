@@ -40,6 +40,11 @@ export const S = reactive({
   useQuarks: !(
     typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('backend') === 'native'
+  ),
+  /** 时间轴定位：落点帧按精确时间点对齐（循环边界精确 wrap + 颜色按精确年龄重算）；?seek=legacy 回退 */
+  exactSeek: !(
+    typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('seek') === 'legacy'
   )
 })
 

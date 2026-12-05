@@ -1,6 +1,6 @@
 # FastVFX · Unity 语义复刻研发 Roadmap
 
-口径日期：**2026-11-30（r60 · P3-1 子项：`_USERAMP` 三色带接通，🟡 部分完成，指针保留 P3-1）**
+口径日期：**2026-12-05（r76 · P1-4：idx17 整数秒 state A/B 相位闭合，✅ 完成；新登记 P1-8 残余）**
 权威来源：`docs/HANDOFF.md` §8 缺口表 / §10 下一步、`docs/unity-probe/pipeline-cutover.md` §14.20–§14.38、
 `docs/unity-semantics-map.md`（字段级明细）、`docs/unity-trace-csb.md`、当前 `src/` 代码与 `tools/` 探针。
 
@@ -131,10 +131,11 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | **P1-1** | idx17 `FuzzAdd_Soft` 幅度逐层归因：判 `Default-Particle` alpha / `_USESOFTALPHA` fade / size / detailNoise 口径 | 实现不完全 | ~~P0-1~~ / **P5-5 ✅ 已补** | ✅ Unity 200ms solo 30 帧 | 逐时刻 solo 七指标 + 200ms 同刻 A/B；`core mean` 从 Unity 的 0.56~0.83 倍收敛；早期 3 时刻 `maskMean` 分项不恶化 | 缺口 29 / `docs/unity-ref/holy_trail_solo_grid200/idx17_FuzzAdd_Soft/`（30 帧）；Unity `coverMean 0.02383 / peakMax 0.35145 / bboxWMax 0.18164` | ✅ **完成（2026-11-29 r51，见 §8）**：根因＝`createImageBitmap` 默认 `premultiplyAlpha:'default'` 把灰度图 RGB 预乘 A；`textures.ts` 改 `'none'` + `?legacyBitmapPremul=1`；solo `meanIoU 0.6597→0.9172`、`meanAbsDLum 0.00082→0.00025`、`oursMeanLum 0.02177→0.02262`（U 0.02252）、26/30 改善；全幅 `meanIoU 0.7756→0.8908`、24/30 改善；A/B legacy 30/30 逐位吻合；**残余见 P1-4** |
 | **P1-2** | `silver_shootingstar` 逐层闭合：idx6 `Uber Cubemap` 颜色/alpha 链、idx10 尺寸面积、idx12 亮度面积（旧账 `.2760 vs .0223` 是 **r43 旧 8 帧均值/相位口径**，r45~r48 四次全库级修正后已作废，按 P0-1 标废） | 实现不完全 | P1-1 结论（同一口径链） | ✅ Unity 200ms 全幅 + idx6/10/12 solo 已补 | 逐时刻 solo 同刻比对；**idx10 尺寸/面积收敛到 Unity**（见 §8 r52）；idx6 / idx12 分别转 P3-1 / P1-5 | §14.29 / §14.30 / §14.32；`docs/unity-ref/silver_shootingstar_solo_grid200/`（120 帧） | 🟡 **部分完成（r52，见 §8）**：本轮只闭合 **idx10**（根因＝`StarFlare_1` 源 A 恒为 255、Unity `alphaIsTransparency` 有效 alpha 来自 RGB 灰度；`textures.ts` 加运行时派生 + `?legacyAlphaFromGray=1`）。200ms：idx10 `meanAbsDLum 0.03526→0.00185`、`worstScore 1.09405→0.15082`、`meanIoU 0.5867→0.6831`、`oursMeanLum 0.07487→0.04043`(U 0.03961)、`cover 2.617→0.882`、`bboxW 1.617→0.975`、`bboxH 1.629→1.001`、20/30 改善 0 变差；A/B legacy **4 组 × 30/30 逐位吻合**；门禁全绿。**整体未闭合**：idx6 青色硬边方块 0/30 变化（→ **P3-1**）、idx12 亮带 15 改善/15 变差且量级 16× 未动（→ **P1-5**）、full 空帧错配 17 ticks 未动 |
 | **P1-3** | 早期 3 时刻（t=0.2/0.4/0.6）`score` 中 `0.5·|maskMean差|` 分项偏离 | 实现不完全 | P1-1 | 否 | 软粒子亮度时间曲线与 Unity 逐时刻对齐；三时刻 `score` 不再变差且 `dLum`/`dCover` 不退 | §14.27.5 / +0.00193 / +0.00466 / +0.01652 | 🟢 **r51 顺带收敛（未单独立项验收）**：early-3 `maskMean` 比值 `0.901/0.968/0.968 → 0.925/1.005/1.005`，`dLum`/`dCover` 同步改善；见 §8 |
-| **P1-4** | idx17 整数秒 `state A / state B` 相位漂移：Unity 在 t=1..6 整数秒为 state A（`peak 0.18893` / `bboxW 0.15918`），Web 在 t≥3.0 整数秒仍保持 state B（`peak 0.35145`） | 实现不完全 / 时序相位 | **P5-7 决策**（先排除 Unity 随机种子口径）+ Unity 侧周期态真值 | **是** | 逐时刻同刻 `peak` / `bboxW` / `cover` 与 Unity 周期态一致；4 个整数秒时刻 `score` 不再被拉大 | r51 发现：`tmp-r51/r51fix-tick-attribution.txt`；solo 4/30、全幅 6/30 变差时刻**全部**落在 Unity state A；t=1.0/2.0 Web 同为 state A 时 `score=0.00020` | 🟡 **待判据（P5-7 决策后复核，见 §7.6 / §8）** |
+| **P1-4** | idx17 整数秒 `state A / state B` 相位漂移：Unity 在 t=1..6 整数秒为 state A（`peak 0.18893` / `bboxW 0.15918`），Web 在 t≥3.0 整数秒仍保持 state B（`peak 0.35145`） | 实现不完全 / 时序相位 | ~~P5-7~~ ✅ / ~~Unity 周期态真值~~ ✅ | ✅ Unity 200ms solo 30 帧 | 逐时刻同刻 `peak` / `bboxW` / `cover` 与 Unity 周期态一致；4 个整数秒时刻 `score` 不再被拉大 | r51 发现：`tmp-r51/r51fix-tick-attribution.txt`；solo 4/30、全幅 6/30 变差时刻**全部**落在 Unity state A；t=1.0/2.0 Web 同为 state A 时 `score=0.00020` | ✅ **完成（2026-12-05 r76，见 §8）**：真值复核 + `DumpParticles` 粒子级真值坐实「state A/B=可见粒子数 1/2」，根因＝(1) quarks 循环 wrap 判据 `time > duration` 在 emit 末尾自增 ⇒ burst 晚 1/30s 出生；(2) `update()` 先跑 behaviors 后 `age += delta` ⇒ 落点帧颜色沿用上一步年龄、将死粒子仍亮 0.53。修法＝`wrapEmissionAtBoundary()` + `settleAgeState()` + `seekQuarks` 在 duration 整倍数处分段，`?seek=legacy` 回退。solo 30 帧：**state 错 4→0**、变差帧 10→6，整数秒 A 0.1886（U 0.18893）/ 非整数秒 B 0.3515（U 0.35145）；残余 u≈0.1 区间 → 新登记 **P1-8** |
 | **P1-5** | silver **idx12 `Clair_Coaster_Offset` 亮度/面积**：Unity＝暗细线圈（`coverMean 0.00834` / `bboxWMean 0.32874` / `cyanPx 1411`），我方＝明亮白色宽带（`coverMean 0.13620` / `bboxWMean 0.82311` / `cyanPx 0`），`O/U cover 16.3×`、`bboxW 2.5×`、`meanLum 3.3×` | 实现不完全 | P1-2 的 idx10 已闭合（排除贴图 alpha 通用链） | ✅ Unity 200ms solo 30 帧已备 | 逐层定位亮度乘子 / 颜色通道 / 尺寸链真值；`cyanPx` 不再恒 0；200ms A/B 无变差 | r52 发现：`tmp-r52/silver/summary-r52fix-product.txt`、`ab-verify.txt`（idx12 15 改善 / 15 变差、`mean(dScore)=-0.00107`，r52 修复对它**无语义作用**）；视觉＝亮白带 vs 暗细线圈 | 🟡 **部分完成（r53，见 §8）**：三轮 A/B 坐实尺寸链＝`meshBounds` 运行时真值几何被 `transformedMesh` 的 `pivot.z=0` 硬编码 + `(pivot-0.5)` 三轴平移 + `lengthScale=2` 重复计数；`alignedToUnityBounds()` + `?legacyMeshLocalBounds=1` 最小修复。200ms idx12 30/30 改善 0 变差、`meanDiffPx 187883→55678`、`meanAbsDLum 0.05292→0.01642`、`worstScore 1.515→0.698`、`cover 16.328×→4.399×`、`bboxW 2.504×→0.767×`、`bboxH 1.873×→0.982×`、`meanLum 3.305×→1.715×`；full 30/30 改善；idx06/idx10 逐位不变；A/B legacy 4×30/30 逐位吻合；门禁全绿。**未闭合**：`cyanPx` 恒 0、`peak≈1.0` 白饱和、`meanIoU 0.2225→0.1836`（位置偏移）、线圈朝向/尾段时序 ⇒ 转 **P1-7** |
 | **P1-6** | silver **idx6 `Clair_Smoke_Galaxy` `Uber Cubemap` 颜色/alpha 链**（缺口 31） | 未实现 | 无 | ✅ Unity 200ms solo 30 帧已备 | `texSlots._Cubemap` 颜色源 + `_AlphaOverride` 遮罩有消费端；青色硬边方块消失 | r49 坐实 / r52 复验：`tmp-r52/silver/ab-verify.txt` idx06 **0/30 变化**、cyanPx 恒 57154（r52 修复对它零影响，证实是**独立缺口**）；**已登记在 P3-1**，此处仅作 P1-2 残余指向 | ➡️ **并入 P3-1**（不重复立项） |
 | **P1-7** | silver **idx12 残余：亮度 / 线宽 / 青色 / 位置 / 时序**（r53 从 P1-5 拆出） | 实现不完全 | P1-5 尺寸链已闭合 | ✅ Unity 200ms solo 30 帧已备 | 逐层定位 `_AlphaOverride` `ChannelPickerAdd 3L` 饱和 / 顶点色与亮度乘子 / mesh 朝向 / 发射时序真值；`cyanPx` 不再恒 0；`meanIoU` 不退化；200ms A/B 无变差 | r53 验收：`tmp-r52/silver/summary-r53fix-product.txt`（`cover 4.399×`、`meanLum 1.715×`、`peak 1.330×`、`cyanPx U 1411 / O 0`）、`tmp-r53/ab-verify.txt`（`meanIoU 0.2225→0.1836`）、`tmp-r53/r53-verify-sheet.png`；r53 第一轮 A/B：`aoR` / `aoMask` 只降亮度不改形状，说明遮罩非形状主因；r54 12 变体 + Unity 顶点流探针逐层归因完成（排除 4 类候选、坐实 ×7 / 11 层 / startRotation 均为 Unity 真值），`cyanPx` 恒 0 需 Unity 输出链判据 → **P5-8** | 🟡 **部分完成（r54 逐层归因完成 / ⛔ 明确阻塞，见 §8.4）** |
+| **P1-8** | idx17 残余（r76 从 P1-4 拆出）：① t=0.2 单粒子 `peak 0.1637` vs Unity `0.18893`（-13%）；② t=1.2/2.2/3.2/4.2/5.2（新生粒子 `u≈0.1`）`peak 0.3318` vs Unity `0.35145`（-5.6%）；③ 逐颗 `size` 恒 7.192，Unity `startSize 9.34`（比值 0.77） | 实现不完全 / 尺寸-颜色时序 | P1-4 ✅（相位精确后残余才可见） | ✅ `docs/unity-ref/holy_trail_solo_seedcheck/`（30 帧）+ `docs/unity-probe/particles-holy-seedcheck/` | ① `u≈0.1` 处 alpha/面积与 Unity 一致；② 单粒子 `peak` 30 帧恒定（Unity 0.18893 全帧不变）；③ 不引入全局尺寸系数（P2-1 已证 1.30× 非全局） | r76 发现：`tools/qa-solo-grid.mjs` 逐帧粒子快照（`size` 恒 7.192、`a=1` 已排除 alpha 解释）；两处残余都只在 `u∈[0.1,0.12]` 出现、`u≥0.2` 逐位吻合 | 🟡 **已登记 / 待判据（r76，见 §8）**：下一嫌疑＝`sizeOL`（Unity `keys [[0,0,0],[1,1,1]]` + `curveMultiplier 1`）在我方按 `u` 生效、Unity 运行时 dump 却恒 9.34 ⇒ 先复核 `.mat`/`VFXInspector` 的 sizeOL 是否被 `size3D=false` 旁路，勿再改 alpha 链 |
 
 ### P2 · 形状 / 渲染语义硬错
 
@@ -181,9 +182,9 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 
 | 状态 | 数量 | ID |
 |---|---|---|
-| ✅ 完成 | **22** | **P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P2-4**（r75 实测闭合：age 槽前提被 Unity 材质/HLSL 证伪，Web 8 帧 meanLum 0.020488 vs Unity 0.020457）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
-| 🟡 残余 | **1** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比 |
-| ⬜ 未开始 | — | **P1-4** state 相位（需 solo 帧 + P5-7 决策） |
+| ✅ 完成 | **23** | **P1-4**（r76 idx17 state A/B 相位闭合）、**P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P2-4**（r75 实测闭合：age 槽前提被 Unity 材质/HLSL 证伪，Web 8 帧 meanLum 0.020488 vs Unity 0.020457）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
+| 🟡 残余 | **2** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P1-8**（r76 新登记）holy_trail idx17 `u≈0.1` 区间 `peak` 残差（-13% / -5.6%）+ `size 7.192 vs 9.34`，下一嫌疑 sizeOL |
+| ⬜ 未开始 | — | — （r76 起 P1-4 已闭合，主干项全部进入 ✅ / 🟡） |
 
 > r67 修正：`_MiddlePointPos`/`_MiddlePointPos1` 全库 15201 非零实是**默认值 0.5** — VFXRef 样本全 0.5，Unity shader 硬编码默认，**假缺口**。
 > r69 修正：P3-2 Trails 布尔字段 **不是假缺口**（此前 ROADMAP 误判"全库无 False"是扫顶层 trails.enabled 而非 systems.trails 层）；已在 unity-api dump systems.trails 层取到 4 字段非默认值真值。
@@ -226,7 +227,9 @@ r53 在 P1-5 上做三轮运行时 A/B（贴图/遮罩 9 变体 → 几何剥离
   → 但视觉仍偏亮偏白、位置偏左、朝向/尾段时序有差（cyanPx 恒 0 / meanIoU 退化）
     ⇒ **P1-5 只标 🟡 部分完成**，残余单列 **P1-7**
         │
-        ├─► 当前指针 ─► **P3-1（子项续做）**（材质字段链：r58 RGB 细节乘/加链、r59 Uber Cubemap 颜色/alpha 槽、
+        ├─► 当前指针 ─► **P1-8（r76 新登记：idx17 `u≈0.1` 残差 / sizeOL 判据）**，
+        │              次选 **P1-5/P1-7（silver idx12）**、
+        │              以及 **P3-1（子项续做）**（材质字段链：r58 RGB 细节乘/加链、r59 Uber Cubemap 颜色/alpha 槽、
         │              r60 `_USERAMP` 三色带均已接通；
         │              剩余：PBR `_Emission`/`_Normal`/`_OcclusionRoughtMetal`、
         │              `_Disolve_Fade_Range`（需 dump 补一行）、`Uber Matcap`（42 材质），
@@ -991,3 +994,49 @@ r53 在 P1-5 上做三轮运行时 A/B（贴图/遮罩 9 变体 → 几何剥离
 - **产物**：`tmp-r60/{inventory,inventory2,inventory3,inventory4,targets,refs,crossref,target-detail,check,ab-table}.mjs`、
   `tmp-r60/probe-ramp.mjs`、`tmp-r60/{holy,mini,spear}/{product,legacy}`、`tmp-r60/{holy,mini}-times.json`、
   `public/unity-presets/ramp-mid.json`。
+
+### 8.r76 P1-4 · idx17 整数秒 `state A / state B` 相位闭合（2026-12-05）
+
+- **真值复核**：P5-7 已锁 seed，重渲 `-vfxSoloIndex 17` + 200ms 30 帧 →
+  `docs/unity-ref/holy_trail_solo_seedcheck/`，30 帧仍**只有 2 个哈希**（20+10），且 state A 与 r50 帧
+  **逐字节相同** ⇒ 二值态不是随机噪声，是真值。
+- **粒子级真值**（`VFXBatchRenderer.DumpParticles -vfxOnly Holy_Trail`，`docs/unity-probe/particles-holy-seedcheck/`）：
+  idx17 `duration=1 / looping / rateOverTime=0 / burst(t=0,count=1,cycles=1) / startLifetime=2 /
+  maxParticles=2 / startSize=9.34`，colorOL `alphaKeys = 0→0, 0.098238→1, 0.968566→1, 1→0`。
+  ⇒ Unity 每秒整点再发一颗：**整数秒**＝新粒子刚出生（u=0，alpha 0）+ 老粒子到寿命上限（alpha 0）
+  ⇒ 只有 1 颗可见（state A，peak 0.18893）；**非整数秒**＝2 颗都亮（state B，peak 0.35145）。
+  `count=2 / alive=1` 与 solo 图 A 态一一对应，`colorMean.a=0.5` 正是「一颗 alpha 0」。
+- **Web 取证**（新增 `tools/qa-solo-grid.mjs`：绝对时间表 + 按下标 solo + 逐帧粒子快照）：
+  - t=3.0 实测 ages `1.9667 / 0.9667` **两颗全亮**（Unity `1.0 / 0`）；
+  - t=2.2 新生粒子 `alpha 0.679`（Unity `1.0`）；
+  - 根因两处：① `seekQuarks` 步长 1/30，而 quarks wrap 判据是 `emissionState.time > duration`、
+    `time += delta` 在 `emit()` 末尾 ⇒ **burst 每次晚一个步长出生**（1.0333 而非 1.0）；
+    ② `update()` 先跑 behaviors、末尾才 `age += delta` ⇒ **落点帧颜色沿用上一步年龄**，
+    且 `age==life` 的将死粒子仍以 0.53 alpha 参与绘制。
+- **修法（2 个文件，边界清晰）**：
+  - `src/vendor/quarks/three/ParticleSystem.ts` 新增
+    `wrapEmissionAtBoundary()`（落在 duration 整倍数时立即 wrap 并按 time≈0 重发 burst@0）与
+    `settleAgeState()`（delta=0 重跑 ColorOverLife/SizeOverLife → 颜色对应精确年龄；`age>=life` 置 alpha 0）；
+  - `src/core/engine.ts` `seekQuarks` 在 emission 循环边界处**分段步进**、到点调 `wrapEmissionAtBoundary`、
+    循环末尾调 `settleAgeState`；`EngineState.exactSeek` + `?seek=legacy` 回退（默认启用）。
+  - 影响面：`seek / renderFrame / PNG 序列导出` 全部走该路径（预览与成片同步改善）；
+    **播放推进路径未改**。
+- **A/B（solo 30 帧，同机位同 seed）**：
+  | 指标 | legacy（r75 口径） | exact（r76） | Unity 真值 |
+  |---|---|---|---|
+  | state 判错帧 | 4（t=3/4/5/6） | **0** | — |
+  | 与真值不符帧（含程度差） | 10/30 | **6/30** | — |
+  | 整数秒 peak | 0.3515（B，错） | **0.1886** | 0.18893 |
+  | 非整数秒 peak | 0.3515 | **0.3515** | 0.35145 |
+  | t=1.2 类新生帧 peak | 0.3024 | **0.3318** | 0.35145 |
+  | t=0.2 首帧 peak | 0.1637 | 0.1637 | 0.18893 |
+- **残余 → 新登记 P1-8**：`u≈0.1` 区间（t=0.2 单粒子、各新生帧）仍低 13% / 5.6%，且逐帧 `size` 恒 7.192
+  （Unity `startSize 9.34`）；`alpha` 已排除。下一嫌疑＝`sizeOL` 是否被 `size3D=false` 旁路，**不动 alpha 链**。
+- **回归抽查**：vortex 9 帧 exact vs legacy **全指标逐位相同**（非循环/无边界，零影响）；
+  holy_buff 6 帧差异 ≤3.6%（该 preset 真值帧受机位差主导，不作判据，只证不出炸）；
+  收尾补测 embers / simple_flames 各 8 帧均匀时刻：mbers 七指标逐项相同，simple_flames 仅 _02 bboxH +0.006、_06 cover +0.0001 ⇒ 非 holy 系影响≈0。
+- **门禁**：`vue-tsc` exit 0 / `qa-trace` 1905 行 `diffs 0`（一致 1779 / 派生 104 / 无出处 22）/ `vite build` ✓223 modules。
+- **产物**：`tools/qa-solo-grid.mjs`、`docs/unity-ref/holy_trail_solo_seedcheck/`（30 帧 + index/times）、
+  `docs/unity-probe/particles-holy-seedcheck/holy_trail-particles.json`、`.qa-r76/`（web-solo / web-solo-fix / 各 preset A/B 帧 + 日志）。
+- **状态回填**：`ROADMAP.md`（口径日期 / §3 P1-4 ✅ + 新 P1-8 / §4 看板 23-2-0 / §5 指针 → P1-8 / §8.r76）、
+  `pipeline-cutover.md §14.42`、`HANDOFF.md`（口径日期 / §8 缺口 37 / §10 指针）、TaskList（#1 ✅）。
