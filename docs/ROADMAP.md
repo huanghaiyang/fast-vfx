@@ -1319,3 +1319,84 @@ holy **全幅**（19 层同时开）同样收敛：cover `0.0568 / 0.1047 / 0.13
 `npx vite build` ✓223 modules（`index-CbgBOkA7.js` 1507.62 kB）。
 
 **回退**：`?legacyStretchVelocity=1` 单开关回到 r78 行为（已实测 rpw/holy 两组 A/B 可复现旧数值）。
+
+## 8.r81 · P2-8 尾：idx18 flipbook smoke 首次独立真值（2026-12-05）
+
+### 8.r81.1 补真值
+
+`hol_trail` 之前在 cam46 下只有 idx4/idx5/idx7/idx17 的 solo 真值，**idx18 从来没有**。本轮补渲：
+
+```
+Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef ^
+  -executeMethod VFXBatchRenderer.RenderAll -vfxOnly Holy_Trail -vfxSoloIndex 18 ^
+  -vfxFrames 30 -vfxRes 1024 -vfxCam "9.0909,5.4545,32.8277" -vfxTarget "0,0,4.04" -vfxFov 46 ^
+  -vfxOut docs\unity-ref\holy_trail_solo_cam46\byIndex\idx18_Smoke_flipbook
+```
+
+产物 `docs/unity-ref/holy_trail_solo_cam46/byIndex/idx18_Smoke_flipbook/`（30 帧，0.2–6.0s，1024²）。
+
+### 8.r81.2 真值口径（qa-perframe）
+
+| 指标 | Unity 30 帧 | 我方 t=0.2 / 0.8 / 1.6（cal=1） |
+|---|---|---|
+| cover | **0.0211–0.0277（极稳，均值 0.025）** | 0.0165 / **0.0446** / **0.0568** |
+| bboxW | 0.162–0.194（第 5 帧起锁在 **0.187**） | 0.153 / 0.285 / 0.338 |
+| bboxH | 0.167–0.193（锁在 0.189） | 0.202 / 0.339 / 0.434 |
+| peak | **恒 1.0000** | 0.6099 / 0.9396 / 0.8706 |
+| meanLum | 0.0245–0.0290 | 0.0250 / 0.0350 / 0.0372 |
+
+粒子级（Unity `QuadProbe`）对照：
+
+| t | Unity 粒子数 | Unity curSize / quadEdge | 我方粒子数 | 我方 size 均值 / 范围 |
+|---|---|---|---|---|
+| 0.2 | 4 | 2.922 / 3.576 | 13 | 3.48 / 2.39–4.39 |
+| 0.8 | 19 | 3.985 / 4.491 | 20 | 4.14 / 2.45–6.08 |
+| 1.6 | 25 | 4.675 / 6.306 | 26 | 4.12 / 2.53–6.81 |
+
+⇒ **粒子数和尺寸量级都对得上**（稳态 25~26 粒、size 4~4.7），差异不在发射端。
+
+### 8.r81.3 形态差：紧凑饱和白核 vs 稀薄灰环
+
+同刻同机位肉眼对照（`.qa-p28/u18.png` = Unity 第 3 帧，`.qa-p28/w18.png` = 我方 t=0.8）：
+
+- **Unity**：画面中心一团**高饱和白蓝核心**，边缘才过渡到蓝，`peak` 恒 1.0、bbox 恒定 ⇒ 是一团压得很实的光斑，
+  30 帧只随亮度脉动、**尺寸完全不增长**。
+- **我方**：3–4 团**灰白色稀薄**的雾块，中心反而出现**空洞**，且 bbox 随时间单调外扩（0.15→0.34→0.43），
+  peak 只到 0.61–0.94、永不到 1.0。
+
+两条收缩中的假设：
+
+1. **尺寸/数量不是原因**（上表）；2. **cone 形状的 `thickness` 映射没问题** —— vendor `ConeEmitter` 的
+   `lerp(1 - thickness, 1, rnd)` 在 `thickness=1` 时确实给均匀实心盘，与 Unity `radiusThickness=1`（填满体积）一致，
+   `quarksBridge.ts:676-678` 的直传是对的（此条排除）。
+
+### 8.r81.4 H1（位置漂移）当场证伪，差异收敛到 alpha 链
+
+探针 `.qa-p28/probe-18.mjs`（CDP，读 `rt.qs.particles[i].position`）：
+
+| t | 我方粒子数 | 三轴 span（局部） |
+|---|---|---|
+| 0.2 / 0.8 / 1.6 | 13 / 20 / 26 | **0 / 0 / 0（全部在原点）** |
+
+Unity 侧同向：`boundsSize/size` 比值 t=0.2/0.8/1.6 分别为 4.83/2.92=1.65、6.07/3.99=1.52、8.12/4.68=1.74，
+**基本常数** ⇒ 包围盒也只是最大 quad 的尺寸，`boundsSize` 的增长完全由 size 增长解释，**没有位置扩散**。
+两边的 `cone radius 1 / length 5` 都不参与落位 ⇒ 该层 Unity 走的是点发射，与 `modules.shape=false` → `PointEmitter`
+一致（`emitterShape={type:'point'}`），此条排除。
+
+于是 `bbox 0.187 vs 0.338` 不是几何差，而是**阈值差**：Unity 中心饱和（peak 恒 1.0）导致只有亮核计入 bbox/cover，
+我方整片是均匀的灰白薄雾（peak 0.61–0.94），暗部也被计入。
+
+**唯一剩余假设**：`_AlphaOverride` × `_USESOFTALPHA` 的 alpha 合成把「叠加强度」拍平了 —— Unity 里 20+ 张 quad
+重叠后中心迅速饱和到 1.0，我方却是越叠越灰（典型「per-particle alpha 被压 + 无累积增益」）。待查：
+
+1. `_AlphaOverride` 贴图 `Smoke_loop_thingy_alpha2025-05-30` 的采样通道（`c_AlphaOverrideChannel=(1,0,0,0)` → R 通道）
+   与乘法位置（是 `alpha *= ov` 还是 `alpha = ov`）；
+2. 软粒子 depth fade（`softNearFade 0 / softFarFade 0.297`）是否对共面粒子产生整体压暗；
+3. `_MainTextureChannel=(1,1,1,0)` + `_MainAlphaChannel=(1,1,1,1)` 在 `RainbowMirrorNoise_HighRes` 上的实际取值。
+
+**不得**为了抬 cover 去改全局 alpha 系数（§9.3）。
+
+### 8.r81.5 结论
+
+P2-8 的 idx4 部分已在 r80 闭合；**idx18 的证据链刚建立（首个 30 帧 solo 真值），本轮不落修复**，
+不造系数、不猜通道。指针保持 idx18。

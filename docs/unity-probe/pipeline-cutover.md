@@ -3702,3 +3702,62 @@ Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef ^
   修掉 idx4 后它成了唯一的层内超量源。该层是 Billboard，不吃本轮修复。
 - **holy 全幅 t≥0.8 仍略高**（0.0317 / 0.0511 vs 0.0211–0.0277），量级已同阶；剩余量与 idx18 高度相关。
 - P2-7（0.77）翻默认的前置已满足，但**本轮刻意不动默认值**，留给独立一轮做全预设 A/B，避免收益混合。
+
+## §14.47 · r81：idx18 flipbook smoke 首个 solo 真值，几何/发射端全部排除
+
+### 14.47.1 真值补齐
+
+idx18 此前**没有任何 cam46 solo 帧**（cam46 byIndex 只有 idx04/05/07/17）。补渲：
+
+```
+Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef ^
+  -executeMethod VFXBatchRenderer.RenderAll -vfxOnly Holy_Trail -vfxSoloIndex 18 ^
+  -vfxFrames 30 -vfxRes 1024 -vfxCam "9.0909,5.4545,32.8277" -vfxTarget "0,0,4.04" -vfxFov 46 ^
+  -vfxOut docs\unity-ref\holy_trail_solo_cam46\byIndex\idx18_Smoke_flipbook
+```
+
+30 帧（holy_trail_00..29.png，0.2–6.0s，1024²），`qa-perframe` 结果：
+
+| 指标 | 范围 | 备注 |
+|---|---|---|
+| cover | 0.0211–0.0277 | 极稳，均值 0.025 |
+| bboxW / bboxH | 0.162–0.194 / 0.167–0.193 | 第 5 帧起锁 0.187/0.189 |
+| meanLum | 0.0245–0.0290 | 30 帧脉动 |
+| bright60 | 0.0053–0.0102 | |
+| **peak** | **1.0000 全帧** | 中心恒定饱和 |
+| maskMean | 0.209–0.338 | |
+
+### 14.47.2 我方同刻（`?spriteSizeCal=1`、seed 1234、1024²）
+
+| t | cover | bboxW×bboxH | peak | meanLum |
+|---|---|---|---|---|
+| 0.2 | 0.0165 | 0.153×0.202 | 0.6099 | 0.0250 |
+| 0.8 | 0.0446 | 0.285×0.339 | 0.9396 | 0.0350 |
+| 1.6 | 0.0568 | 0.338×0.434 | 0.8706 | 0.0372 |
+
+### 14.47.3 排除项（本轮实证）
+
+1. **粒子数**：Unity 4/19/25（t=0.2/0.8/1.6），我方 13/20/26 —— 稳态一致，t=0.2 的 13 是探针从既有状态推进的产物。
+2. **尺寸**：Unity `curSize` 2.922/3.985/4.675、`quadEdge` 3.576/4.491/6.306；我方 size 均值 3.48/4.14/4.12、
+   范围 2.39–6.81 ⇒ 同量级、同分布形态（`random(4,7) × sizeOL(0.58→1)`）。
+3. **位置扩散（H1）**：探针读我方 `qs.particles[i].position`，13/20/26 粒的 x/y/z **span 全为 0**；
+   Unity 侧 `boundsSize/size` = 1.65/1.52/1.74 基本恒定 ⇒ 两边都是点发射、粒子共位，
+   `cone radius 1 / length 5` 都不参与落位（`emitterShape={type:'point'}`，与 `modules.shape=false` 一致）。
+4. **cone thickness 映射**：vendor `ConeEmitter.initialize` 的 `lerp(1 - thickness, 1, rnd)` 在 `thickness=1` 时为
+   均匀实心盘，与 Unity `radiusThickness=1`（填满体积）同义，`quarksBridge.ts:676-678` 直传正确。
+
+### 14.47.4 结论与下一步
+
+`bbox 0.187 → 0.338`、`cover 0.025 → 0.057` 这 1.8×/2.3× **不是几何差，而是亮度分布差**：
+Unity 中心 20+ 张 quad 叠加后**饱和到 1.0**，只有亮核被阈到 bbox；我方叠出来是**均匀灰雾**（peak 0.61–0.94），
+暗部被一并计入。
+
+唯一剩余方向：alpha 合成把「叠加强度」拍平。
+
+1. `_AlphaOverride`（该层 `c_AlphaOverrideChannel=(1,0,0,0)`，贴图 `Smoke_loop_thingy_alpha2025-05-30`）
+   的采样通道与乘法位置：是 `alpha *= ov` 还是 `alpha = ov`；
+2. `_USESOFTALPHA` 的 depth fade 对**共面**粒子是否整体压暗（`softNearFade 0 / softFarFade 0.297`）；
+3. 前两条排除后再查 `_MainTextureChannel=(1,1,1,0)` / `_MainAlphaChannel=(1,1,1,1)` 在
+   `RainbowMirrorNoise_HighRes` 上的实际取值。
+
+**禁止**用全局 alpha/brightness 系数兜（§9.3）。
