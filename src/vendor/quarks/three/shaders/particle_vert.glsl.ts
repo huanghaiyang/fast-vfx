@@ -17,10 +17,15 @@ attribute vec3 size;
     uniform vec2 uPivot;
 #endif
 
-// r63 VertexOffset：DetailNoise × channel → billboard quad 顶点在屏幕空间 XY 上的偏移量。
-// 复用 UBERFX_DETAIL 设置的同一张 DetailNoise、同一套 UV 变换（DetailPan/ST/Off/Time）。
-// 默认 [1,0,0,0]，143 材质非默认（~15 preset：waterdrill/necrorain 等）。
-// HLSL L1050 左右：voAmt = dot(DetailNoise.rgba, _DetailVertexOffsetChannel) → quad 顶点偏移。
+// r63 VertexOffset：DetailNoise × channel → billboard 顶点偏移。
+// r82 修正：原实现是 alignedPosition += voAmt * size.xy（屏幕 XY 位移、幅度最高一个整片），
+// 与 Unity 完全不是一回事 —— HLSL docs/uberfxsg.hlsl L737-779 的 VertexDescriptionFunction：
+//   pick  = ChannelPickerClamped(DetailNoise, _DetailVertexOffsetChannel)  // 逐分量乘掩码
+//   scale = IN.uv1.z                                                       // Custom2.z 流
+//   position += (scale * pick.rgb) * ObjectSpaceNormal
+// billboard 四边面 ObjectSpaceNormal=(0,0,1)，逐分量相乘后只剩 z：位移 = scale × pick.z，
+// 沿法线（深度）推动，**不改变屏幕足迹**。导出端没有 Custom2 流 ⇒ scale=0 ⇒ 位移恒 0；
+// 掩码只有 R 时 pick.z 也恒 0。旧实现的屏幕位移把 idx18 拉成 2.2× 的环状雾块（r82 A/B）。
 #ifdef UBERFX_VO
     uniform sampler2D uDetailMap;
     uniform vec2 uDetailPan;
@@ -28,6 +33,7 @@ attribute vec3 size;
     uniform vec2 uDetailOff;
     uniform float uDetailTime;
     uniform vec4 uVertexOffsetCh;
+    uniform float uVertexOffsetZ;
 #endif
 
 void main() {
@@ -38,14 +44,10 @@ void main() {
 #endif
 
 #ifdef UBERFX_VO
-    // VertexOffset：从 DetailNoise 采样通道掩码 × 噪声 → quad 顶点在屏幕空间 XY 上的偏移量。
-    // Unity HLSL L1050 左右等价：
-    //   voAmt = dot(DetailNoise.rgba, _DetailVertexOffsetChannel)
-    //   worldPos += tangent × voAmt（切线方向；对 billboard ≈ 屏幕 XY）
-    // offset 幅度按粒子 size 缩放：voAmt ∈ [0,1]，乘以 size.xy 让大粒子偏移更大。
+    // 只算位移标量，具体加到哪一轴见下方 mvPosition 组装（沿法线 = 视空间 Z）。
     vec2 voUv = ( vUv + uDetailPan * uDetailTime ) * uDetailST + uDetailOff;
-    float voAmt = dot( texture2D( uDetailMap, voUv ).rgba, uVertexOffsetCh );
-    alignedPosition += voAmt * size.xy;
+    vec4 voPick = texture2D( uDetailMap, voUv ) * uVertexOffsetCh;
+    float voDepth = uVertexOffsetZ * voPick.z;
 #endif
     
     vec2 rotatedPosition;
@@ -64,6 +66,12 @@ void main() {
 #else
     vec4 mvPosition = modelViewMatrix * vec4( offset, 1.0 );
     mvPosition.xy += rotatedPosition;
+#endif
+
+#ifdef UBERFX_VO
+    // 沿 object normal（billboard 面片在视空间即 +Z）推动，等价 HLSL 的
+    // position += (scale * pick.rgb) * ObjectSpaceNormal。深度位移，不改屏幕足迹。
+    mvPosition.z += voDepth;
 #endif
 
 	vColor = color;

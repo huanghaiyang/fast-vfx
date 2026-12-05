@@ -200,12 +200,21 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         const doff = uf.distortOff || [0, 0];
         uniforms['uDetailOff'] = new Uniform(new Vector2(doff[0] || 0, doff[1] || 0));
         uniforms['uDetailTime'] = new Uniform(0);
-        // VertexOffset：同一套 DetailNoise UV 变换，取通道掩码 × 噪声 → quad 顶点偏移。
-        // HLSL L1050 左右。默认 [1,0,0,0] 取 R 通道，非默认 143 材质（~15 preset）。
+        // VertexOffset：同一套 DetailNoise UV 变换，取通道掩码 × 噪声 → 顶点偏移。
+        // 默认 [1,0,0,0] 取 R 通道，非默认 143 材质（~15 preset）。
+        // r82：Unity 的真实公式见 docs/uberfxsg.hlsl L737-779（VertexDescriptionFunction）：
+        //   pick = ChannelPickerClamped(DetailNoise, _DetailVertexOffsetChannel)   // 逐分量乘掩码
+        //   scale = IN.uv1.z                                                        // Custom2.z 流
+        //   position += (scale * pick.rgb) * ObjectSpaceNormal
+        // 对 billboard 四边面 normal=(0,0,1)，逐分量相乘后只剩 z 分量：
+        //   位移 = scale × pick.z，沿法线（深度方向），不改变屏幕足迹。
+        // 导出端没有 Custom2 流（unity-api 里只有 custom1）⇒ scale=0 ⇒ 位移恒 0；
+        // 掩码只含 R（本预设）时 pick.z 也是 0，双重为 0。uVertexOffsetZ 留作后续接 Custom2.z。
         if (hasVertexOffset) {
             defines['UBERFX_VO'] = '';
             uniforms['uVertexOffsetCh'] = new Uniform(new ThreeVector4(
                 voc![0] || 0, voc![1] || 0, voc![2] || 0, voc![3] || 0));
+            uniforms['uVertexOffsetZ'] = new Uniform(Number(uf.vertexOffsetZ) || 0);
         }
     }
     // Unity HLSL L871-901 / L954-958：`_USERAMP` 三色带整段替换主体 RGB。
