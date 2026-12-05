@@ -3632,3 +3632,73 @@ Unity 质心 (451,475) 与 (414,567) 同区 ⇒ **相机、机位、发射器世
 
 门禁：`npx vue-tsc --noEmit` exit 0；`node tools/qa-trace.mjs` → `{"rows":1905,"counts":{"一致":1779,"派生":104,"无出处":22},"diffs":0}`；
 默认渲染与改动前逐像素相同（diff bbox None、extrema (0,0)）。
+
+## §14.46 · r80：P2-8 主项闭合 —— Stretch 判速只认发射初速
+
+### 14.46.1 判据来源：`QuadProbe.BakeMesh`
+
+`Assets/Editor/QuadProbe.cs` 不走渲染，直接对每个 `ParticleSystemRenderer` 的可见粒子调
+`BakeMesh(mesh, cam, true)`，读出 Unity 真正绘制的贴片四角与边长。启动方式与 `VFXBatchRenderer` 同构：
+
+```
+Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef ^
+  -executeMethod QuadProbe.Run -vfxOnly Holy_Trail -vfxSoloIndex "4,17" ^
+  -vfxTime "0.2,1.0,1.6" -vfxCam "9.0909,5.4545,32.8277" -vfxTarget "0,0,4.04" -vfxFov 46 ^
+  -logFile .qa-p28\quad-idx4.log
+```
+
+真值（`[QUAD]` 行）：
+
+| 层 | mode | size3D | startXY | verts | quadEdge | p0 | vel | 四角（相对粒子） |
+|---|---|---|---|---|---|---|---|---|
+| idx4 | Stretch | True | (8, 20.34) | 4 | **(20.342, 8)** | (0,0,10.64) | (0,0,0) | c0(2.06,−3.43,−13.49) c1(2.06,−3.43,−33.83) c2(−2.06,3.43,−33.83) c3(−2.06,3.43,−13.49) |
+| idx17 | Billboard | False | (9.34, 1) | 4 | (9.34, 9.34) | — | — | — |
+
+`align=View`、`euler=(0,0,0)`、`lossy=(1,1,1)`、`normal=(0.857,0.514,0)`，t=0.2/1.0/1.6 四角**完全不变**。
+
+### 14.46.2 推论
+
+1. Unity 的 quad 长度 = `sizeY × lengthScale = 20.342`、宽度 = `sizeX = 8` ⇒ **与我方尺寸语义一致**。
+   r78/r79 的「Unity 画得更小 / 画成方形」两条假设作废，r79 的 `?zeroSpeedQuad` 分支已删。
+2. Unity 的 quad 长轴是**世界 −Z（远离相机）**，整片落在粒子后方（世界 z −2.85…−23.19，相机 z 32.83）。
+   20.34 的长度堆在远侧 ⇒ 透视上缩小，可见核心仍在画面中心。
+3. 我方速度 0.011（`velocityOL` z: constant 0 / max 0.11）→ `vlength > 1e-4` → 长轴 `normalize(0,0,0.011)=+Z`
+   （**朝相机**）→ 20.34 怼向近裁面 → 近端放大成出画斜楔。差别纯粹是**方向**，不是长度。
+4. 反证实验：`ZERO_SPEED_EPS` 临时改 1.0 强制零速分支 ⇒ cover 0.0147 / bbox 0.131×0.146 / peak 0.3490，
+   直接落进 Unity 区间（0.0117–0.0145 / 0.115–0.128×0.134–0.148 / 0.3490）。
+
+### 14.46.3 语义结论与实现
+
+**Unity 的 StretchedBillBoard 只按发射初速（startSpeed）判「是否零速」，不消费 VelocityOverLifetime 叠加后的速度。**
+（`vel=(0,0,0)` 而位移非零，正是这一点的直接证据。）
+
+字段链（每层都要 copy，漏一层就静默失效）：
+
+`quarksBridge.ts`（`startSpeed` 全 0 且 `renderMode===StretchedBillBoard` ⇒ `stretchZeroSpeed:true`）
+→ `ParticleSystem.ts`（`ParticleSystemParameters` 字段 + `rendererSettings.stretchZeroSpeed`）
+→ `VFXBatch.ts`（`StoredBatchSettings` 字段 + 构造函数 copy —— **本轮第一个 bug 就出在这里**）
+→ `BaseBatchedRenderer.ts`（`VFXBatchSettings` 字段 + `equals()` 比较，口径不同的系统禁止并批）
+→ `SpriteBatch.ts`（`uniforms['uStretchZeroSpeed']`，`?legacyStretchVelocity=1` 强制 0）
+→ `stretched_bb_particle_vert.glsl.ts`（`if (uStretchZeroSpeed > 0.5 || vlength < ZERO_SPEED_EPS)`，两处分支）
+
+### 14.46.4 A/B 数据
+
+统一 `?spriteSizeCal=1`、seed 1234、1024²、cam 9.0909,5.4545,32.8277 → 0,0,4.04 / fov46。
+
+| 场景 | 指标 | legacy | default | Unity |
+|---|---|---|---|---|
+| holy idx4 t=0.2 | cover / bbox | 0.0655 / — | **0.0080 / 0.096×0.108** | — |
+| holy idx4 t=0.8 | cover / bbox / peak | 0.1006 / 0.314×0.445 / 0.3493 | **0.0147 / 0.131×0.146 / 0.3490** | 0.0117–0.0145 / 0.115–0.128×0.134–0.148 / 0.3490 |
+| holy idx4 t=1.6 | cover / bbox / peak | 0.1190 / — / — | **0.0190 / 0.148×0.166 / 0.6453** | peak 0.5965 |
+| holy 全幅 t=0.2/0.8/1.6 | cover | 0.0568 / 0.1047 / 0.1388 | **0.0176 / 0.0317 / 0.0511** | 0.0211–0.0277 |
+| holy 全幅 | bboxW | 0.571 / 0.666 / 0.720 | **0.147 / 0.221 / 0.330** | — |
+| rpw idx19 t=1.875 | cover / bboxW / bboxH / peak | 0.0630 / 0.486 / 0.191 / 0.8601 | **0.0519 / 0.580 / 0.148 / 0.9462** | 0.0553 / 0.514 / — / — |
+| rpw idx21 t=1.875 | 全部 | 0.0243 / 0.465 / 0.152 / 0.2840 | 同左（逐位相同） | — |
+| vortex / silver_shootingstar / blood_cross_explosions（t=0.8, 2.0） | 七项指标 | — | **与 legacy 逐项完全相同** | — |
+
+### 14.46.5 未闭合
+
+- **idx18 flipbook smoke**：cal=1 下 cover `0.0165 / 0.0446 / 0.0568`，与全幅同刻几乎相等 ⇒
+  修掉 idx4 后它成了唯一的层内超量源。该层是 Billboard，不吃本轮修复。
+- **holy 全幅 t≥0.8 仍略高**（0.0317 / 0.0511 vs 0.0211–0.0277），量级已同阶；剩余量与 idx18 高度相关。
+- P2-7（0.77）翻默认的前置已满足，但**本轮刻意不动默认值**，留给独立一轮做全预设 A/B，避免收益混合。

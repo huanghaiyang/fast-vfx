@@ -1,6 +1,6 @@
 # FastVFX · Unity 语义复刻研发 Roadmap
 
-口径日期：**2026-12-05（r79 · P2-8 根因链闭环：idx4 的偏差不是尺寸系数，而是 `velocityOL` 让速度=0.011 非零，Stretch 遂把 `sizeY=20.34` 沿 +Z 堆成朝相机的 edge-on 斜楔（bbox 0.315×0.448、质心 (111,754) 出画；Unity 0.116×0.136、质心居中）；sizeOL / `_AlphaOverride` 两候选撤销；新增默认关闭实验开关 `?zeroSpeedQuad=1`，默认路径逐位不变；另查清「原生 particles.ts 与 quarks 双路径并存」登记缺口 40）**
+口径日期：**2026-12-05（r80 · P2-8 主项闭合：Unity `QuadProbe` 用 `BakeMesh` 读出 idx4 的 quad 就是 20.342×8、沿世界 −Z 且整片落在粒子后方 ⇒ 推翻「尺寸错」「应画方形 quad」两条假设，`?zeroSpeedQuad` 实验分支删除；真因是本方 `velocityOL` 让速度 0.011 非零、长轴翻成 +Z 朝向相机 → 近端透视放大。修复＝Stretch 判速钉在发射初速上（`stretchZeroSpeed` 全链路 + `uStretchZeroSpeed`，`?legacyStretchVelocity=1` 回退）：holy idx4 t=0.8 cover 0.1006→**0.0147** / bbox **0.131×0.146** / peak **0.3490**＝Unity，holy 全幅 0.0568/0.1047/0.1388→**0.0176/0.0317/0.0511**，rpw idx19 亦改善 0.0630→0.0519，vortex/silver/blood 三预设逐项零变化；残余＝idx18 flipbook 层）**
 权威来源：`docs/HANDOFF.md` §8 缺口表 / §10 下一步、`docs/unity-probe/pipeline-cutover.md` §14.20–§14.38、
 `docs/unity-semantics-map.md`（字段级明细）、`docs/unity-trace-csb.md`、当前 `src/` 代码与 `tools/` 探针。
 
@@ -148,7 +148,7 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | **P2-5** | converter 的 named `horizontal` / `vertical` 未进入对应 quarks RenderMode | 实现错误 | 无 | 否（api `render.mode=2/3` 真值已备） | named string 与 numeric 2/3 同走 Horizontal/VerticalBillBoard；default/legacy A/B；Holy 3 层 solo + full 与 Vortex 回归 | `unityDocFromApi.ts` 写字符串、`quarksBridge.renderModeOf` 旧版只认数字；1314 系统 / 241 preset | ✅ **r73 闭合**：`renderModeOf` 补 named string 分流，`?legacyNamedRenderMode=1` 回退。Holy idx275 FuzzAlpha t=2 coverage 0.159015→0.018428（Unity 0.017510）、totalMean 10.433→6.512（Unity 6.510）；idx280 Crystal quad t=2 coverage 0.083655→0.009340（Unity 0.005904）；idx276 Smoke 恢复水平贴片，但粒子分布/尺寸残余保留在 P0-1，未用系数凑齐。Holy full MAE / maskIoU 两时刻均显著改善；legacy 与修复前全幅/solo 两帧 SHA 一致、diffPx=0；Vortex t=1/2.5/5 default/legacy 3/3 diffPx=0。`vue-tsc --noEmit` exit 0，`vite build` ✓223 modules。 |
 | **P2-6** | Holy Mesh 三轴初始旋转链：`startRotation3D` 门控 + 合法 `curveMultiplier=0` + `weightedMode=None` 不消费 `inW/outW` | 实现错误 | **P0-1 Holy 全幅退化复盘** | **是**（Unity inspector `main.startRotation3D` 真值 281 系统） | (1) 默认只对 Unity `startRotation3D=true` 的 Mesh 走 `Q.EulerGenerator(ZXY)`；(2) `curveMultiplier=0` 不再 `|| 1`；(3) `weightedMode=0` 忽略切线权重；每项有 `?legacy...=1` 回退；全 legacy 与 r73 逐位回退（diffPx=0）；8 帧验收 7/8 MAE 不降 | `quarksBridge.ts`、`curves.ts`、`unityDocFromApi.ts`、`types.ts`；281 系统 API 缺 `startRotation3D` 字段 | ✅ **r74 根因修复 + 部分闭合**：(a) 三轮根因：旧 Mesh `startRotation.x/y/z` 压成单个随机标量；`curveMultiplier` 被 `Number(...) \|\| 1` 错改 0→1；`weightedMode=None` 被忽略并消费 `inW/outW`。(b) Unity inspector Dump 281 系统真值：48 true / 233 false；Shield idx3/6/28 均为 true，Hit_Holy2 idx14、Demon_Circle idx277、Crystal_Aura idx278 均为 false。API 已按索引合并 281 个布尔值。(c) 运行时门控：`quarksBridge.ts` Mesh 分支追加 `doc.startRotation3D === true` 条件，false 系统完整回退旧标量路径，消除早期全幅半球退化。X/Z 乘 HAND_X=-1，Y 乘 1，Euler 顺序 `ZXY`。(d) `curves.ts` evalMinMax 保留有限 0 倍率（legacy 下才 `finiteMultiplier \|\| 1`）；evalAnimCurve 端点 `weightedMode ?? 0` 为 0 时忽略 `inW/outW`（legacy 恢复旧行为）。(e) doc6 运行时验证：startRotation 类型 `rotation`，`order=ZXY`，三轴值 `[0,1.179843,-3.141593]` 正确进入；t=2 四元数 `[0.866386,0,0.499375,0]` → Unity 语义 `[0,-120.08,-180]`（等价 `[0,239.92,180]`），Unity 快照 `[0,235.78,180]`（age 差 0.0167s）。legacy-weight 对应角 `[0,-102.58,-180]` 明显更远。(f) 8 帧验收（Unity cam46 `[-15.41,5.99,48.80]→[0,-3.26,0] fov46`、seed=1234、times `0.625..5`）：**7/8 MAE 不降，6/8 IoU 不降**。逐时刻 delta(MAE,IoU)：t=0.625 [-0.0006,0]、1.25 [0,0]、1.875 [-0.29,0.021]、2.5 [-1.51,0.136]、3.125 [-1.65,0.084]、3.75 [-0.83,0.065]、4.375 [0.073,-0.027]（轻微退化）、5 [-0.33,0.015]。t=4.375 隔离：三项修复叠加产生非单调交互——legacy-start IoU 持平、legacy-zero IoU 反而高于 default 和 legacy-all、legacy-weight 持平。(g) 6 帧 A/B（t=0.5/1/2/3/4/5）：全 legacy vs r73 逐帧 diffPx=0；门控消除早期（t=0.5/1）`vsUngated [34340,0]` 退化。(h) **残余限制**：① **P2-6a 待立项**：非 `weightedMode=None`（In=1/Out=2/Both=3）仍沿用旧加权算法，完整 Unity 加权切线语义需 `VFXInspector.Dump` 补一项切线端点元数据（现 api 只有 inW/outW 数字，缺 inT/outT 对曲率的真实约束），登记 **P5-9**；② **P2-6b 待立项**：`Q.EulerGenerator` 当前只接 Constant / TwoConstants，Curve / TwoCurves 轴命中就完整回退旧标量路径（`quarksBridge.ts:2076-2082`）——r74 旋转链验收里没有这样的系统，不影响 Holy，但全库 Mesh 层有 Curve 轴的 preset 仍走 legacy 路径；vendor `Q.EulerGenerator` 本身也不接 Curve（它吃的是 `Q.IIntervalValue`/`Q.ConstantValue`/`Q.DynamicValue`），扩 vendor 或在壳内做 Curve→区间近似均需新立项；③ t=4.375 轻微 IoU 退化暂不归因，已有 default/legacy 五组帧在 `%TEMP%/fvx-r73/rot-gate-t4375-*` 可直接复用。(i) 门禁：vue-tsc exit 0，vite build ✓223 modules，未 commit。**后续**：进入 Native Mesh `spriteSizeCal=1`/`lengthScale=-1`、Inverted 颜色、Smoke，每项独立 legacy A/B。 |
 | **P2-7** | **`SPRITE_SIZE_CAL=0.77` 是全库拟合系数，真值证明 sprite 层应为 1.0** | 实现错误（系数） | P1-8 ✅（同刻真值已就位） | 否：`docs/unity-ref/holy_trail_solo_seedcheck/idx17_FuzzAdd_Soft/` 30 帧 + `particles-holy-seedcheck` | 逐层 `bboxW/bboxH/cover` 与 Unity 一致且不引入缩放系数；`?spriteSizeCal=1` 与默认路径的差异要能逐层归因（翻页层 vs billboard 层分别取证） | `quarksBridge.ts:260`（r68 默认 0.77）；r57 原始依据是 rpw idx08/20 **翻页层** cover×1.48 / bboxH×1.27，且同轮 r57 已自证 `idx15 FuzzAlpha`（非翻页）base 已偏小、乘 0.77 更差 ⇒ 「1.30× 非全局」 | 🟡 **r77 新登记（证据已足、待全库 A/B）**：idx17 solo 30 帧，`?spriteSizeCal=1` ⇒ `bboxW 0.125→0.162`（Unity 0.162）、`bboxH 0.125→0.163`（0.163）、`cover 0.0122→0.0205`（0.0206），**七项指标与真值全等**；默认 0.77 ⇒ 全部几何 **×0.77 精确等比**（0.162×0.77=0.1247、0.187×0.77=0.144）。即 0.77 对该 billboard 层是**纯误差**。**不得只凭一层就翻默认**：需按层类（翻页 TAS / 普通 billboard / mesh）抽样 2–3 个 preset 的 Unity 同刻 solo 帧做 A/B，确认翻页层的 1.30× 另有所属（r57 已指向 `_AlphaOverride` 遮罩通道强度）后再决定「删系数」或「把系数收窄到翻页层」。**r78 层类抽样已做（§8.r78）**：billboard（holy idx17 全等 / silver idx10 bbox 0.82×）、翻页 TAS（rpw idx20 bboxW 0.90–0.94×）、mesh（silver idx12 受 P1-7 干扰不可用）⇒ **无任何层类支持 0.77**；0.77 的收益来自掩盖 holy idx4/idx18 的层内超量（新 P2-8）。默认值维持 0.77（A/B 不允许变差），翻默认的前置＝P2-8 闭合 |
-| **P2-8** | **holy_trail 层内超量：idx4 `FuzzAdd_Soft`（Stretch + size3D）与 idx18 flipbook smoke 在我方画出的面积远大于 Unity** | 实现错误（尺寸/长度轴语义） | P1-8 ✅（骨架已清） | ✅ 同机位同 seed：`holy_trail_solo_cam46/byIndex/idx04_FuzzAdd_Soft`（8 帧）+ `particles-holy-seedcheck` | 逐层 solo `cover/bbox` 收敛到 Unity（idx4 目标 cover≈0.012–0.015、bbox≈0.115×0.134）；全幅 holy 30 帧 `cover` 从 0.09–0.20 收到 0.021–0.028 量级；不得用系数凑 | r78 取证（cam `9.0909,5.4545,32.8277 → 0,0,4.04` fov46、seed 1234、`?spriteSizeCal=1`、t=1.0 逐层 solo）：`idx4` cover **0.0983** / bbox **0.311×0.437** / peak 0.3493，Unity 同层 **0.0117–0.0145** / **0.115×0.134** / peak 0.3490（同为 `Default-Particle` 贴图、同 startSize 8）；`idx18` cover **0.0389** / bbox 0.271×0.276（Unity 粒子级 t=1 有 24 粒 size 3.70 a=0.318）；`idx17` cover 0.0206 **= Unity**、其余 16 层 ≤0.0075。doc 真值：idx4 `render.mode=1(Stretch) align=View lengthScale=1 velocityScale=0 size3D=true sizeY=20.34`，idx17 `mode=0 size3D=false` ⇒ 差异集中在「Stretch + size3D 长度轴 + sizeOL 是否生效」；`?legacySoftSize=1` 实测更差（bbox 0.212×0.538），已排除该回退路径 | 全幅影响：holy 30 帧 cover 我方 0.0934–0.2044（cal=1）/ 0.0568–0.1389（0.77）vs Unity 0.0211–0.0277 —— idx4 单层占我方全幅 cover 一半以上，是「0.77 看起来有用」的真正原因；另一侧 rpw 全幅 cal=1（0.0876 vs Unity 0.1617）明显优于 0.77（0.0609） | 🟡 **r78 新登记（已定位到层，未定根因）**：候选三条 ① Stretch 零速度下长度轴取 `sizeY=20.34`（我方实测屏高≈19.4 世界单位），Unity 实测约 5–6 单位近方形；② 该层 sizeOL（keys 0→1，life 2）在 Unity 是否按 u 生效未定（idx17 已证不生效，idx4 不能照搬）；③ `_AlphaOverride`/贴图 alpha 强度。下一步＝idx4 单层 30 帧 solo 的「粒子数 / size / quad 尺寸 / alpha」四元组对照，再定改长度轴还是 alpha 链。**→ r79 已定性（§8.r79）**：真值是**居中小圆斑**（bbox 0.116×0.136、质心 (451,475)），我方是**出画的斜楔**（0.315×0.448、质心 (111,754)），且相机把发射器世界位 (0,0,10.64) 投到 (414,567) 与真值同区 ⇒ 相机/落位都没错，错在 quad 几何。候选②（sizeOL）撤销（Unity 8 帧 size 恒 8、bbox 只随亮度脉冲）、候选③（`_AlphaOverride`）撤销（该层 `alphaOverride=null`，且 peak 两侧 0.349/0.3493 一致）；候选① 坐实到字段：**`velocityOL`（z∈[0,0.11]）使我方速度 0.011 非零**，`vlength > 1e-4` 走真拉伸分支、长轴 `+Z` 朝相机、长度 `sizeY×lengthScale=20.34`。已加默认关闭实验开关 `?zeroSpeedQuad=1`（零速→居中方形 quad），默认渲染逐位不变；**不设默认**，因为 Unity 方形 quad 的真实边长未用剪影量到 ⇒ 下一步＝Unity `-vfxMatProp` 换纯白贴图出 quad 剪影 |
+| **P2-8** | **holy_trail 层内超量：idx4 `FuzzAdd_Soft`（Stretch + size3D）与 idx18 flipbook smoke 在我方画出的面积远大于 Unity** | 实现错误（尺寸/长度轴语义） | P1-8 ✅（骨架已清） | ✅ 同机位同 seed：`holy_trail_solo_cam46/byIndex/idx04_FuzzAdd_Soft`（8 帧）+ `particles-holy-seedcheck` | 逐层 solo `cover/bbox` 收敛到 Unity（idx4 目标 cover≈0.012–0.015、bbox≈0.115×0.134）；全幅 holy 30 帧 `cover` 从 0.09–0.20 收到 0.021–0.028 量级；不得用系数凑 | r78 取证（cam `9.0909,5.4545,32.8277 → 0,0,4.04` fov46、seed 1234、`?spriteSizeCal=1`、t=1.0 逐层 solo）：`idx4` cover **0.0983** / bbox **0.311×0.437** / peak 0.3493，Unity 同层 **0.0117–0.0145** / **0.115×0.134** / peak 0.3490（同为 `Default-Particle` 贴图、同 startSize 8）；`idx18` cover **0.0389** / bbox 0.271×0.276（Unity 粒子级 t=1 有 24 粒 size 3.70 a=0.318）；`idx17` cover 0.0206 **= Unity**、其余 16 层 ≤0.0075。doc 真值：idx4 `render.mode=1(Stretch) align=View lengthScale=1 velocityScale=0 size3D=true sizeY=20.34`，idx17 `mode=0 size3D=false` ⇒ 差异集中在「Stretch + size3D 长度轴 + sizeOL 是否生效」；`?legacySoftSize=1` 实测更差（bbox 0.212×0.538），已排除该回退路径 | 全幅影响：holy 30 帧 cover 我方 0.0934–0.2044（cal=1）/ 0.0568–0.1389（0.77）vs Unity 0.0211–0.0277 —— idx4 单层占我方全幅 cover 一半以上，是「0.77 看起来有用」的真正原因；另一侧 rpw 全幅 cal=1（0.0876 vs Unity 0.1617）明显优于 0.77（0.0609） | 🟡 **r78 新登记（已定位到层，未定根因）**：候选三条 ① Stretch 零速度下长度轴取 `sizeY=20.34`（我方实测屏高≈19.4 世界单位），Unity 实测约 5–6 单位近方形；② 该层 sizeOL（keys 0→1，life 2）在 Unity 是否按 u 生效未定（idx17 已证不生效，idx4 不能照搬）；③ `_AlphaOverride`/贴图 alpha 强度。下一步＝idx4 单层 30 帧 solo 的「粒子数 / size / quad 尺寸 / alpha」四元组对照，再定改长度轴还是 alpha 链。**→ r79 已定性（§8.r79）**：真值是**居中小圆斑**（bbox 0.116×0.136、质心 (451,475)），我方是**出画的斜楔**（0.315×0.448、质心 (111,754)），且相机把发射器世界位 (0,0,10.64) 投到 (414,567) 与真值同区 ⇒ 相机/落位都没错，错在 quad 几何。候选②（sizeOL）撤销（Unity 8 帧 size 恒 8、bbox 只随亮度脉冲）、候选③（`_AlphaOverride`）撤销（该层 `alphaOverride=null`，且 peak 两侧 0.349/0.3493 一致）；候选① 坐实到字段：**`velocityOL`（z∈[0,0.11]）使我方速度 0.011 非零**，`vlength > 1e-4` 走真拉伸分支、长轴 `+Z` 朝相机、长度 `sizeY×lengthScale=20.34`。已加默认关闭实验开关 `?zeroSpeedQuad=1`（零速→居中方形 quad），默认渲染逐位不变；**不设默认**，因为 Unity 方形 quad 的真实边长未用剪影量到 ⇒ 下一步＝Unity `-vfxMatProp` 换纯白贴图出 quad 剪影。**→ r80 已闭合主项（§8.r80）**：`QuadProbe`（`BakeMesh`）直接读出 Unity 的 quad **就是 20.342×8**（`sizeY×lengthScale` × `sizeX`）、`vel=(0,0,0)`、沿世界 −Z 且整片落在粒子**后方**（z −13.5…−33.8）⇒ 「尺寸错」与「应画方形 quad」两条均被推翻，`?zeroSpeedQuad` 分支删除。真差只有长轴方向：Unity 不消费 `velocityOL` 叠加速度，我方 0.011 非零 → 长轴 +Z 朝相机 → 近端放大成斜楔。修复：`stretchZeroSpeed`（Stretch 且 startSpeed 全 0 时判速强制走零速分支），默认开、`?legacyStretchVelocity=1` 回退。验收：idx4 t=0.2/0.8/1.6 cover **0.0080/0.0147/0.0190**、bbox **0.096×0.108 / 0.131×0.146 / 0.148×0.166**、peak **0.1288/0.3490/0.6453**（Unity 0.0117–0.0145 / 0.115–0.128×0.134–0.148 / 0.3490）；holy 全幅 **0.0176/0.0317/0.0511**（Unity 0.0211–0.0277）；rpw idx19 cover 0.0630→**0.0519**（Unity 0.0553）；vortex/silver/blood 三预设 default≡legacy。剩余＝**idx18 flipbook smoke**（cal=1 下 cover 0.0165/0.0446/0.0568，几乎等于整帧超量）⇒ 下一轮指针 |
 
 ### P3 · 字段级未实现（分批，按文件边界互斥并行）
 
@@ -185,7 +185,7 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | 状态 | 数量 | ID |
 |---|---|---|
 | ✅ 完成 | **24** | **P1-8**（r77 idx17 残余闭合：settle 后补 batch 重写 + sizeOL 旁路嫌疑撤销）、**P1-4**（r76 idx17 state A/B 相位闭合）、**P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P2-4**（r75 实测闭合：age 槽前提被 Unity 材质/HLSL 证伪，Web 8 帧 meanLum 0.020488 vs Unity 0.020457）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
-| 🟡 残余 | **4** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh）。**r78 抽样完成**：两类可用层均不支持 0.77（billboard idx17 全等、silver idx10 0.82×；翻页 rpw idx20 bboxW 0.90–0.94×）⇒ 0.77 收益来自掩盖 **P2-8**（holy idx4 Stretch+size3D / idx18 flipbook 层内超量）。**r79 已定性 P2-8 的机制**：idx4 真值是居中小圆斑（bbox 0.116×0.136 / 质心居中），我方是朝相机拉 20.34 单位的 edge-on 斜楔（0.315×0.448 / 质心 (111,754) 出画），根因＝`velocityOL` 让速度 0.011 非零 → 越过 `ZERO_SPEED_EPS` → `sizeY×lengthScale` 沿 +Z 拉伸；相机与发射器落位已排除。新增缺口 **40**（原生 `particles.ts` 路径 `iPos=NaN`、`iSize` 系统性 ×0.7303，当前不贡献像素但会污染归因） |
+| 🟡 残余 | **4** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh）。**r78 抽样完成**：两类可用层均不支持 0.77（billboard idx17 全等、silver idx10 0.82×；翻页 rpw idx20 bboxW 0.90–0.94×）⇒ 0.77 收益来自掩盖 **P2-8**（holy idx4 Stretch+size3D / idx18 flipbook 层内超量）。**r79 已定性 P2-8 的机制**：idx4 真值是居中小圆斑（bbox 0.116×0.136 / 质心居中），我方是朝相机拉 20.34 单位的 edge-on 斜楔（0.315×0.448 / 质心 (111,754) 出画），根因＝`velocityOL` 让速度 0.011 非零 → 越过 `ZERO_SPEED_EPS` → `sizeY×lengthScale` 沿 +Z 拉伸；相机与发射器落位已排除。新增缺口 **40**（原生 `particles.ts` 路径 `iPos=NaN`、`iSize` 系统性 ×0.7303，当前不贡献像素但会污染归因）。**r80 P2-8 主项已闭合**：`QuadProbe` 证 Unity quad＝20.342×8 且沿 −Z 落在粒子后方，「尺寸/方形 quad」假设撤销；真因＝我方 `velocityOL` 速度 0.011 使长轴翻 +Z 朝向相机，修复＝Stretch 判速钉在发射初速（`stretchZeroSpeed` 全链路，`?legacyStretchVelocity=1` 回退），idx4 cover 0.1006→**0.0147**、holy 全幅 →**0.0176/0.0317/0.0511**、rpw idx19 →0.0519、vortex/silver/blood 三预设零变化。P2-8 只剩 **idx18 flipbook smoke**（cover 0.0165/0.0446/0.0568 ≈ 整帧超量）；P2-7 的阻塞已解除，待做「翻默认 1.0 后全预设 30 帧 A/B」 |
 | ⬜ 未开始 | — | — （r76 起 P1-4 已闭合，主干项全部进入 ✅ / 🟡） |
 
 > r67 修正：`_MiddlePointPos`/`_MiddlePointPos1` 全库 15201 非零实是**默认值 0.5** — VFXRef 样本全 0.5，Unity shader 硬编码默认，**假缺口**。
@@ -308,8 +308,15 @@ r79 P2-8 根因链闭环（§8.r79）：
   （null、peak 已一致）两候选撤销；根因＝`velocityOL` 让速度 0.011 非零 → 越过 1e-4 → 按 sizeY=20.34 沿 +Z（朝相机）
   真拉伸。已加默认关闭 `?zeroSpeedQuad=1`，默认逐位不变；缺「Unity 方形 quad 边长」判据。
         │
-        ├─► 当前指针 ─► **P2-8 续**（3 条路：① Unity `-vfxMatProp` 换纯白贴图量 quad 剪影；
-        │     ② Stretch 判速改用渲染速度而非积分速度；③ 缺口 40 原生路径 NaN 单独清）
+r80 P2-8 主项闭合（§8.r80）：
+  Unity `QuadProbe`（`BakeMesh`）读出 idx4 quad＝**20.342×8**、`vel=(0,0,0)`、沿世界 −Z 且整片在粒子后方
+  ⇒「尺寸错」「应画方形 quad」两条假设全被推翻，`?zeroSpeedQuad` 分支删除。真差＝长轴方向：Unity 不消费
+  `velocityOL` 叠加速度。修复＝`stretchZeroSpeed` 全链路 + `uStretchZeroSpeed`（默认开，`?legacyStretchVelocity=1` 回退）。
+  idx4 t=0.8 cover 0.1006→0.0147 / bbox 0.131×0.146 / peak 0.3490＝Unity；holy 全幅 0.0176/0.0317/0.0511；
+  rpw idx19 0.0630→0.0519；vortex/silver/blood 三预设 default≡legacy。
+        │
+        ├─► 当前指针 ─► **P2-8 尾（idx18 flipbook smoke）**（cal=1 下 cover 0.0165/0.0446/0.0568，
+        │     几乎等于整帧超量；查图集裁切 × `_AlphaOverride` 强度，该层是 Billboard 不吃本轮修复）
         │
         └─ 可并行 ─► P1-5/P1-7（silver idx12 mesh trail：Unity 逐帧 bboxW 0.076→0.475 抖动，
                我方恒 ≈0.24 —— 形状/方差语义缺口，非尺寸系数）
@@ -1229,3 +1236,86 @@ holy/rpw 全幅 × cal1/0.77、holy 19 层 t=1.0 逐层 solo、各 `m-*.txt` 指
 `qb4/qb4b.log`（批次 defines 探针）、`probe-pos|probe-inst|probe-qbatch|cap-ab.mjs` 四个一次性探针、`times1/times8.json`）。
 
 **门禁**：`npx vue-tsc --noEmit` exit 0 / `node tools/qa-trace.mjs` `diffs 0`（1905 行）/ default 渲染与 r78 逐位相同。
+
+## 8.r80 · P2-8 主项闭合：Stretch 判速只认发射初速（2026-12-05）
+
+r79 把根因收敛到「速度 0.011 非零 → 长轴翻成 +Z」。本轮用 Unity 的 `QuadProbe`（`BakeMesh` 直接读
+Unity 真正画出来的贴片）把最后一块判据补上，并把修复落到语义层。
+
+### 8.r80.1 QuadProbe 真值推翻了两条先验假设
+
+命令：`Tuanjie.exe -batchmode -quit -projectPath … -executeMethod QuadProbe.Run -vfxOnly Holy_Trail
+-vfxSoloIndex 4,17 -vfxTime 0.2,1.0,1.6 -vfxCam 9.0909,5.4545,32.8277 -vfxTarget 0,0,4.04 -vfxFov 46`。
+
+| 层 | mode | size3D | startXY | 粒子数 | **quadEdge** | 长轴 | 四角（相对粒子） |
+|---|---|---|---|---|---|---|---|
+| idx4 | Stretch | True | (8, 20.34) | 1 | **(20.342, 8)** | 世界 **-Z** | z 全为 −13.49…−33.83 |
+| idx17 | Billboard | False | (9.34, 1) | 1 | (9.34, 9.34) | — | ±4.2 / ±4.6 |
+
+两条先验被推翻：
+
+1. **「Unity 画的是方形小斑、我方多拉了一截」错**：Unity 的 quad 就是 **20.342 × 8**，等于 `sizeY × lengthScale`
+   与 `sizeX`，与 r56 的长度语义完全一致。我方长度没错。
+2. **「Unity 把零速拉伸当方形 quad」错**：Unity 的 quad 是沿 **世界 −Z（远离相机）** 的细长片，
+   且整片落在粒子**后方**（z −13.5…−33.8）。r79 加的 `ZERO_SPEED_QUAD` 实验分支前提不成立，**已删除**。
+
+### 8.r80.2 真正的差：长轴方向（+Z 朝相机 vs −Z 远离）
+
+- Unity 侧 `vel=(0,0,0)`，长轴恒为世界 −Z ⇒ 20.34 的长度堆在**远侧**，透视上反而变小，
+  可见核心就落在画面中心（真值 bbox 0.116×0.136、质心 (451,475)）。
+- 我方 `velocityOL`（z: `constant 0 / max 0.11`）把积分速度抬到 **0.011**，越过 `ZERO_SPEED_EPS`，
+  走「真拉伸」分支、长轴 `normalize(0,0,0.011)=+Z`（相机在 z=32.83）⇒ 20.34 长度直接怼向近端，
+  近处透视放大 → bbox 0.315×0.448、质心 (111,754)、下缘出画。
+- 快速验证（把 EPS 临时抬到 1.0 强制走零速分支）：cover **0.0147**、bbox **0.131×0.146**、
+  peak **0.3490** —— 直接落进 Unity 区间。方向假设成立。
+
+### 8.r80.3 修复：渲染判速钉在「发射初速」上
+
+Unity 的 StretchedBillBoard 长轴不消费 VelocityOverLifetime 叠加的速度。落地方式（默认开，可回退）：
+
+| 文件 | 改动 |
+|---|---|
+| `quarksBridge.ts` | 系统构建时下发 `stretchZeroSpeed: renderMode===StretchedBillBoard && startSpeed 全 0` |
+| `ParticleSystem.ts` | `ParticleSystemParameters` / `rendererSettings` 增加 `stretchZeroSpeed` |
+| `VFXBatch.ts` | `StoredBatchSettings` 带 `stretchZeroSpeed`（**漏这行会让 uniform 恒 0**，本轮踩过） |
+| `BaseBatchedRenderer.ts` | `VFXBatchSettings` 增加字段，`equals()` 参与比较（口径不同不许并批） |
+| `SpriteBatch.ts` | 装配 `uniforms['uStretchZeroSpeed']`，URL `?legacyStretchVelocity=1` 强制 0 |
+| `stretched_bb_particle_vert.glsl.ts` | 判速改为 `if (uStretchZeroSpeed > 0.5 &#124;&#124; vlength < ZERO_SPEED_EPS)` |
+
+### 8.r80.4 验收（同机位 cam 9.0909,5.4545,32.8277 → 0,0,4.04 / fov46 / seed 1234 / `?spriteSizeCal=1`）
+
+| 时刻 | 指标 | 修复前（legacy） | 修复后 | Unity 真值 |
+|---|---|---|---|---|
+| t=0.8 | cover | 0.1006 | **0.0147** | 0.0117–0.0145 |
+| t=0.8 | bbox | 0.314×0.445 | **0.131×0.146** | 0.115–0.128 × 0.134–0.148 |
+| t=0.8 | peak | 0.3493 | **0.3490** | 0.3490 |
+| t=0.2 | cover | 0.0655 | **0.0080** | —（Unity 该帧更暗） |
+| t=1.6 | cover | 0.1190 | **0.0190** | — |
+
+holy **全幅**（19 层同时开）同样收敛：cover `0.0568 / 0.1047 / 0.1388` → `0.0176 / 0.0317 / 0.0511`
+（Unity 30 帧 0.0211–0.0277），bboxW `0.571/0.666/0.720` → `0.147/0.221/0.330`。
+
+回归面（A/B `?legacyStretchVelocity=1`）：
+
+- **rpw idx19 改善**：cover 0.0630 → **0.0519**（Unity 0.0553）、peak 0.8601 → **0.9462**；
+  idx21 逐位不变（该层速度本来就 ≈0）。
+- **vortex / silver_shootingstar / blood_cross_explosions 全幅逐项完全一致**（2 帧 × 全指标），
+  说明改动只落在「Stretch + startSpeed 全 0 + velocityOL 有速度」这一类层。
+
+### 8.r80.5 残余（P2-8 仍 🟡）
+
+- **idx18 flipbook smoke 未动**：`?spriteSizeCal=1` 下 cover `0.0165 / 0.0446 / 0.0568`
+  （全幅同刻 0.0176 / 0.0317 / 0.0511）⇒ 修完 idx4 之后，**idx18 一层基本等于整帧的超量**。
+  下一轮对象：flipbook 的图集裁切 × `_AlphaOverride` 强度（该层是 Billboard，不吃本轮修复）。
+- **P2-7（`SPRITE_SIZE_CAL=0.77`）阻塞解除**：0.77 当初的收益就来自掩盖 idx4，现在 idx4 已回真值，
+  可以开始「翻默认=1.0 后全预设 30 帧 A/B」的复核；本轮不动默认值，避免与 P2-8 的收益混在一起。
+- 缺口 40（原生 `particles.ts` 路径 `iPos=NaN` / `iSize` ×0.7303）仍在，本轮未触碰。
+
+**产物**：`.qa-p28/`（`fix4/`、`fix4b/`、`fix4c/`（idx4 × 3 刻）、`legacy4/`、`holy-full-fix|leg/`、
+`reg-{vortex,silver_shootingstar,blood_cross_explosions}-{fix,leg}/`、`rpw19|21-{fix,leg}/`、`idx18/`、
+`quad-idx4.log`（QuadProbe 真值）、`probe-zero{,2,3}.mjs` 三个一次性探针、`times3/times2/times1875.json`）。
+
+**门禁**：`npx vue-tsc --noEmit` exit 0 / `node tools/qa-trace.mjs` `diffs 0`（1905 行）/
+`npx vite build` ✓223 modules（`index-CbgBOkA7.js` 1507.62 kB）。
+
+**回退**：`?legacyStretchVelocity=1` 单开关回到 r78 行为（已实测 rpw/holy 两组 A/B 可复现旧数值）。
