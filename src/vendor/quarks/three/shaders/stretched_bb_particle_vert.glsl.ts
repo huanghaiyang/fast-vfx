@@ -65,7 +65,15 @@ void main() {
 #ifdef ZERO_SPEED_STRETCH
     // r56 Unity 语义：速度只定方向，长度 = size * lengthScale
     if (vlength < ZERO_SPEED_EPS) {
+#ifdef ZERO_SPEED_QUAD
+        // r79 / P2-8 实验分支（默认关闭，?zeroSpeedQuad=1 才注入）：
+        // Unity 真值（holy idx4，cam46）此处是居中方形小斑；旧实现把 20.34 的长度堆成 edge-on
+        // 斜楔 —— 实测 bbox 0.315×0.448、质心 (111,754) 出画。此分支改为边长 size.x 的居中 quad，
+        // 待 quad 剪影探针量出 Unity 真实边长后再定默认值（见 ROADMAP §8.r79 下一步）。
+        mvPosition.xy += position.xy * size.x;
+#else
         applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
+#endif
     } else {
         vec3 longAxisWorld = normalize(velocity.xyz);
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);
@@ -81,7 +89,15 @@ void main() {
 #ifdef ZERO_SPEED_STRETCH
     // r56 Unity 语义：速度只定方向，长度 = size * lengthScale
     if (vlength < ZERO_SPEED_EPS) {
+#ifdef ZERO_SPEED_QUAD
+        // r79 / P2-8 实验分支（默认关闭，?zeroSpeedQuad=1 才注入）：
+        // Unity 真值（holy idx4，cam46）此处是居中方形小斑；旧实现把 20.34 的长度堆成 edge-on
+        // 斜楔 —— 实测 bbox 0.315×0.448、质心 (111,754) 出画。此分支改为边长 size.x 的居中 quad，
+        // 待 quad 剪影探针量出 Unity 真实边长后再定默认值（见 ROADMAP §8.r79 下一步）。
+        mvPosition.xy += position.xy * size.x;
+#else
         applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
+#endif
     } else {
         vec3 longAxisWorld = normalize(velocity.xyz);
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);

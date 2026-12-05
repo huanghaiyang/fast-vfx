@@ -212,6 +212,17 @@ export class SpriteBatch extends BaseSpriteBatch {
             if (!legacyZeroSpeedStretch) {
                 defines['ZERO_SPEED_STRETCH'] = '';
             }
+            // r79 / P2-8 实验开关：零速（速度≈0）时不再沿世界 -Z 拉长，改为居中方形 quad（边长 size.x）。
+// Unity 真值（holy idx4，cam46）是居中方形小斑；我方当前把 20.34 的长度轴沿 +Z 堆成朝相机的
+// edge-on 斜楔（bbox 0.315×0.448、质心出画）。但「Unity 的方形 quad 到底多大」尚未用
+// quad 剪影探针量到（见 ROADMAP §8.r79 下一步），故**默认关闭**，仅在显式 ?zeroSpeedQuad=1
+// 时注入：默认渲染与 r78 逐像素一致，不构成回归面。
+            const zeroSpeedQuad =
+                typeof location !== 'undefined' &&
+                /(?:^|[?&])zeroSpeedQuad=1(?:[&#]|$)/.test(location.search);
+            if (zeroSpeedQuad) {
+                defines['ZERO_SPEED_QUAD'] = '';
+            }
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,

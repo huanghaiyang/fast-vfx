@@ -3547,3 +3547,88 @@ node tools/qa-solo-grid.mjs <url> <presetId> <outDir> <timesJson> [size] [soloIn
 `layer4-legacySoft`、`m-*.txt` 指标、`cmp.py` 对照脚本、`times-*.json`。
 
 门禁：`npx vue-tsc --noEmit` exit 0；`node tools/qa-trace.mjs` → `{"rows":1905,...,"diffs":0}`；`npx vite build` ✓223 modules。
+
+## §14.45 第七十九轮（r79）· P2-8 根因链闭环：不是「quad 太大」，是「非零速度 × 20.34 长度轴」
+
+### 14.45.1 真值 vs 我方（同机位 cam 9.0909,5.4545,32.8277 → 0,0,4.04 / fov46 / seed 1234 / 1024²）
+
+| 指标 | Unity idx4 `FuzzAdd_Soft_00` | 我方 idx4（`?spriteSizeCal=1`） |
+|---|---|---|
+| bbox（px） | (396,408)–(514,546) = 118×138 | (0,565)–(322,1023) = 323×459（触底出画） |
+| bboxW / bboxH | 0.116 / 0.136 | 0.315 / 0.448 |
+| 亮度质心 | (451,475) ≈ 画面中心 | (111,754) 左下 |
+| peak | 0.349 | 0.349 |
+
+形态定性：Unity 是**居中紧凑小圆斑**，我方是**向右上渐隐的巨大斜楔**、底部出画。
+
+**相机自校验**：页面内 `Vector3.project` 算得 (0,0,10.64)→**(414,567)**、(0,0,-1.01)→(564,483)、(0,0,0)→(555,488)。
+Unity 质心 (451,475) 与 (414,567) 同区 ⇒ **相机、机位、发射器世界位都没错，错在 quad 几何**。
+
+### 14.45.2 三条候选的裁决
+
+1. **sizeOL（撤销）**：`docs/unity-ref/holy_trail_solo_grid_200/idx04` 8 帧中 `size` 恒 8（帧 00/03/07 字节相同、
+   01/05 同、02/06 同 ⇒ 3 帧周期），bbox 只随亮度脉冲 0.115→0.128，u 从 0.1 到 0.9 不缩 ⇒ 该层 sizeOL 运行时也不生效，
+   与 idx17 一致。
+2. **`_AlphaOverride`（撤销）**：该层 `alphaOverride = null`、`texSlots._AlphaOverride = null`，没有遮罩；
+   peak 两侧 0.3490 / 0.3493 一致 ⇒ alpha 链没问题，面积差只能来自几何。
+3. **长度轴（坐实）**：`render.mode=1(Stretch) / align=View / velocityScale=0 / cameraVelocityScale=0 /
+   lengthScale=1 / size3D=true / sizeY=20.34`。
+
+### 14.45.3 根因字段：`velocityOL` 让速度 0.011 非零，Unity 渲染侧按 0 处理
+
+- idx4 doc：`velocityOL.enabled=true`，`z` = `mode 0 / constant 0 / constantMax 0.11`，`speedModifier.max 0.1`；
+  `speed / startSpeed` 全 0；`gravity 0`；`shape = Cone(r=1, l=5, angle=25)`；`simSpace 0`。
+- Unity 粒子级 dump 的 `velocity.mean` 写 `[0,0,0]`，但 `posMin.z` 从 t=0.2 的 **10.6422** 漂到 t=1.0 的 **10.651**
+  ⇒ 真实位移速度 **0.011/s**，dump 的这个字段没记到速度本身。
+- 我方 `tools/qa-solo-grid.mjs` 新增逐帧 `vel` / `lenScale` 后实测：`count=1, size=8, vel=[0,0,0.011], lenScale=0,
+  pos=[0,0,0.0088], color a=1` ⇒ 与 Unity 位移一致，口径已经对齐。
+- 渲染链：`vlength = 0.011 > ZERO_SPEED_EPS(1e-4)` ⇒ **走真拉伸分支**；`longAxis = normalize(velocity) = +Z`，
+  相机在 z=32.83、粒子在 z≈10.65 ⇒ 长轴**指向相机**；长度 `size.y × lengthScale = 20.34` ⇒ 从粒子位置朝相机堆
+  20 单位、近端透视放大 ⇒ bbox 323×459、质心 (111,754)、下缘出画。
+- 反向验证：`?legacyZeroSpeedStretch=1`（关 `ZERO_SPEED_STRETCH`、回旧 vendor 公式）该层像素**确实变化**
+  （diff bbox (0,326)–(626,1024)、maxdiff 85）⇒ 这条拉伸分支就是该层可见像素的来源。
+
+### 14.45.4 本轮改动（默认关闭，零回归）
+
+- `src/vendor/quarks/three/shaders/stretched_bb_particle_vert.glsl.ts`：两处零速分支加
+  `#ifdef ZERO_SPEED_QUAD` → `mvPosition.xy += position.xy * size.x;`（零速时画居中方形 quad）。
+- `src/vendor/quarks/three/SpriteBatch.ts`：`ZERO_SPEED_STRETCH` 注入处后追加，仅当 URL 含 `?zeroSpeedQuad=1`
+  才注入 `ZERO_SPEED_QUAD`。
+- `tools/qa-solo-grid.mjs`：粒子快照新增 `vel` / `lenScale`（`velocity.w`）两个字段，供后续判速口径。
+- **不设默认**：该层速度 0.011 **不触发**零速分支，所以实验分支对它无效（实测仍 0.315×0.448）；
+  Unity 方形 quad 的真实边长缺判据（按 idx17 亮核占比 f≈0.52 反推 ≈4.6×5.4，与 `startSize.x=8` 差 0.6 倍不自洽），
+  按 §9.3 不猜系数。
+- **零回归面**：默认（不带参）同机位同刻两帧 `ImageChops.difference → None`、extrema `(0,0)`；
+  带 `?zeroSpeedQuad=1` 时 `probe-qbatch` 确认 5 个 Stretch 批次的 `defines` 均出现 `ZERO_SPEED_QUAD`。
+
+### 14.45.5 顺带查清：原生 `particles.ts` 与 quarks 双路径并存（→ 缺口 40）
+
+`rt` 结构为 `{id, kind:'particles', group, picker, particle, qs, opacity, qsHidden, qsNoDraw, ...}`，
+`rt.group` 下**同时**挂着 221 顶点 `MeshBasicMaterial`（trail 类）与 **4 顶点 `ShaderMaterial`**（属性
+`iPos/iVel/iColor/iSize/iRot/iStretch/iSeed/iProg/iTile`、uniform `uAlign/uFlat/uLocal/uVertical/uAspect/uTime/uAxis`）
+⇒ 后者是 `src/core/particles.ts` 的自研实例化渲染器。
+
+- 受控实验（`.qa-p28/cap-ab.mjs`，同刻同机位）：`both` 与 `nonative`（隐藏原生 mesh）**像素完全相同**
+  （cover 1.6286 一致到 4 位）⇒ 原生不贡献像素。
+- 但原生实例数据是坏的：idx4 / idx17 的 `iPos[0..2]` 均为 **NaN**，`iSize` 系统性 ×0.7303
+  （idx4 `5.8424 = 8×0.7303`、idx17 `6.821 = 9.34×0.7303`）。idx17 像素与 Unity 全等 ⇒ 那 0.7303 是死路径里的量，
+  属红鲱鱼；本轮曾据此误判「改了错的 shader」并回滚过一次。
+- `?legacyZeroSpeedStretch` 之外的注意点：`e.quarks.deleteSystem(rt.qs)` / `rt.qs=undefined` 会触发每帧重建，
+  用它做「摘系统」对照实验无效。
+
+### 14.45.6 下一步
+
+1. **Unity 量 quad 剪影**：`BatchRenderVFX.cs:389` 已有 `-vfxMatProp`，把 idx4 主贴图换成纯白 1×1 渲一帧，
+   白色区域即 Unity quad 的真实屏幕尺寸 ⇒ 决定 `ZERO_SPEED_QUAD` 的 `size.x` 是否要乘**语义化**倍率。
+2. **判 Unity Stretch 的判速来源**：dump `velocity=0` 而位移 0.011，二者矛盾；若 Unity 渲染侧只认 `startSpeed`/
+   `velocityModule`，则修法落「Stretch 判速改用渲染速度而非积分速度」，比改 quad 更贴语义。
+3. **缺口 40**（原生路径 NaN / ×0.7303）单独清掉，避免继续污染归因。
+
+### 14.45.7 产物与门禁
+
+`.qa-p28/`：`ab-both|noqs|nonative|legacyzss|default-r79|quad.png`、`new4/`（8 帧 + `web-particles.json`）、`v4/`（256² 快照）、
+`inst4.log` / `inst17.log`（实例属性探针）、`qb4.log` / `qb4b.log`（批次 defines 探针）、
+`probe-pos.mjs` / `probe-inst.mjs` / `probe-qbatch.mjs` / `cap-ab.mjs`（四个一次性探针）、`times1.json` / `times8.json`。
+
+门禁：`npx vue-tsc --noEmit` exit 0；`node tools/qa-trace.mjs` → `{"rows":1905,"counts":{"一致":1779,"派生":104,"无出处":22},"diffs":0}`；
+默认渲染与改动前逐像素相同（diff bbox None、extrema (0,0)）。
