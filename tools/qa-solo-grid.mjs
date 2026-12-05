@@ -8,6 +8,7 @@
 //
 // 用法：
 //   node tools/qa-solo-grid.mjs <url> <presetId> <outDir> <timesJson> [size] [soloIndex] [--seed 1234]
+//         [--cam "x,y,z"] [--target "x,y,z"] [--fov 46]     // 覆盖 doc.camera，对齐 Unity -vfxCam
 //   例：node tools/qa-solo-grid.mjs http://127.0.0.1:5273/ holy_trail docs/out \
 //         docs/unity-ref/holy_trail_solo_grid200/times.json 1024 17
 import { spawn } from 'node:child_process'
@@ -16,7 +17,24 @@ import path from 'node:path'
 
 const seedIdx = process.argv.findIndex((a) => a === '--seed')
 const seed = seedIdx >= 0 ? process.argv[seedIdx + 1] : '1234'
-const argv = process.argv.slice(2).filter((a, i) => a !== '--seed' && i !== seedIdx - 2)
+// --cam / --target / --fov：与 Unity `-vfxCam/-vfxTarget/-vfxFov` 同义，覆盖 doc.camera。
+// 用于真值机位与 preset 自带机位不同的场景（silver / rpw 等）。不传时保持 preset 机位不变。
+const pick = (name) => {
+  const i = process.argv.findIndex((a) => a === name)
+  return i >= 0 ? process.argv[i + 1] : null
+}
+const camArg = pick('--cam')
+const targetArg = pick('--target')
+const fovArg = pick('--fov')
+const optTokens = new Set(['--seed', '--cam', '--target', '--fov'])
+const argv = []
+for (let i = 2; i < process.argv.length; i++) {
+  if (optTokens.has(process.argv[i])) { i++; continue }
+  argv.push(process.argv[i])
+}
+const camOverride = camArg || targetArg || fovArg
+  ? { cam: camArg ? camArg.split(',').map(Number) : null, target: targetArg ? targetArg.split(',').map(Number) : null, fov: fovArg ? Number(fovArg) : null }
+  : null
 const appendSeed = (u) => (/[?&]seed=/.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}seed=${encodeURIComponent(seed)}`)
 const url = appendSeed(argv[0] || 'http://127.0.0.1:5273/')
 const presetId = argv[1]
@@ -104,6 +122,21 @@ const solo = await evalJs(`(()=>{ const {S}=window.__fastvfx_store; const d=S.do
 console.log('solo', JSON.stringify(solo))
 await sleep(500)
 
+// 机位覆盖：写 doc.camera 再 applyCamera，与 Unity -vfxCam/-vfxTarget/-vfxFov 对齐
+if (camOverride) {
+  const applied = await evalJs(`(()=>{
+    const {S}=window.__fastvfx_store; const e=window.__fastvfx_getEngine();
+    const c = S.doc.camera || (S.doc.camera = { position:[0,0,10], target:[0,0,0], fov:46 });
+    ${camOverride.cam ? `c.position=[${camOverride.cam.join(',')}];` : ''}
+    ${camOverride.target ? `c.target=[${camOverride.target.join(',')}];` : ''}
+    ${camOverride.fov ? `c.fov=${camOverride.fov};` : ''}
+    e.applyCamera(true);
+    return { pos: c.position, target: c.target, fov: c.fov, camPos: e.camera.position.toArray().map(v=>+v.toFixed(4)), camFov: e.camera.fov }
+  })()`)
+  console.log('机位覆盖', JSON.stringify(applied))
+  await sleep(400)
+}
+
 await evalJs(`(()=>{
   const {S}=window.__fastvfx_store;
   S.leftOpen=false; S.rightOpen=false; S.toast='';
@@ -161,7 +194,7 @@ for (let i = 0; i < times.length; i++) {
   console.log('saved', path.basename(f), 'count=', stat?.count, 'particles=', JSON.stringify(stat?.particles))
 }
 
-fs.writeFileSync(path.join(outDir, 'web-particles.json'), JSON.stringify({ presetId, soloIndex, seed, times, frames: snap }, null, 1))
+fs.writeFileSync(path.join(outDir, 'web-particles.json'), JSON.stringify({ presetId, soloIndex, seed, times, camOverride, frames: snap }, null, 1))
 ws.close()
 child.kill()
 await sleep(500)

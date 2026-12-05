@@ -3475,3 +3475,75 @@ Unity 30 帧 `bboxW` 在 u=0.1→0.9 恒定（0.162/0.187）⇒ 运行时未套 
 
 ### 门禁
 `vue-tsc` exit 0 / `qa-trace` 1905 行 `diffs 0` / `vite build` ✓223 modules。
+
+## §14.44 第七十八轮（r78）· P2-7 层类抽样：0.77 无层类依据，收益来自掩盖 P2-8 层内超量
+
+承接 §14.43（P1-8 闭合：settle 后补 batch 重写）。r77 收尾时 P2-7 的判据缺口是「只有 idx17 一层」，
+本轮按层类各抽 2 个样本，把「同机位同 seed 的 Unity solo 帧 / Web solo 帧」三档对照固定下来。
+
+### 14.44.1 工具：`qa-solo-grid.mjs` 支持机位覆盖
+
+`solo` 抓帧此前只能沿用 preset 自带机位，silver / rpw 的真值机位（`1.6173,1.4719,5.3715 → -0.2055,0.3782,-0.4007`
+与 `8.0247,4.8148,25.4115 → 0,0,0`）与 doc.camera 不同，无法逐层对齐。新增：
+
+```
+node tools/qa-solo-grid.mjs <url> <presetId> <outDir> <timesJson> [size] [soloIndex] \
+     [--seed 1234] [--cam "x,y,z"] [--target "x,y,z"] [--fov 46]
+```
+
+实现：写 `S.doc.camera = {position,target,fov}` 后调 `engine.applyCamera(true)`（`engine.ts:1224` 自带
+`controls.maxDistance` 按编写机位距离自适应，不会被 OrbitControls 钳回 60）。参数缺省时行为不变。
+
+**自校验**：holy idx17 + `?spriteSizeCal=1` + 显式机位重抓 30 帧，与 `.qa-r76/idx17-cal1-settle` 的
+七项指标**逐帧全等**（`0.1889/0.0206/0.162/0.162`、`0.3515/0.0271/0.187/0.186`）⇒ 覆盖链路无损。
+
+### 14.44.2 四组层类抽样
+
+| 层类 | 样本 | Unity | cal=1 | 0.77 |
+|---|---|---|---|---|
+| billboard | holy idx17 30 帧 | bbox 0.162 / 0.187 | **0.162 / 0.187** | 0.125 / 0.144 |
+| billboard | silver idx10 20 有效帧 | 0.484×0.506，cover 0.172 | 0.398×0.418，0.105 | 0.307×0.322，0.062 |
+| 翻页 TAS | rpw idx20 13 帧 | bboxW 0.434–0.474 | 0.389–0.428 | 0.345–0.382 |
+| mesh | silver idx12 30 帧 | 0.076→0.475 抖动 | ≈0.24 恒定 | ≈0.185 |
+
+- billboard / TAS 两类：`cal=1` 一律比 0.77 更接近 Unity（idx17 全等、idx10 0.82×、idx20 0.90–0.94×）。
+- mesh 样本作废：Unity 的逐帧 bboxW 抖动（0.076→0.475）与我们恒定的 ≈0.24 是两套形状语义，
+  属 P1-7 的 mesh trail 缺口，不能拿来判尺寸系数。
+
+### 14.44.3 全幅反证
+
+- holy 全幅 30 帧：Unity cover `0.0211–0.0277`；ours cal=1 `0.0934–0.2044`、0.77 `0.0568–0.1389`。
+- rpw 全幅 25 帧：Unity `0.1617 / 0.1264 / 0.0951`；ours cal=1 `0.0876 / 0.0951 / 0.1067`、
+  0.77 `0.0609 / 0.0696 / 0.0794` ⇒ **rpw 侧 cal=1 明确更好，0.77 把整体压到 Unity 的 0.4–0.6×**。
+
+结论：0.77 不是「sprite 尺寸单位」，它在 holy 上"看起来有用"是因为顺带压小了层内超量。
+
+### 14.44.4 超量定位（holy 逐层 solo，t=1.0，`?spriteSizeCal=1`，cam 与真值同）
+
+| 层 | ours cover | ours bbox | peak | Unity 同层 |
+|---|---|---|---|---|
+| idx4 `FuzzAdd_Soft` | **0.0983** | **0.311×0.437** | 0.3493 | 0.0117–0.0145 / 0.115×0.134 / 0.3490 |
+| idx18 `Smoke_loop_flipbook_thingy_alpha_soft` | 0.0389 | 0.271×0.276 | 0.9164 | 粒子级 24 粒 size 3.70 a 0.318 |
+| idx17 | 0.0206 | 0.162×0.163 | 0.1889 | 完全一致 |
+| 其余 16 层 | ≤0.0075 | — | — | — |
+
+- idx4 的 doc：`render.mode=1(Stretch) / align=View / lengthScale=1 / velocityScale=0 / size3D=true / sizeY=20.34`；
+  idx17 `mode=0 / size3D=false`；两者共用 `Default-Particle` 贴图与同量级 startSize，peak 也相同（0.3493 vs 0.3490）
+  ⇒ 面积差只能落在「quad 尺寸」上，不是颜色/alpha 强度。
+- 按 0.02255 单位/像素（cam 32.8277、target z=4.04、fov46、1024²）换算：Unity idx4 可见核≈5–6 世界单位、
+  近方形；ours 屏高≈19.4 单位≈`sizeY`、屏宽≈13.8 ⇒ **长度轴疑似被当成 `sizeY` 且没有按 sizeOL 收缩**。
+- `?legacySoftSize=1` 实测 bbox `0.212×0.538`（更窄更高，仍远离 0.115×0.134）⇒ 该回退路径排除。
+
+### 14.44.5 决策
+
+- 默认 `SPRITE_SIZE_CAL=0.77` **维持不动**：翻默认会让 holy 全幅 A/B 明显变差（违反"不允许变差"）。
+- P2-7 标注「受 P2-8 阻塞」；idx4/idx18 层内超量登记为 **P2-8**（当前指针）。
+- P2-8 闭合后回做 P2-7：预期 holy（超量消失后）与 rpw（本来就偏小）两侧同时支持 1.0。
+
+### 14.44.6 产物与门禁
+
+`.qa-p27/`：`holy-idx17-camcheck`（30）、`silver10|12-{cal1,default}`（各 30）、`rpw20-{cal1,default}`（各 13）、
+`holy-full-{cal1,def}`（30）、`rpw-full-{cal1,def}`（25）、`layer-0..18`（t=1.0 单帧逐层）、
+`layer4-legacySoft`、`m-*.txt` 指标、`cmp.py` 对照脚本、`times-*.json`。
+
+门禁：`npx vue-tsc --noEmit` exit 0；`node tools/qa-trace.mjs` → `{"rows":1905,...,"diffs":0}`；`npx vite build` ✓223 modules。

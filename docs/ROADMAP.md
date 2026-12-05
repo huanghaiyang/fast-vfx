@@ -1,6 +1,6 @@
 # FastVFX · Unity 语义复刻研发 Roadmap
 
-口径日期：**2026-12-05（r77 · P1-8：idx17 残余闭合＝settle 后未重写实例 buffer；`spriteSizeCal=1` 下 30 帧七项指标全等真值；新登记 P2-7）**
+口径日期：**2026-12-05（r78 · P2-7 层类抽样取证：billboard / 翻页 TAS 两类均不支持 0.77，系数收益来自掩盖 holy idx4/idx18 层内超量；默认值维持、新登记 P2-8；QA 工具补 `--cam/--target/--fov`）**
 权威来源：`docs/HANDOFF.md` §8 缺口表 / §10 下一步、`docs/unity-probe/pipeline-cutover.md` §14.20–§14.38、
 `docs/unity-semantics-map.md`（字段级明细）、`docs/unity-trace-csb.md`、当前 `src/` 代码与 `tools/` 探针。
 
@@ -147,7 +147,8 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | **P2-4** | StarDust clip / erosion：实例布局补 age/seed 槽 | 前提被证伪 | 无 | 已有（`stardust-runtime.md` 三变体 + Unity solo 参考帧） | ~~solo 8 帧 maskMean 0.2583→≤0.02~~ 改为「与 Unity solo 逐帧同口径对比不退化」 | 缺口 1 / `BatchLayouts.ts` | ✅ **r75 实测闭合（前提证伪，零源码改动）**：①Unity 材质 `Simple_StarDust_Noise_Add.mat` 真值 `_USEUVOFFSET=0` / `_USERAMP=0` / `_Desaturate=0` / `_MultiplyNoiseDesaturation=0`，且 `docs/uberfxsg.hlsl` 全文无 `_v_speed`/`_u_speed` 引用（只是遗留属性）⇒ **该材质 alpha 链不消费 age/seed 槽**，「补 age 槽」在真值上不成立；alpha = `_MainTex.R`（`_MainAlphaChannel=(1,0,0,0)`）×顶点色A，`_Alpha_Clip_Threshold=0.5`。②Web 实测（`regression-capture.mjs holy_buff_crystals_aoe <dir> Simple_StarDust_Noise`，16/16 实例命中，与 Unity 16 实例一致）：8 帧 meanLum **0.020488 vs Unity 0.020457**（差 3.1e-5）、cover 4.6e-5（全 8 帧合计约 48 px，Unity 恰为 0）、bright60 同量级；帧 00/01 空（`startDelay=1.5s`）两侧一致。原 ROADMAP 的 maskMean 0.2583 是旧代码态基线，已不复现。③仅剩 48 px 高亮星点差异（mask R>0.5 的稀疏星点在我方过 clip、Unity 全裁），属 colorOverLife alpha 微差，量级 0.15%，不构成 DoD 阻塞；按 §9.3 不做无真值的系数字调。 |
 | **P2-5** | converter 的 named `horizontal` / `vertical` 未进入对应 quarks RenderMode | 实现错误 | 无 | 否（api `render.mode=2/3` 真值已备） | named string 与 numeric 2/3 同走 Horizontal/VerticalBillBoard；default/legacy A/B；Holy 3 层 solo + full 与 Vortex 回归 | `unityDocFromApi.ts` 写字符串、`quarksBridge.renderModeOf` 旧版只认数字；1314 系统 / 241 preset | ✅ **r73 闭合**：`renderModeOf` 补 named string 分流，`?legacyNamedRenderMode=1` 回退。Holy idx275 FuzzAlpha t=2 coverage 0.159015→0.018428（Unity 0.017510）、totalMean 10.433→6.512（Unity 6.510）；idx280 Crystal quad t=2 coverage 0.083655→0.009340（Unity 0.005904）；idx276 Smoke 恢复水平贴片，但粒子分布/尺寸残余保留在 P0-1，未用系数凑齐。Holy full MAE / maskIoU 两时刻均显著改善；legacy 与修复前全幅/solo 两帧 SHA 一致、diffPx=0；Vortex t=1/2.5/5 default/legacy 3/3 diffPx=0。`vue-tsc --noEmit` exit 0，`vite build` ✓223 modules。 |
 | **P2-6** | Holy Mesh 三轴初始旋转链：`startRotation3D` 门控 + 合法 `curveMultiplier=0` + `weightedMode=None` 不消费 `inW/outW` | 实现错误 | **P0-1 Holy 全幅退化复盘** | **是**（Unity inspector `main.startRotation3D` 真值 281 系统） | (1) 默认只对 Unity `startRotation3D=true` 的 Mesh 走 `Q.EulerGenerator(ZXY)`；(2) `curveMultiplier=0` 不再 `|| 1`；(3) `weightedMode=0` 忽略切线权重；每项有 `?legacy...=1` 回退；全 legacy 与 r73 逐位回退（diffPx=0）；8 帧验收 7/8 MAE 不降 | `quarksBridge.ts`、`curves.ts`、`unityDocFromApi.ts`、`types.ts`；281 系统 API 缺 `startRotation3D` 字段 | ✅ **r74 根因修复 + 部分闭合**：(a) 三轮根因：旧 Mesh `startRotation.x/y/z` 压成单个随机标量；`curveMultiplier` 被 `Number(...) \|\| 1` 错改 0→1；`weightedMode=None` 被忽略并消费 `inW/outW`。(b) Unity inspector Dump 281 系统真值：48 true / 233 false；Shield idx3/6/28 均为 true，Hit_Holy2 idx14、Demon_Circle idx277、Crystal_Aura idx278 均为 false。API 已按索引合并 281 个布尔值。(c) 运行时门控：`quarksBridge.ts` Mesh 分支追加 `doc.startRotation3D === true` 条件，false 系统完整回退旧标量路径，消除早期全幅半球退化。X/Z 乘 HAND_X=-1，Y 乘 1，Euler 顺序 `ZXY`。(d) `curves.ts` evalMinMax 保留有限 0 倍率（legacy 下才 `finiteMultiplier \|\| 1`）；evalAnimCurve 端点 `weightedMode ?? 0` 为 0 时忽略 `inW/outW`（legacy 恢复旧行为）。(e) doc6 运行时验证：startRotation 类型 `rotation`，`order=ZXY`，三轴值 `[0,1.179843,-3.141593]` 正确进入；t=2 四元数 `[0.866386,0,0.499375,0]` → Unity 语义 `[0,-120.08,-180]`（等价 `[0,239.92,180]`），Unity 快照 `[0,235.78,180]`（age 差 0.0167s）。legacy-weight 对应角 `[0,-102.58,-180]` 明显更远。(f) 8 帧验收（Unity cam46 `[-15.41,5.99,48.80]→[0,-3.26,0] fov46`、seed=1234、times `0.625..5`）：**7/8 MAE 不降，6/8 IoU 不降**。逐时刻 delta(MAE,IoU)：t=0.625 [-0.0006,0]、1.25 [0,0]、1.875 [-0.29,0.021]、2.5 [-1.51,0.136]、3.125 [-1.65,0.084]、3.75 [-0.83,0.065]、4.375 [0.073,-0.027]（轻微退化）、5 [-0.33,0.015]。t=4.375 隔离：三项修复叠加产生非单调交互——legacy-start IoU 持平、legacy-zero IoU 反而高于 default 和 legacy-all、legacy-weight 持平。(g) 6 帧 A/B（t=0.5/1/2/3/4/5）：全 legacy vs r73 逐帧 diffPx=0；门控消除早期（t=0.5/1）`vsUngated [34340,0]` 退化。(h) **残余限制**：① **P2-6a 待立项**：非 `weightedMode=None`（In=1/Out=2/Both=3）仍沿用旧加权算法，完整 Unity 加权切线语义需 `VFXInspector.Dump` 补一项切线端点元数据（现 api 只有 inW/outW 数字，缺 inT/outT 对曲率的真实约束），登记 **P5-9**；② **P2-6b 待立项**：`Q.EulerGenerator` 当前只接 Constant / TwoConstants，Curve / TwoCurves 轴命中就完整回退旧标量路径（`quarksBridge.ts:2076-2082`）——r74 旋转链验收里没有这样的系统，不影响 Holy，但全库 Mesh 层有 Curve 轴的 preset 仍走 legacy 路径；vendor `Q.EulerGenerator` 本身也不接 Curve（它吃的是 `Q.IIntervalValue`/`Q.ConstantValue`/`Q.DynamicValue`），扩 vendor 或在壳内做 Curve→区间近似均需新立项；③ t=4.375 轻微 IoU 退化暂不归因，已有 default/legacy 五组帧在 `%TEMP%/fvx-r73/rot-gate-t4375-*` 可直接复用。(i) 门禁：vue-tsc exit 0，vite build ✓223 modules，未 commit。**后续**：进入 Native Mesh `spriteSizeCal=1`/`lengthScale=-1`、Inverted 颜色、Smoke，每项独立 legacy A/B。 |
-| **P2-7** | **`SPRITE_SIZE_CAL=0.77` 是全库拟合系数，真值证明 sprite 层应为 1.0** | 实现错误（系数） | P1-8 ✅（同刻真值已就位） | 否：`docs/unity-ref/holy_trail_solo_seedcheck/idx17_FuzzAdd_Soft/` 30 帧 + `particles-holy-seedcheck` | 逐层 `bboxW/bboxH/cover` 与 Unity 一致且不引入缩放系数；`?spriteSizeCal=1` 与默认路径的差异要能逐层归因（翻页层 vs billboard 层分别取证） | `quarksBridge.ts:260`（r68 默认 0.77）；r57 原始依据是 rpw idx08/20 **翻页层** cover×1.48 / bboxH×1.27，且同轮 r57 已自证 `idx15 FuzzAlpha`（非翻页）base 已偏小、乘 0.77 更差 ⇒ 「1.30× 非全局」 | 🟡 **r77 新登记（证据已足、待全库 A/B）**：idx17 solo 30 帧，`?spriteSizeCal=1` ⇒ `bboxW 0.125→0.162`（Unity 0.162）、`bboxH 0.125→0.163`（0.163）、`cover 0.0122→0.0205`（0.0206），**七项指标与真值全等**；默认 0.77 ⇒ 全部几何 **×0.77 精确等比**（0.162×0.77=0.1247、0.187×0.77=0.144）。即 0.77 对该 billboard 层是**纯误差**。**不得只凭一层就翻默认**：需按层类（翻页 TAS / 普通 billboard / mesh）抽样 2–3 个 preset 的 Unity 同刻 solo 帧做 A/B，确认翻页层的 1.30× 另有所属（r57 已指向 `_AlphaOverride` 遮罩通道强度）后再决定「删系数」或「把系数收窄到翻页层」|
+| **P2-7** | **`SPRITE_SIZE_CAL=0.77` 是全库拟合系数，真值证明 sprite 层应为 1.0** | 实现错误（系数） | P1-8 ✅（同刻真值已就位） | 否：`docs/unity-ref/holy_trail_solo_seedcheck/idx17_FuzzAdd_Soft/` 30 帧 + `particles-holy-seedcheck` | 逐层 `bboxW/bboxH/cover` 与 Unity 一致且不引入缩放系数；`?spriteSizeCal=1` 与默认路径的差异要能逐层归因（翻页层 vs billboard 层分别取证） | `quarksBridge.ts:260`（r68 默认 0.77）；r57 原始依据是 rpw idx08/20 **翻页层** cover×1.48 / bboxH×1.27，且同轮 r57 已自证 `idx15 FuzzAlpha`（非翻页）base 已偏小、乘 0.77 更差 ⇒ 「1.30× 非全局」 | 🟡 **r77 新登记（证据已足、待全库 A/B）**：idx17 solo 30 帧，`?spriteSizeCal=1` ⇒ `bboxW 0.125→0.162`（Unity 0.162）、`bboxH 0.125→0.163`（0.163）、`cover 0.0122→0.0205`（0.0206），**七项指标与真值全等**；默认 0.77 ⇒ 全部几何 **×0.77 精确等比**（0.162×0.77=0.1247、0.187×0.77=0.144）。即 0.77 对该 billboard 层是**纯误差**。**不得只凭一层就翻默认**：需按层类（翻页 TAS / 普通 billboard / mesh）抽样 2–3 个 preset 的 Unity 同刻 solo 帧做 A/B，确认翻页层的 1.30× 另有所属（r57 已指向 `_AlphaOverride` 遮罩通道强度）后再决定「删系数」或「把系数收窄到翻页层」。**r78 层类抽样已做（§8.r78）**：billboard（holy idx17 全等 / silver idx10 bbox 0.82×）、翻页 TAS（rpw idx20 bboxW 0.90–0.94×）、mesh（silver idx12 受 P1-7 干扰不可用）⇒ **无任何层类支持 0.77**；0.77 的收益来自掩盖 holy idx4/idx18 的层内超量（新 P2-8）。默认值维持 0.77（A/B 不允许变差），翻默认的前置＝P2-8 闭合 |
+| **P2-8** | **holy_trail 层内超量：idx4 `FuzzAdd_Soft`（Stretch + size3D）与 idx18 flipbook smoke 在我方画出的面积远大于 Unity** | 实现错误（尺寸/长度轴语义） | P1-8 ✅（骨架已清） | ✅ 同机位同 seed：`holy_trail_solo_cam46/byIndex/idx04_FuzzAdd_Soft`（8 帧）+ `particles-holy-seedcheck` | 逐层 solo `cover/bbox` 收敛到 Unity（idx4 目标 cover≈0.012–0.015、bbox≈0.115×0.134）；全幅 holy 30 帧 `cover` 从 0.09–0.20 收到 0.021–0.028 量级；不得用系数凑 | r78 取证（cam `9.0909,5.4545,32.8277 → 0,0,4.04` fov46、seed 1234、`?spriteSizeCal=1`、t=1.0 逐层 solo）：`idx4` cover **0.0983** / bbox **0.311×0.437** / peak 0.3493，Unity 同层 **0.0117–0.0145** / **0.115×0.134** / peak 0.3490（同为 `Default-Particle` 贴图、同 startSize 8）；`idx18` cover **0.0389** / bbox 0.271×0.276（Unity 粒子级 t=1 有 24 粒 size 3.70 a=0.318）；`idx17` cover 0.0206 **= Unity**、其余 16 层 ≤0.0075。doc 真值：idx4 `render.mode=1(Stretch) align=View lengthScale=1 velocityScale=0 size3D=true sizeY=20.34`，idx17 `mode=0 size3D=false` ⇒ 差异集中在「Stretch + size3D 长度轴 + sizeOL 是否生效」；`?legacySoftSize=1` 实测更差（bbox 0.212×0.538），已排除该回退路径 | 全幅影响：holy 30 帧 cover 我方 0.0934–0.2044（cal=1）/ 0.0568–0.1389（0.77）vs Unity 0.0211–0.0277 —— idx4 单层占我方全幅 cover 一半以上，是「0.77 看起来有用」的真正原因；另一侧 rpw 全幅 cal=1（0.0876 vs Unity 0.1617）明显优于 0.77（0.0609） | 🟡 **r78 新登记（已定位到层，未定根因）**：候选三条 ① Stretch 零速度下长度轴取 `sizeY=20.34`（我方实测屏高≈19.4 世界单位），Unity 实测约 5–6 单位近方形；② 该层 sizeOL（keys 0→1，life 2）在 Unity 是否按 u 生效未定（idx17 已证不生效，idx4 不能照搬）；③ `_AlphaOverride`/贴图 alpha 强度。下一步＝idx4 单层 30 帧 solo 的「粒子数 / size / quad 尺寸 / alpha」四元组对照，再定改长度轴还是 alpha 链 |
 
 ### P3 · 字段级未实现（分批，按文件边界互斥并行）
 
@@ -184,7 +185,7 @@ P0（基线可信化：三基线重取证 / 手性全量化 / 台账修订）  �
 | 状态 | 数量 | ID |
 |---|---|---|
 | ✅ 完成 | **24** | **P1-8**（r77 idx17 残余闭合：settle 后补 batch 重写 + sizeOL 旁路嫌疑撤销）、**P1-4**（r76 idx17 state A/B 相位闭合）、**P0-2**（r67 HAND_X 手性 3 层）、**P2-1**（r68 SPRITE_SIZE_CAL 默认 0.77）、**P2-3**（r69 align=Velocity/Facing lookAt 180° 轴差修正）、**P2-4**（r75 实测闭合：age 槽前提被 Unity 材质/HLSL 证伪，Web 8 帧 meanLum 0.020488 vs Unity 0.020457）、**P3-3**（r68 space=Local velocityOL/forceOL + Shape poseEmitter）、**P1-1/P0-3/P3-1 全5/P3-2/P3-4/P4-1/P4-2/P5-1/P5-2/P5-3/P5-4/P5-6/P5-7/P5-8**、presetId 校验 + URL 智能路由 |
-| 🟡 残余 | **3** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh） |
+| 🟡 残余 | **4** | **P1-5/P1-7** silver idx12：cyanPx 恒 0（P5-8 修，r74 补 Saturation）、meanLum 偏亮偏白 / cover 4.4× 残余；Unity 侧 batemode Simulate 只出 1 粒子，验收真值帧在 `docs/unity-ref/silver_shootingstar_solo_grid200/`（cam 1.6173,1.4719,5.3715→-0.2055,0.3782,-0.4007 / fov46 / 0.2–6s 30 帧 / soloIndex 6,10,12），可直接逐帧对比。**P2-7**（r77 新登记）`SPRITE_SIZE_CAL=0.77` 是全库拟合系数：idx17 在 `?spriteSizeCal=1` 下七项指标全等真值、默认 0.77 使几何精确 ×0.77；翻默认前需按层类抽样 A/B（翻页 TAS / billboard / mesh）。**r78 抽样完成**：两类可用层均不支持 0.77（billboard idx17 全等、silver idx10 0.82×；翻页 rpw idx20 bboxW 0.90–0.94×）⇒ 0.77 收益来自掩盖 **P2-8**（holy idx4 Stretch+size3D / idx18 flipbook 层内超量） |
 | ⬜ 未开始 | — | — （r76 起 P1-4 已闭合，主干项全部进入 ✅ / 🟡） |
 
 > r67 修正：`_MiddlePointPos`/`_MiddlePointPos1` 全库 15201 非零实是**默认值 0.5** — VFXRef 样本全 0.5，Unity shader 硬编码默认，**假缺口**。
@@ -295,6 +296,18 @@ r53 在 P1-5 上做三轮运行时 A/B（贴图/遮罩 9 变体 → 几何剥离
         ├─► 可并行（不依赖新真值）：P2-1 / P3-3 / P3-4（P2-2 已升为当前指针）
         │
         └─ 后续：P1-3（早期 3 时刻，r51 已顺带收敛）→ P2-1 → P0-1 → P0-2（待 P5-3）→ P3-* → P4-*
+
+r78 P2-7 层类抽样（§8.r78）：
+  同机位同 seed 逐层 solo 对照四组 —— billboard（holy idx17 cal=1 七指标全等 / silver idx10 bbox 0.82×）、
+  翻页 TAS（rpw idx20 bboxW 0.90–0.94×）、mesh（silver idx12 受 P1-7 逐帧方差干扰，不可用）
+  ⇒ **没有任何层类支持 0.77**；0.77 在 holy 全幅"看起来有用"是因为它顺带压小了 idx4/idx18 的层内超量
+        │
+        ├─► 当前指针 ─► **P2-8**（holy idx4 `FuzzAdd_Soft` Stretch+size3D 层内超量：
+        │      cal=1 下 cover 0.0983 / bbox 0.311×0.437 vs Unity 0.0117–0.0145 / 0.115×0.134）
+        │      下一步＝idx4 单层 30 帧 solo 的「粒子数 / size / quad 尺寸 / alpha」四元组对照
+        │
+        └─ 可并行 ─► P1-5/P1-7（silver idx12 mesh trail：Unity 逐帧 bboxW 0.076→0.475 抖动，
+               我方恒 ≈0.24 —— 形状/方差语义缺口，非尺寸系数）
 ```
 
 每完成一项更新 §3 状态栏、§4 看板、§5 指针，并在 `pipeline-cutover.md` 追加对应 `§14.x` 章节。
@@ -1088,3 +1101,54 @@ r76 记的「`sizeOL` 被 `size3D=false` 旁路」嫌疑撤销。
 
 **产物**：`.qa-r76/idx17-cal1-settle`、`idx17-default-settle`、`idx17-verify2`（4 帧）、
 `{embers,simple_flames,vortex}-r77` 与对照 `.metrics.txt`；`tools/qa-solo-grid.mjs` 的粒子快照加 `pos` 字段。
+
+---
+
+## 8.r78 · P2-7 层类抽样：没有任何层类支持 0.77（2026-12-05）
+
+**目的**：r77 只凭 idx17 一层就证明 0.77 是纯误差，按纪律不能据此翻默认值，必须先按层类抽样。
+本轮把「同机位同 seed 的 Unity solo 帧 vs Web solo 帧」做成可复用的三档对照：`cal=1` / `0.77` / Unity。
+
+**工具先行（1 处代码）**：`tools/qa-solo-grid.mjs` 新增 `--cam "x,y,z" --target "x,y,z" --fov 46`，
+语义与 Unity `-vfxCam/-vfxTarget/-vfxFov` 一一对应（写 `doc.camera` 后 `applyCamera(true)`）。
+**自校验**：holy idx17 + `?spriteSizeCal=1` + 显式机位重抓 30 帧，七项指标与 r77 存档**逐帧全等**
+（state A `0.1889/0.0206/0.162`、state B `0.3515/0.0271/0.187`）⇒ 机位覆盖链路无损。
+
+**四组抽样（1024²、seed 1234、同刻 times.json、solo 按下标）**
+
+| 层类 | 样本 | Unity bbox | cal=1 bbox | 0.77 bbox | 结论 |
+|---|---|---|---|---|---|
+| billboard sprite | holy idx17（30 帧） | 0.162 / 0.187 | **0.162 / 0.187** | 0.125 / 0.144 | cal=1 全等 |
+| billboard sprite | silver idx10（20 有效帧） | 0.484×0.506 | 0.398×0.418（0.82×） | 0.307×0.322（0.63×） | cal=1 更近（仍偏小，另有 alpha 面积差） |
+| 翻页 TAS | rpw idx20（13 帧） | bboxW 0.434–0.474 | 0.389–0.428（0.90–0.94×） | 0.382–0.345（0.76–0.88×） | cal=1 更近；bboxH 仍是 P1-5 的形状缺口 |
+| mesh | silver idx12（30 帧） | 0.076→0.475 抖动 | ≈0.24 恒定 | ≈0.185 | **不可用**：Unity 逐帧方差来自 mesh trail 语义（P1-7），与尺寸系数无关 |
+
+**反证（关键）**：如果 0.77 是「sprite 尺寸单位」，它应当在每一层都让 bbox 更接近 Unity；实测三层全部相反。
+它真正起作用的地方是**全幅**：
+
+- holy 全幅 30 帧：Unity `cover 0.0211–0.0277`，我方 cal=1 `0.0934–0.2044`、0.77 `0.0568–0.1389` ⇒ 0.77 "更近"，但方向是往下压。
+- rpw 全幅 25 帧：Unity `cover 0.1617 / 0.1264 / 0.0951`，我方 cal=1 `0.0876 / 0.0951 / 0.1067`、0.77 `0.0609 / 0.0696 / 0.0794` ⇒ **cal=1 明显更近**（0.77 把整体压到 Unity 的 0.4–0.6×）。
+
+**超量定位（holy 逐层 solo，t=1.0，cam 与真值同，`?spriteSizeCal=1`）**
+
+| 层 | 我方 cover | 我方 bbox | peak | Unity 同层 |
+|---|---|---|---|---|
+| idx4 `FuzzAdd_Soft` | **0.0983** | **0.311×0.437** | 0.3493 | cover 0.0117–0.0145 / bbox 0.115×0.134 / peak 0.3490 |
+| idx18 `Smoke_loop_flipbook_thingy_alpha_soft` | 0.0389 | 0.271×0.276 | 0.9164 | 粒子级 24 粒 / size 3.70 / a 0.318 |
+| idx17 `FuzzAdd_Soft` | 0.0206 | 0.162×0.163 | 0.1889 | **完全一致** |
+| 其余 16 层 | ≤0.0075 | — | — | — |
+
+idx4 单层就占我方全幅 cover 的一半以上 ⇒ **0.77 是在替 idx4/idx18 擦屁股**，语义上不该存在。
+doc 侧差异点：idx4 `render.mode=1(Stretch) align=View velocityScale=0 lengthScale=1 size3D=true sizeY=20.34`，
+idx17 `mode=0 size3D=false`，两者共用 `Default-Particle` 贴图与同量级 startSize ⇒ 尺寸差只能来自
+「Stretch 零速度下的长度轴」或「sizeOL 是否按 u 生效」。`?legacySoftSize=1` 实测 bbox 0.212×0.538（更差），
+该回退路径排除。
+
+**决策（按 §9.3 不造系数）**：默认值**维持 0.77**（翻默认会让 holy 全幅 A/B 明显变差，违反"不允许变差"），
+把 P2-7 标为「受 P2-8 阻塞」，并把 idx4/idx18 的超量单独登记为 **P2-8**（当前指针）。
+P2-8 闭合后再翻 P2-7：届时两侧（holy / rpw）都应支持 1.0。
+
+**产物**：`.qa-p27/`（holy idx17 机位自检 30 帧、silver idx10/12 × cal1/0.77 各 30 帧、rpw idx20 × cal1/0.77 各 13 帧、
+holy/rpw 全幅 × cal1/0.77、holy 19 层 t=1.0 逐层 solo、各 `m-*.txt` 指标与 `cmp.py` 对照脚本）。
+
+**门禁**：`npx vue-tsc --noEmit` exit 0 / `node tools/qa-trace.mjs` `diffs 0` / `npx vite build` ✓223 modules。
