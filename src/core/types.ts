@@ -317,7 +317,8 @@ export interface ParticleTrailsConfig {
 
 /**
  * Unity MinMaxCurve 的紧凑真值（Custom Data 用）：mode + 常数/区间 + 曲线键 + 倍率。
- * 曲线键是 [t, v] 二元组，t 是归一化寿命（0~1）。
+ * 曲线键是 4 元组 [t, v, inT, outT]：
+ *   t 是归一化寿命（0~1），v 是键值，inT/outT 是 Hermite 切线（缺省 0，此时回退线性）。
  */
 export interface Custom1Component {
   mode: string

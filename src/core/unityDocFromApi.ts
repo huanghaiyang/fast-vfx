@@ -318,9 +318,18 @@ function normAnimCurve(c: any, legacyKeys?: any[]): CurveTrack['min'] {
  */
 function custom1Component(raw: AnyObj | undefined): Custom1Component {
   const c: AnyObj = raw && typeof raw === 'object' ? raw : {}
+  // 4 元组 [t, v, inT, outT]：side table 自带 slope，老 dump 缺时 inT/outT 为 0（Hermite 退化为线性）。
   const keysOf = (cu: any): number[][] => {
     const ks = cu && Array.isArray(cu.keys) ? cu.keys : []
-    return ks.map((k: any) => (Array.isArray(k) ? [Number(k[0]) || 0, Number(k[1]) || 0] : [Number(k.t) || 0, Number(k.v) || 0]))
+    return ks.map((k: any) => {
+      if (Array.isArray(k)) {
+        const t = Number(k[0]) || 0
+        const v = Number(k[1]) || 0
+        // 老格式可能只有 [t, v] 两列，slope 留给 0
+        return [t, v, Number(k[2]) || 0, Number(k[3]) || 0]
+      }
+      return [Number(k.t) || 0, Number(k.v) || 0, Number(k.inT) || 0, Number(k.outT) || 0]
+    })
   }
   // mode=Curve 的键在 `curve` 上（minCurve 为空）；TwoCurves 才用 curveMin/curveMax。
   // 老 dump 只有 minCurve，保留回退链，避免历史 json 静默变成空曲线。

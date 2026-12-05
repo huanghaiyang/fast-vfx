@@ -34,6 +34,12 @@ const LEGACY_OBJECT_HAND =
 
 const HAND_X = LEGACY_OBJECT_HAND ? 1 : -1
 
+// r76：Custom1 曲线插值默认改 Unity Hermite（含 inT/outT slope）；
+// `?legacyCustom1Linear=1` 强制回退旧线性（与修复前像素逐位吻合）。
+const LEGACY_C1_LINEAR =
+  typeof location !== 'undefined' &&
+  /[?&]legacyCustom1Linear=1\b/.test(location.search || '')
+
 // ---------------------------------------------------------------------------
 // Unity Custom Data → Custom1 逐粒子曲线（UberFXSG 的 uv0.zw）
 //
@@ -46,8 +52,42 @@ const HAND_X = LEGACY_OBJECT_HAND ? 1 : -1
 // ---------------------------------------------------------------------------
 const C1_STEPS = 33
 
-/** 关键帧线性采样（Unity 默认是 Hermite 平滑；这里线性，误差在键间不敏感区间内）。 */
-function sampleC1Keys(keys: number[][], t: number): number {
+/**
+ * Unity AnimationCurve 的 Hermite 平滑插值。
+ *
+ * 键是 4 元组 [t, v, inT, outT]：outT 是从该键离开的切线，inT 是进入下一键的切线。
+ * 当 slope 都为 0（老格式或未加权曲线）时 Hermite 退化为线性。
+ * preWrap/postWrap 默认 Clamp → t<keys[0].t 或 t>=keys[last].t 时取端点值。
+ */
+function sampleC1KeysHermite(keys: number[][], t: number): number {
+  if (!keys.length) return 0
+  if (keys.length === 1) return keys[0][1]
+  // 找 i 使得 keys[i][0] <= t < keys[i+1][0]
+  let i = 0
+  while (i < keys.length - 2 && keys[i + 1][0] <= t) i++
+  const k0 = keys[i]
+  const k1 = keys[i + 1]
+  const t0 = k0[0]
+  const v0 = k0[1]
+  const t1 = k1[0]
+  const v1 = k1[1]
+  const span = t1 - t0
+  if (span <= 1e-6) return v1
+  const u = Math.min(1, Math.max(0, (t - t0) / span))
+  // Hermite 基函数
+  const u2 = u * u
+  const u3 = u2 * u
+  const h00 = 2 * u3 - 3 * u2 + 1
+  const h10 = u3 - 2 * u2 + u
+  const h01 = -2 * u3 + 3 * u2
+  const h11 = u3 - u2
+  const outT0 = k0[2] || 0 // 离开 k0 的切线（side table 字段 outT）
+  const inT1 = k1[3] || 0 // 进入 k1 的切线（side table 字段 inT）
+  return h00 * v0 + h10 * outT0 * span + h01 * v1 + h11 * inT1 * span
+}
+
+/** 关键帧线性采样（仅 legacyCustom1Linear=1 时回退用）。 */
+function sampleC1KeysLinear(keys: number[][], t: number): number {
   if (!keys.length) return 0
   if (keys.length === 1) return keys[0][1]
   let i = 0
@@ -60,6 +100,11 @@ function sampleC1Keys(keys: number[][], t: number): number {
   if (span <= 1e-6) return v1
   const f = Math.min(1, Math.max(0, (t - t0) / span))
   return v0 + (v1 - v0) * f
+}
+
+/** 默认 Hermite；`?legacyCustom1Linear=1` 强制线性。 */
+function sampleC1Keys(keys: number[][], t: number): number {
+  return LEGACY_C1_LINEAR ? sampleC1KeysLinear(keys, t) : sampleC1KeysHermite(keys, t)
 }
 
 /** 单个 Custom1 分量在归一化寿命 t 处的值。 */

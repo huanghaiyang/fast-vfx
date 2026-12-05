@@ -115,3 +115,91 @@
 - 本探针只读取运行时状态与临时替换材质（实例级，不写资产）；未改动 `D:\sgames\fast-vfx\src\` 下任何渲染代码，未改 effects/unity-api 任何数值。
 - 探针早期迭代曾把非目标系统一并 `Stop/Clear(withChildren:true)`，连带清掉同父级目标粒子；最终版已修正为仅关渲染器（与参考 `-vfxSolo` 口径一致），上表数字来自最终版运行。
 - 工程锁 `Temp/TuanjieLockfile` 已释放；批处理结束后无残留 `Tuanjie.exe`（仅 Hub 启动器进程）。
+
+## 10. r75 追加：P2-4「age/seed 槽」前提证伪 + 我方同口径实测
+
+### 10.1 Unity 材质/HLSL 真值（静态，无需运行时）
+- 材质 `Simple_StarDust_Noise_Add.mat`（guid `b40f9d849d6511949b2ca94ec42fa664`）：
+  - `_USEUVOFFSET=0`、`_USERAMP=0`、`_Desaturate=0`、`_MultiplyNoiseDesaturation=0`、`_Fresnel=0`、`_USEALPHAOVERRIDE=0`、`_USESOFTALPHA=0`
+  - `_AlphaClip=1` / `_Alpha_Clip_Threshold=0.5` / `_AlphaCutoff=0.106`、`_SrcBlend=5` / `_DstBlend=1`（加法）
+  - `_MainAlphaChannel=(1,0,0,0)`（alpha 取 `_MainTex` R）、`_MainTexturePanning=(0,0.01)`、`_v_speed=-1.2`
+- `docs/uberfxsg.hlsl` 全文检索：**无 `_v_speed` / `_u_speed` 引用**，只有 `_MainTexturePanning`（走 `_Time` 平移）与 `_Alpha_Clip_Threshold`。
+- ⇒ 该系统的 alpha 链 = `tex.R × 顶点色A × alphaOverride(关=1)`，`discard < 0.5`；**不存在 age/seed 槽消费**。P2-4 原立项前提（"实例布局缺 age/seed 槽导致差异"）在真值上不成立。
+
+### 10.2 我方 8 帧实测（`regression-capture.mjs holy_buff_crystals_aoe <dir> Simple_StarDust_Noise`，seed=1234，1024²，默认 8 帧）
+- solo 命中 **16/16** 实例（与 Unity 16 实例布局一致：A×8 burst80 + B×8 rate25/s）。
+- 口径同 `regression-metrics.py`（BG=(0.02,0.02,0.03) 容差 12）：
+
+| 指标(8 帧均值) | 我方 | Unity solo 参考 | 差 |
+|---|---|---|---|
+| meanLum | 0.020488 | 0.020457 | +3.1e-5 |
+| cover | 4.6e-5（合计 ~48 px） | 0.000000 | +4.6e-5 |
+| bright60 | 4.6e-5 | 0 | +4.6e-5 |
+| peak | 0.671 | 0 | — |
+
+- 逐帧：两侧 00/01 帧均为空（`startDelay=1.5s` 门控一致）；我方 02–06 帧各有 ~5–8 个高亮星点像素（mask R>0.5 的稀疏星点过 clip），Unity 全帧为 0。
+- 结论：**P2-4 已实质闭合**，残余仅为 colorOverLife alpha 微差导致的 ~48 px 星点（0.15% 量级），不按 §9.3 做无真值系数调整。
+- 证据：`docs/unity-probe/regression-ours/holy-stardust/`；Unity 参考：`docs/unity-ref/holy_buff_crystals_aoe_solo_cam46/Simple_StarDust_Noise/`。
+
+## 11. r75 追加：age / seed 通道配置逐项真值
+
+> 探针：`Custom1StreamProbe.Dump`（VFXRef，`GetCustomParticleData` 读运行时 Custom1）
+> 命令：`-csPrefab Holy_Buff_Crystals_AoE -csTimes 1.55,1.6,1.65,1.8,2.1,2.6,2.9`
+> 产物：`docs/unity-probe/custom1-streams-holy.json`（281 系统全量；本节只摘 16 个 StarDust）
+
+### 11.1 静态配置（281 系统全量统计）
+
+| 项 | 真值 | 说明 |
+|---|---|---|
+| `CustomDataModule` | 281/281 存在；StarDust 16/16 `enabled=1`、`mode0=1`（Vector）、`vectorComponentCount0=4` | 与 `custom1-streams-silver.json` 的 `mode1:"Vector"` 交叉一致 |
+| `m_VertexStreams` | 236 个 `0001030422`（Position/Normal/Color/UV/**Custom1XYZW**）、45 个 `00010304`（无 Custom1） | 16/16 StarDust 都在 236 内 → shader 的 `IN.uv0.z` 确为 Custom1.x |
+| 模块/流一致性 | **0 处**「模块 enabled 但渲染器无 Custom1 流」 | 45 个无流系统同时 `enabled=0`，Unity 侧无错配 |
+| `autoRandomSeed` / `randomSeed` | 281/281 `autoRandomSeed=1` / `randomSeed=0` | Unity 每次 Play 自取随机种子；`src/` 全文 **0 处**消费这两个字段 |
+
+### 11.2 Custom1 曲线真值（16 系统两组）
+
+| 组 | 系统数 | Custom1.x（颜色链 `rgb ×= x+1`） | Custom1.y（dissolve 阈值） | z / w |
+|---|---|---|---|---|
+| A | 8（idx 13/46/79/112/145/178/211/244） | Curve，`curveMultiplier=300`；键 `(0.0220,0.0837)→(0.0230,1)→(1,0)` | Curve，`mult=2`；`(0,1)→(0.0486,0.55)→(1,1)` | Constant 0 |
+| B | 8（idx 33/66/99/132/165/198/231/264） | Curve，`curveMultiplier=1200`；键 `(0,0.0188)→(0.4912,1)→(1,0)` | Curve，`mult=2`；`(0,1)→(0.0505,0.44)→(0.867,0.50)→(1,1)` | Constant 0 |
+
+运行时逐粒子 x（组内所有粒子同值；A 组同为 burst 80、同年龄）：
+
+| 时刻 t | 归一化年龄 | A 组 x（mult 300） | B 组 count / xMean / xMax |
+|---|---|---|---|
+| 1.55 | ~0（刚出生） | 25.11 | 0 |
+| 1.60 | 0.067 | 280.02 | 2 / 57.1 / 91.6 |
+| 1.65 | 0.100 | 263.33 | 3 / 91.6 / 160.6 |
+| 1.80 | 0.200 | 204.38 | 7 / 228.6 / 432.5 |
+| 2.10 | 0.400 | 122.74 | 14 / 486.7 / 879.6 |
+| 2.60 | 0.733 | 43.81 | 27 / 766.2 / 1200.0 |
+| 2.90 | 0.933 | 12.42 | 34 / 840.7 / 1199.9 |
+
+- ⇒ 结论 1（**age 通道**）：Unity 的 Custom1.x = `AnimationCurve(归一化寿命) × curveMultiplier`，按粒子年龄逐帧求值；A 组粒子同年龄故同值，B 组随发射时间铺开。**该通道改的是 RGB 亮度，不参与 alpha / clip / coverage**（`_MainAlphaChannel=(1,0,0,0)`）。
+- ⇒ 结论 2（**seed 通道**）：本材质 Custom1 为 Curve 模式（y 也是 Curve），**无逐粒子随机**，`autoRandomSeed` 不影响 Custom1；`randomSeed` 在 Web 侧完全未消费（库内全局 RNG 由 `?seed=1234` 决定）。
+- ⇒ 结论 3（z/w）：Constant 0；`uv0.w` 只在 `UBERFX_DISSOLVE` 分支被读，本材质 keyword 不含 dissolve ⇒ y/z/w 均不参与视觉。
+
+### 11.3 Web 消费链（已接通，无需补数据）
+
+1. `unityLibrary.ts` L413 `mergeCustomData(apiRaw, apiFile)`：api dump 无 `customData` 时从 `public/unity-presets/customdata/<slug>.json` 按 `idx` 补（holy 侧表 281 条与 dump 同序），**StarDust 的 x/y 曲线来自该侧表**。
+2. `unityDocFromApi.ts` L886-897：`custom1Component()` 保留 mode / multiplier / 关键帧 `[t,v]`（**丢弃 in/out slope**）。
+3. `quarksBridge.ts` L82-92 `bakeCustom1()`：按归一化寿命采 33 点（`C1_STEPS`），`evalCustom1 = multiplier × 采样值`。
+4. `BaseSpriteBatch.ts` L174-178：逐粒子按 `age/lifetime` 查表写 `custom1` attribute；`tile_fragment.glsl.ts` L129 `rgb *= (vCustom1.x + 1.0)`。
+
+浏览器内直接回读（5277，`?seed=1234`，holy preset）：
+- `S.doc.objects` 中 16 个 StarDust 均带 `custom1`（xMult=300 / 1200、xMode=Curve、keys 与侧表一致）。
+- 引擎运行时 `runtimes.get(id).group.children[2].system.uberfxCustom1.xTable` 为 33 点，实测 `[0]=25.109`、`[8]=230.302`、`[16]=153.535`、`[24]=76.767`、`[32]=0` —— 正是 Web 线性采样表（t=0.25/0.5/0.75 处），证明确实逐粒子生效。
+
+与运行时真值一致的部分：乘率量级（300 / 1200）、年龄驱动、A/B 两组初值与峰值均对上。
+
+### 11.4 唯一语义差：线性插值 vs Unity Hermite（本材质像素不可见）
+
+- Web 的 `sampleC1Keys()` 用**线性插值**，Unity 用 **Hermite（含序列化 in/out slope）**。用侧表 slope 复算 Hermite 与运行时 x 吻合（如 t=2.1 归一化 0.4 → Hermite=118.4 vs Unity 122.7；t=2.9 → 10.4 vs 12.4，差异来自年龄估计误差）。
+- 相对误差随寿命增大：`L/H` 从 1.01（t=0.03）升到 **2.00×（t=0.84）**；即 Web 在中后段把 x 高估最多 1 倍。
+- 但 StarDust 掩膜 `Simple_Star_Dust_Mask` 的星点像素 R=G=B∈[0.502,1]（mean 0.82），过 clip 的像素基色 ≥0.5，乘 `(x+1)≥13` 后**两侧都必然饱和**；因此 §10.2 的 meanLum / cover / bright60 对插值差不可见。**不构成 P2-4 回归，也不按 §9.3 做无像素收益的改动。**
+- 影响面（若将来修）：全库 653 preset / 10300 系统含 Curve 型 Custom1.x；高倍率（25/100/500/1200）占多数，与 StarDust 同属饱和型；低倍率（≤5）或非线性曲线才可能出可见差。若修，需带 slope 的 Hermite + `?legacyCustom1Linear=1` 回退，并按 preset 逐层 A/B。
+
+### 11.5 顶点流门控（潜在缺口，本 prefab 无风险）
+
+- Web 只按 `customData.enabled` 决定是否烘表，**不读 renderer 的 `m_VertexStreams`**；而 Unity 只有在启用 `Custom1XYZW` 时 `uv0.zw` 才是 Custom1，否则为 0（`×(0+1)=1`）。
+- holy prefab 内模块与流严格一致（0 错配），故本材质无影响；api dump 的 `render` 不含 streams 字段，其他 preset 若存在「模块 enabled、流未启用」的组合，Web 会过度应用 Custom1 —— 记为潜在缺口，需全库 prefab 扫描后才能定论。
