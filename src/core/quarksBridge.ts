@@ -253,15 +253,19 @@ const LEGACY_EULER_CURVE_AXES =
   /[?&]legacyEulerCurveAxes=1\b/.test((globalThis as any).location.search || '')
 
 /**
- * r57 / P2-1 → r68 默认化：flipbook sprite 线性尺寸偏大（r57 A/B 证实 ~1.3×）。
- * 默认 0.77（= 1/1.3 抵消放大），可通过 `?spriteSizeCal=<factor>` 覆盖（如 `?spriteSizeCal=1` 回退）。
- * 应用范围：全部粒子系统的 startSize 三轴（L1374-1378）。
+ * r57 / P2-1 → r68 曾默认 0.77（= 1/1.3，抵消 r57 观察到的 flipbook sprite ~1.3× 偏大）。
+ * r78 逐层复查：没有任何一层支持 0.77；r83 全幅抽样（holy_trail / rock_pulsing_wall /
+ * silver_shootingstar / blood_cross_explosions × t=0.2/0.8/1.6，cam46，seed 1234）显示
+ * 1.0 在 cover / bright60 / bbox 上全面不差于 0.77，holy 与 rpw 明显更接近 Unity 真值
+ * ⇒ r83 起默认 1.0，0.77 的偏差来源已在语义层（spriteSize / 图集裁切）单独定位，不再用
+ * 全局系数掩盖。`?spriteSizeCal=<factor>` 保留为回退开关（如 `?spriteSizeCal=0.77`）。
+ * 应用范围：全部粒子系统的 startSize 三轴（sizeXGen / sizeYGen / sizeZGen）。
  */
 const SPRITE_SIZE_CAL = (() => {
-  if (typeof globalThis === 'undefined' || typeof (globalThis as any).location === 'undefined') return 0.77
+  if (typeof globalThis === 'undefined' || typeof (globalThis as any).location === 'undefined') return 1
   const m = /[?&]spriteSizeCal=([0-9.]+)/.exec((globalThis as any).location.search || '')
-  const v = m ? Number(m[1]) : 0.77
-  return Number.isFinite(v) && v > 0 ? v : 0.77
+  const v = m ? Number(m[1]) : 1
+  return Number.isFinite(v) && v > 0 ? v : 1
 })()
 
 /** 用 doc 里的曲线点做插值，等价于 Unity 的 MinMaxCurve 采样 */
