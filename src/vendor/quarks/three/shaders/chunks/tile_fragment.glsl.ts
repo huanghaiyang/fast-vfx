@@ -173,7 +173,8 @@ export default /* glsl */ `
     // 侵蚀窗口的落点与 Unity 完全对不上（大面积整块被留/被挖）。
     vec2 disolveUv = ( vUv + uDisolvePan * uDisolveTime ) * uDisolveST + uDisolveOff;
     float disolveNoise = dot( textureLod( uDisolveMap, disolveUv, 0.0 ).rgba, uDisolveCh );
-    float dT = vCustom1.y - 1.0;
+    float dWy = uErosionW >= 0.0 ? uErosionW : vCustom1.y;
+    float dT = dWy - 1.0;
     float dE0 = uDisolveRange.x + ( uDisolveRange.y - uDisolveRange.x ) * dT;
     float dE1 = dE0 - uDisolveRange.x;
     float dSpan = dE1 - dE0;

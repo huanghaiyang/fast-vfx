@@ -25,6 +25,15 @@ const DBG_NO_AO =
 const DBG_NO_DISSOLVE =
     typeof location !== 'undefined' && /(?:^|[?&])dbgNoDissolve=1(?:[&#]|$)/.test(location.search);
 
+// r84 诊断（默认关）：`?erosionW=<f>` 强行覆盖侵蚀输入 uv0.w（= Custom1.y），
+// 用来反推 Unity 里真正生效的窗口落点。负数表示不覆盖、按 Custom1.y 走。
+// 只做诊断，不进产品路径；结论落定前不得据此改公式。
+const DBG_EROSION_W = ( () => {
+    if ( typeof location === 'undefined' ) return -1;
+    const m = /(?:^|[?&])erosionW=(-?[0-9.]+)(?:[&#]|$)/.exec( location.search );
+    return m ? parseFloat( m[ 1 ] ) : -1;
+} )();
+
 // Unity HLSL L914-953 的 RGB 细节链（_DetailMultiplyChannel / _DetailAdditiveChannel）
 // 是在全库范围内生效的材质语义。`?legacyDetailColor=1` 回退到 r57 之前的渲染结果
 // （detail 只扰动 UV、不参与颜色），用于逐像素 A/B 归因。
@@ -165,6 +174,8 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         const doff2 = Array.isArray(uf.dissolveOff) ? uf.dissolveOff : uf.distortOff;
         uniforms['uDisolveST'] = new Uniform(new Vector2(dst2?.[0] ?? 1, dst2?.[1] ?? 1));
         uniforms['uDisolveOff'] = new Uniform(new Vector2(doff2?.[0] ?? 0, doff2?.[1] ?? 0));
+        // 诊断旋钮（见文件头 DBG_EROSION_W）：默认 -1 = 按 Custom1.y。
+        uniforms['uErosionW'] = new Uniform(DBG_EROSION_W);
     }
     // Unity HLSL L914-953：主体 RGB 在通道掩码之后再走「细节乘/加」链。
     //   mulTerm = (Σ_detailMul > 0) ? Saturation(noise×detailMul, 1 - _MultiplyNoiseDesaturation) : 1

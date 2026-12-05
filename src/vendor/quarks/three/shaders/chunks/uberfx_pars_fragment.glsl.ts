@@ -76,6 +76,8 @@ uniform vec2 uDisolvePan;
 uniform vec2 uDisolveST;
 uniform vec2 uDisolveOff;
 uniform float uDisolveTime;
+// r84 诊断：负数 = 用 Custom1.y（产品路径），>=0 强制覆盖（只做反推，不进产品）。
+uniform float uErosionW;
 #endif
 #ifdef UBERFX_DETAIL
 // Unity HLSL L914-953：_DetailMultiplyChannel / _DetailAdditiveChannel 作用于主体 RGB。
