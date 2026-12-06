@@ -149,6 +149,18 @@ const LEGACY_SIZE =
   /[?&]legacySize=1\b/.test((globalThis as any).location.search || '')
 
 /**
+ * 回归线对照开关：`?legacyLinearCurve=1` 把 Size over Lifetime 的曲线退回「两键线性插值」。
+ * 起因（r90）：Unity 的曲线是带切线的三次 Hermite，api dump 的 `maxCurve.keys` 里 inT/outT
+ * 一直都在，但 loader 只取了 (t,v) 丢了切线 ⇒ 我方线性插值系统性偏大。
+ * 实证：idx18 的 sizeOL 键是 (0,0.5795,outT=0)、(1,1,inT=1)，Unity `Evaluate` 在 t=0.75 给
+ * 0.7937，线性给 0.8949；按 Hermite 重算正好 0.7937。
+ */
+const LEGACY_LINEAR_CURVE =
+  typeof globalThis !== 'undefined' &&
+  typeof (globalThis as any).location !== 'undefined' &&
+  /[?&]legacyLinearCurve=1\b/.test((globalThis as any).location.search || '')
+
+/**
  * 回归线对照开关：`?legacyTrailShape=1` 关掉 Unity TrailModule 的逐点语义
  * （widthOverTrail / colorOverTrail / sizeAffectsWidth / inheritParticleColor），
  * 退回「宽度=粒子尺寸、颜色=粒子色」的旧行为。只用于 A/B 抓帧，不进入 RNG 流。
@@ -277,8 +289,8 @@ const SPRITE_SIZE_CAL = (() => {
 /** 用 doc 里的曲线点做插值，等价于 Unity 的 MinMaxCurve 采样 */
 class CurveFn {
   readonly type = 'function'
-  private pts: { t: number; v: number }[]
-  constructor(points?: { t: number; v: number }[], fallback = 1) {
+  private pts: { t: number; v: number; inT?: number; outT?: number }[]
+  constructor(points?: { t: number; v: number; inT?: number; outT?: number }[], fallback = 1) {
     const pts = (points || []).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v))
     this.pts = pts.length ? pts.slice().sort((a, b) => a.t - b.t) : [{ t: 0, v: fallback }, { t: 1, v: fallback }]
   }
@@ -290,7 +302,20 @@ class CurveFn {
       const a = pts[i]
       const b = pts[i + 1]
       if (t >= a.t && t <= b.t) {
-        const k = b.t - a.t < 1e-6 ? 0 : (t - a.t) / (b.t - a.t)
+        const dx = b.t - a.t
+        // r90：带切线时按 Unity 的 AnimationCurve 语义做三次 Hermite（段左端用 a.outT、
+        // 右端用 b.inT，dx 缩放回时间域）。两点都缺切线才退线性，保证无切线的派生曲线不变。
+        if (dx > 1e-6 && Number.isFinite(a.outT) && Number.isFinite(b.inT)) {
+          const u = (t - a.t) / dx
+          const u2 = u * u
+          const u3 = u2 * u
+          const h00 = 2 * u3 - 3 * u2 + 1
+          const h10 = u3 - 2 * u2 + u
+          const h01 = -2 * u3 + 3 * u2
+          const h11 = u3 - u2
+          return h00 * a.v + h10 * dx * (a.outT as number) + h01 * b.v + h11 * dx * (b.inT as number)
+        }
+        const k = dx < 1e-6 ? 0 : (t - a.t) / dx
         return a.v + (b.v - a.v) * k
       }
     }
@@ -1552,11 +1577,25 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   }
   // Size over Lifetime：优先 api 原始 sizeOL（mode/mult/keys），keys [t, v, inTan, outTan]，
   // 采样值 = v × mult；缺省回退 legacy sizeCurve LUT。模块关闭时不挂曲线，currentSize=startSize 常数。
+  // r90：inTan/outTan 必须带进 CurveFn —— Unity 的曲线是三次 Hermite，丢了切线就等于把曲线
+  // 压成折线，尺寸系统性偏大（idx18 t=0.75 处 Unity 0.7937 / 线性 0.8949）。`?legacyLinearCurve=1` 回退。
   const sizeOL = doc.sizeOL
+  const sizeOLMult = Number(sizeOL?.mult) || 1
   const sizeOLPts = Array.isArray(sizeOL?.keys) && sizeOL.keys.length
     ? sizeOL.keys
         .filter((k: any[]) => Array.isArray(k) && Number.isFinite(k[0]) && Number.isFinite(k[1]))
-        .map((k: any[]) => ({ t: Number(k[0]), v: Number(k[1]) * (Number(sizeOL.mult) || 1) }))
+        .map((k: any[]) => {
+          const p: { t: number; v: number; inT?: number; outT?: number } = {
+            t: Number(k[0]),
+            v: Number(k[1]) * sizeOLMult,
+          }
+          // 切线也要跟着乘 mult（Hermite 的值域按 mult 缩放时切线同比例）
+          if (!LEGACY_LINEAR_CURVE && Number.isFinite(Number(k[2])) && Number.isFinite(Number(k[3]))) {
+            p.inT = Number(k[2]) * sizeOLMult
+            p.outT = Number(k[3]) * sizeOLMult
+          }
+          return p
+        })
     : []
   if (modOn('sizeOL') && sizeOLPts.length) {
     behaviorList.push(new Q.SizeOverLife(new CurveFn(sizeOLPts)))
