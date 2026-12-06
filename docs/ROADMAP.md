@@ -2532,3 +2532,26 @@ r97.5 本轮排除的四条（都做了实测，不是想当然）：
   ④ 用户色带（USERAMP）：`_USERAMP=0`，`_WhiteColor=(1,0.895,0)` `_MidColor=(1,0.445,0)` `_LastColor=(1,0,0)` 全部休眠，不参与。
 r97.6 仍未闭合的一点：把 `(0.192,0.334,0.689)` 抬到 `(1,1,1)` 需要 ≈5.2× 的通道倍率，材质浮点里没有任何 `_Brightness` 类字段（`[MATF]` 全量 60+ 项已打印，无亮度项）。因此只剩「ShaderGraph 内部（`UberFXSG.shadergraph`）对加色路径做了 HDR 化/白化」这一个未排除项，下一步直接从该 shadergraph 抽生成 HLSL，而不是再猜系数（§9.3）。
 r97.7 顺带更正一处旧口径：`[PXEDGE]` 第二分量与四角实际边长不自洽（四角给出 20.34 / 8.0，pxEdge 给 61.94 / 121.79，121.79 反推 40 单位），说明该段测的是包围盒投影而非第二条边；本轮所有「尺寸」判定一律以 `[QUAD] c0..c3` 为准，pxEdge 只用于横向量。
+
+## 8.r98 idx4 的白核来自 shader 内部的颜色混合项，不是倍率、不是色彩空间、不是后处理
+
+r98.1 拿 Unity 侧工程级条件（全部读真值，不猜）：
+  ① `ProjectSettings.asset: m_ActiveColorSpace: 0` ⇒ **工程是 Gamma 色彩空间**，颜色/贴图原样参与运算，不做 sRGB 解码、不做输出编码。我方「preset 模式贴图 NoColorSpace + 输出 NoColorSpace」与此一致，**色彩空间路线排除**。
+  ② `BatchRenderVFX.cs` 默认 `-postfx 0`：不构造 Volume、不开 bloom/ACES/调色；渲染目标是 `RenderTexture(Res,Res,24,ARGB32)` 非 HDR ⇒ **后处理路线排除**。
+  ③ `[MATF]` pass 表：`P0:Pass=True`，其余为 DepthOnly / ShadowCaster / SceneSelectionPass / ScenePickingPass ⇒ **多 pass 叠加排除**。
+r98.2 决定性判据：逐亮度带统计色比（期望纯蓝 `R/B=0.279、G/B=0.485`）：
+| 带 | Unity R/B | Unity G/B | 我方 R/B | 我方 G/B |
+|---|---|---|---|---|
+| 最暗（B≈0–20） | 0.165 | 0.312 | 0.278 | 0.481 |
+| B≈60 | 0.256 | 0.396 | 0.279 | 0.484 |
+| B≈120 | 0.448 | 0.582 | 0.278 | 0.483 |
+| B≈200 | 0.546 | 0.682 | — | — |
+| 核心（B≈240+） | 0.813 | 0.919 | — | — |
+  我方**全程恒为纯蓝**（0.278/0.484，θ 恒定）；Unity 从暗部「更蓝」单调漂到核心「近白」。**任何标量倍率都不改变色比**，所以这不是 exposure/brightness 之类的整体增益，而是 shader 里存在一项随参数向白混合的加法/插值。
+r98.3 线性积分（sRGB 输入先转线性再求和）：Unity 3111.5 vs 我方 77.0 = **40.4×**；同图 sRGB 积分 6.3×。差异集中在暗部被抬升 ⇒ 与「向白混合」一致，与「乘系数」不一致。
+r98.4 已定位的 shader 结构（`.qa-p29\sgtree2.py` 解析 `UberFXSG.shadergraph` 的节点图，输出 `.qa-p29\bc_tree.txt` 454 行）：
+  - `SurfaceDescription.BaseColor` 顶层是一个 `BRANCH(Predicate=IsFrontFace)`：True 走 `KEYWORD[Use Fresnel?]` 分支（`FresnelColor=(1,1,1,1)` 白、`_FresnelScale=1`、`_Invert_Fresnel=0`、`_FRESNEL=0`），False 走 `KEYWORD[Use Color Ramping?]` 的 `ADD(MUL(...), Detail Additive Channel 项)`。
+  - 材质是 **双面**（`_Cull=0`、`_DOUBLESIDED_ON`），所以正/背面两条路径都可能落到这一片像素上。
+  - 图里还有一个自定义函数 `GetExposure`（`SHADEROPTIONS_PRE_EXPOSITION` 时返回 `GetCurrentExposureMultiplier()`）——Gamma 工程下它取 1 的概率高，但尚未取到运行时值，暂列待验。
+r98.5 仍未闭合：把 (0.192,0.334,0.689) 变成 (1,1,1) 的那一步具体在 BaseColor 的哪一侧（正面 Fresnel 分支被 `_FRESNEL=0` 关掉、背面 Ramping 分支被 `_USERAMP=0` 关掉，但 `ADD` 的第二项 `Detail Additive Channel=(0,0,0,0)` 也为零 ⇒ 两侧都「应当」等于纯色，与实测矛盾）。下一步把 `bc_tree.txt` 的 False 分支从 L315 起的 `ADD/MUL` 子树读完，并取 `GetExposure` 的运行时返回值，二者必有一个是白项来源。
+r98.6 本轮新增工具（`.qa-p29\`，gitignore 侧）：`qa-batches.mjs`（逐 batch 实例数/尺寸三元组/位置）、`sgexpr.py`（表达式树粗打）、`sgtree.py`/`sgtree2.py`（按槽位递归、带 Keyword/Branch/SubGraph 标签）。
