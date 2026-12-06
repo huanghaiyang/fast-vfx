@@ -5,11 +5,19 @@ export default /* glsl */ `
     // 清零、后者挡不住同一 batch 的多次 draw）。
     #ifdef UBERFX_ALPHA_GATE
         if ( diffuseColor.a < uAlphaGate ) discard;
+        // r88：闸门加窗。一个 batch 可能聚合多个系统（已知坑 ⑦），若别的系统的 alpha
+        // 恰好也 >= lo，单片里就会混进它的白粒子 ⇒ 单窗口不够，必须 lo <= a <= hi。
+        if ( diffuseColor.a > uAlphaGateHi ) discard;
     #endif
     // r87：?alphaPow=<p> —— 只改粒子 alpha 的分布形状（不改遮罩、不改色相），
     // 用来判断「白核 + 蓝尾」的落差是不是逐粒子 alpha 曲线太线性造成的。
     #ifdef UBERFX_ALPHA_POW
         diffuseColor.a = pow( max( diffuseColor.a, 0.0 ), uAlphaPow );
+    #endif
+    // r88：分阶段颜色探针。把颜色链每一级的实际值直接画出来（而不是靠成片反推）：
+    // 0=vColor 1=×chRGB 2=×(Custom1.x+1) 3=texelColor 4=chRGB 5=chA 6=vCustom1.x/10。
+    #ifdef UBERFX_DEBUG_STAGE
+        vec3 stDbg0 = diffuseColor.rgb;
     #endif
     // 主体贴图：Unity 材质里 _MainTex 为空时等价于白色（不是黑色），
     // 所以这里先给白色，只有真的挂了贴图才采样。
@@ -161,12 +169,32 @@ export default /* glsl */ `
             diffuseColor.rgb = pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 2.2 ) );
         #endif
         diffuseColor.rgb *= chRGB;
+        #ifdef UBERFX_DEBUG_STAGE
+            vec3 stDbg1 = diffuseColor.rgb;
+        #endif
         // HLSL L960-970：表面 RGB × VertexColor.rgb（diffuseColor 初值就是 vColor）后，
         // 再 × (uv0.z + 1)。uv0.z 是粒子的 Custom1.x（渲染器启用 Custom1XYZW、没有 UV2 流），
         // 典型值是按寿命的曲线（Flecks 是 ×25 的衰减曲线）—— 这是「火星亮到过曝」的真正来源，
         // 缺了它整层只能出到 Unity 的一半亮度。
         diffuseColor.rgb *= ( vCustom1.x + 1.0 );
+        // r88：?noC1Gain=1 跳过着色器里这条 ×(Custom1.x+1)。分阶段探针实测本层
+        // vColor=(61,71,113) 正确、texel 均值 0.47，但 ×9.03 后 p50 直接到 (236,255,255)
+        // —— 整片被这条乘子顶成白盘，这也解释了 r85~r86 一直看到的「我方更大更暗/更灰」。
+        #ifdef UBERFX_NOC1GAIN
+            diffuseColor.rgb /= ( vCustom1.x + 1.0 );
+        #endif
         diffuseColor.a *= chA;
+        #ifdef UBERFX_DEBUG_STAGE
+            vec3 stDbg2 = diffuseColor.rgb;
+            if ( uDbgStage < 0.5 ) diffuseColor.rgb = stDbg0;
+            else if ( uDbgStage < 1.5 ) diffuseColor.rgb = stDbg1;
+            else if ( uDbgStage < 2.5 ) diffuseColor.rgb = stDbg2;
+            else if ( uDbgStage < 3.5 ) diffuseColor.rgb = texelColor.rgb;
+            else if ( uDbgStage < 4.5 ) diffuseColor.rgb = chRGB;
+            else if ( uDbgStage < 5.5 ) diffuseColor.rgb = vec3( chA );
+            else diffuseColor.rgb = vec3( vCustom1.x / 10.0 );
+            diffuseColor.a = 1.0;
+        #endif
         #ifdef DEBUG_ALPHA
         diffuseColor.rgb = vec3( chA );
         diffuseColor.a = 1.0;

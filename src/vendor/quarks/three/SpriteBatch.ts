@@ -131,6 +131,8 @@ export class SpriteBatch extends BaseSpriteBatch {
             if (mag) {
                 defines['UBERFX_ALPHA_GATE'] = ''
                 uniforms['uAlphaGate'] = new Uniform(parseFloat(mag[1]))
+                const hi = /(?:^|[?&])alphaGateHi=([0-9.]+)(?:[&#]|$)/.exec(location.search)
+                uniforms['uAlphaGateHi'] = new Uniform(hi ? parseFloat(hi[1]) : 1.01)
             }
             // r87：?alphaPow=<p> 只改粒子 alpha 的分布形状
             const apw = /(?:^|[?&])alphaPow=([0-9.]+)(?:[&#]|$)/.exec(location.search)
@@ -138,6 +140,14 @@ export class SpriteBatch extends BaseSpriteBatch {
                 defines['UBERFX_ALPHA_POW'] = ''
                 uniforms['uAlphaPow'] = new Uniform(parseFloat(apw[1]))
             }
+            // r88：?dbgStage=<n> 把颜色链第 n 级的实际值直接画出来
+            const stg = /(?:^|[?&])dbgStage=([0-9.]+)(?:[&#]|$)/.exec(location.search)
+            if (stg) {
+                defines['UBERFX_DEBUG_STAGE'] = ''
+                uniforms['uDbgStage'] = new Uniform(parseFloat(stg[1]))
+            }
+            // r88：?noC1Gain=1 跳过 ×(Custom1.x+1) 增益
+            if (/(?:^|[?&])noC1Gain=1(?:[&#]|$)/.test(location.search)) defines['UBERFX_NOC1GAIN'] = ''
         }
 
         // Unity 的 SrcAlpha+One：three 侧退化成 One+One，必须在片元里把 rgb 预乘 alpha，

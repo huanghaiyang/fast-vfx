@@ -89,6 +89,11 @@ uniform float uDbgAoCell;
 #ifdef UBERFX_ALPHA_GATE
 // r87：真单片隔离阈值（比 vColor.a，闸门在 tile_fragment 最前面）。
 uniform float uAlphaGate;
+uniform float uAlphaGateHi;
+#endif
+#ifdef UBERFX_DEBUG_STAGE
+// r88：颜色链分阶段探针。
+uniform float uDbgStage;
 #endif
 #ifdef UBERFX_ALPHA_POW
 // r87：粒子 alpha 形状探针。

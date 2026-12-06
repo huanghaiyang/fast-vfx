@@ -601,7 +601,16 @@ npm run dev -- --port 5275
 
 ## 10. 下一步建议（前 3 件）
 
-> **【r87 当前指针】** **idx18 第六轮：真单片隔离成功 + Unity 逐粒子真值 + r86.4 的混合结论被推翻**（详见 `pipeline-cutover.md §14.53` + `ROADMAP §8.r87`）。
+> **【r88 当前指针】** **idx18 第七轮：颜色链逐级探针命中「白盘」真因 = `×(Custom1.x+1)` = ×9.03**（详见 `pipeline-cutover.md §14.54` + `ROADMAP §8.r88`）。
+> 一句话：**片元里早就没有蓝了** —— `vColor`(61,71,113) 与 Unity 逐字节相同，但乘上 Custom1.x+1 后 p50 直接 (236,255,255)，
+> 整片被顶成白盘。r85「更大更暗」、r86「蓝占比补不回来」到这里全部收敛。
+> 三条硬读数：① 单片遮罩能量 **0.2260 vs 源格 0.214~0.225 = 1.03**，**「遮罩胖 1.35×」撤回**（bbox 归一的假象）；
+> ② `?dbgConst=0.2 → 51` 第三次确认输出恒等；批次 15 材质 `SrcAlpha/OneMinusSrcAlpha, premul=false`（真 Normal）；
+> ③ 新探针 `?dbgStage=0..6` 可逐级读出 vColor / ×chRGB / ×(c1+1) / texel / chRGB / chA / c1。
+> 三种组合的客观指标：默认 maskMean .573（平白盘）· `noC1Gain` peak .163（无白核）· `noC1Gain+One` peak 1.0 但 bboxW .238 vs Unity .142。
+> **下一轮入口**：查 HLSL 里 uv0.z 那一行的上下文条件（是否在某个 define / picker 分支内，作用对象是 rgb 还是 alpha），
+> 大概率增益不该无条件乘在 rgb 上，否则颜色必然被削平。
+> **【r87 历史指针】** **idx18 第六轮：真单片隔离成功 + Unity 逐粒子真值 + r86.4 的混合结论被推翻**（详见 `pipeline-cutover.md §14.53` + `ROADMAP §8.r87`）。
 > 一句话：**Unity 中心是 (255,255,255)，源色只有 (61,72,113) ⇒ NormalBlending 叠不出 255，`_SrcBlend=1` 是真 One + 非预乘色**。
 > r86 因为「ONE+lin 平均 (189,209,246) ≫ Unity (53,62,90)」否决了 One，**那个否决错了**——把一个因子当成了两个。
 > 三条新事实：① 新开关 `?alphaGate=<f>` 首次真正隔离单片（`dbgAlpha/dbgUv` 也废不掉它）；
