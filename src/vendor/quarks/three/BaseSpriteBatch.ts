@@ -12,6 +12,17 @@ import {getSpriteInstanceLayout, SpriteInstanceLayout} from './BatchLayouts';
 
 type WritableArray = {[index: number]: number; length: number};
 
+/**
+ * r84 诊断（默认关）：`?maxParts=<N>` 只让前 N 片参与合成（其余粒子的 alpha 写 0）。
+ * 用途：19 片叠在同一点时无法判断"单片 mask 是否偏弱"还是"叠加方程不同"，
+ * 用 N=1/2/4/8/16/25 的饱和曲线把两者分开。产品路径（不传参）逐字节不变。
+ */
+const DBG_MAX_PARTS = ( () => {
+    if ( typeof location === 'undefined' ) return -1;
+    const m = /(?:^|[?&])maxParts=(\d+)(?:[&#]|$)/.exec( location.search );
+    return m ? parseInt( m[ 1 ], 10 ) : -1;
+} )();
+
 /** 均匀采样表（t∈[0,1]）线性插值；表由桥接层按 Unity 曲线烘成，长度固定。 */
 function sampleTable(table: Float32Array, t: number): number {
     const n = table.length - 1;
@@ -248,6 +259,8 @@ export abstract class BaseSpriteBatch extends VFXBatch {
                 array[base + oColor + 1] = color.y;
                 array[base + oColor + 2] = color.z;
                 array[base + oColor + 3] = color.w;
+                // 诊断：限片（见文件头 DBG_MAX_PARTS），alpha 归零即不贡献像素
+                if ( DBG_MAX_PARTS >= 0 && index >= DBG_MAX_PARTS ) array[base + oColor + 3] = 0;
 
                 array[base + oUvTile] = particle.uvTile;
 

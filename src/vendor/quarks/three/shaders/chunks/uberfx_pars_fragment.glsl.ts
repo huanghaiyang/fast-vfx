@@ -79,6 +79,13 @@ uniform float uDisolveTime;
 // r84 诊断：负数 = 用 Custom1.y（产品路径），>=0 强制覆盖（只做反推，不进产品）。
 uniform float uErosionW;
 #endif
+#ifdef DEBUG_CONST
+// r85 标定：常数色输出，量「着色器写出 → PNG 读回」的变换。
+uniform float uDbgConst;
+#endif
+#ifdef DEBUG_AO_CELL
+uniform float uDbgAoCell;
+#endif
 #ifdef UBERFX_DETAIL
 // Unity HLSL L914-953：_DetailMultiplyChannel / _DetailAdditiveChannel 作用于主体 RGB。
 // 采样与扰动/侵蚀共用同一张 _DetailNoise，UV = (uv0 + pan·t) × ST + OF。

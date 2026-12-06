@@ -1,4 +1,4 @@
-import {Color, PerspectiveCamera, Scene, Uniform, Vector3 as ThreeVector3, Vector4 as ThreeVector4, WebGLRenderer} from 'three';
+import {Color, LinearFilter, LinearMipmapLinearFilter, PerspectiveCamera, Scene, Uniform, Vector3 as ThreeVector3, Vector4 as ThreeVector4, WebGLRenderer} from 'three';
 import {Vector2} from 'quarks.core';
 import {uberfxTexGet} from './uberfxTex';
 
@@ -33,6 +33,20 @@ const DBG_EROSION_W = ( () => {
     const m = /(?:^|[?&])erosionW=(-?[0-9.]+)(?:[&#]|$)/.exec( location.search );
     return m ? parseFloat( m[ 1 ] ) : -1;
 } )();
+
+// r85 诊断（默认关）：`?dbgConst=<v>` 把片元 rgb 直接写成常数 v、alpha 写 1。
+// 用途：一次性标定「着色器写出值 → PNG 读回值」的输出变换（恒等 / sRGB 编码 / 解码），
+// 否则无法判断遮罩采样值 0.09 与图集 0.213 的差是采样错还是输出变换错。
+const DBG_CONST = ( () => {
+    if ( typeof location === 'undefined' ) return -1;
+    const m = /(?:^|[?&])dbgConst=([0-9.]+)(?:[&#]|$)/.exec( location.search );
+    return m ? parseFloat( m[ 1 ] ) : -1;
+} )();
+
+// r85 诊断（默认关）：`?aoMips=1` 给 _AlphaOverride 图集打开 mipmap。
+// 4096² 的 5×5 图集每格 819²，压进 ~190px 的 quad 时缩比 4.3×；没有 mip 的 LinearFilter
+// 只做 4 邻域点采，遮罩会退化成稀疏碎片（积分 0.028，图集真值 0.21）。Unity 侧带 mip。
+const AO_MIPS = typeof location !== 'undefined' && /(?:^|[?&])aoMips=1(?:[&#]|$)/.test( location.search );
 
 // Unity HLSL L914-953 的 RGB 细节链（_DetailMultiplyChannel / _DetailAdditiveChannel）
 // 是在全库范围内生效的材质语义。`?legacyDetailColor=1` 回退到 r57 之前的渲染结果
@@ -135,7 +149,19 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     if (uf.alphaMap && !DBG_NO_AO) {
         // 第二张贴图（Unity 的 _AlphaOverride）：轮廓/遮罩放在这张上
         defines['UBERFX_ALPHAMAP'] = '';
-        uniforms['uAlphaMap'] = new Uniform(uberfxTexGet(uf.alphaMap));
+        const aoTex = uberfxTexGet(uf.alphaMap);
+        // r85 诊断（默认关）：`?aoMips=1` 给这张 4096² 图集打开 mipmap。
+        // 单格 819² 被压进 ~190px 的 quad 时缩比 4.3×，minFilter 若是 LinearFilter 且无 mip，
+        // GL 只点采 4 个纹素 ⇒ 遮罩退化成稀疏碎片、积分值远低于图集真值（实测 0.028 vs 0.21）。
+        // Unity 侧导入是 enableMipMap 1 + maxTextureSize 2048，天然带 mip。
+        if (AO_MIPS && aoTex && (aoTex as any).isTexture) {
+            const tx = aoTex as any;
+            tx.generateMipmaps = true;
+            tx.minFilter = LinearMipmapLinearFilter;
+            tx.magFilter = LinearFilter;
+            tx.needsUpdate = true;
+        }
+        uniforms['uAlphaMap'] = new Uniform(aoTex);
         if (!uniforms['uAlphaOv']) uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(0, 0, 0, 1));
     }
     // Unity 的 _DetailNoise + _DistortionIntensity：扰动主体 UV 出细碎纹理

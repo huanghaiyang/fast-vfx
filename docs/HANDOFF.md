@@ -601,7 +601,18 @@ npm run dev -- --port 5275
 
 ## 10. 下一步建议（前 3 件）
 
-> **【r84 当前指针】** **idx18 第五轮：AO 遮罩的 mip / 派生贴图**（详见 `pipeline-cutover.md §14.50` + `ROADMAP §8.r84.8`）。
+> **【r85 当前指针】** **idx18 第四轮：先纠测量方法，再判 mip**（详见 `pipeline-cutover.md §14.51` + `ROADMAP §8.r85`）。
+> 一句话：**`?maxParts=1` 不是「一片」**——solo idx18 的 `Smoke_loop_flipbook_thingy_alpha_soft` 有 **16 个 batch**，
+> 限片是按系统计数、且 `?dbgAlpha/&dbgUv` 把 alpha 写成 1 会**废掉限片门控**，所以那些「单片」读数是多片并集。
+> ⇒ **「0.0899 vs 0.2140 ⇒ 0.422×、与 2.37× 同比例」这条结论撤回**。
+> 新工具 `tools/qa-layer-shot.mjs --batch 15` 做真单层 A/B（t=0.8）：我方 cover 0.0127 / bboxW 0.137 / 亮区均值 0.5022，
+> Unity 0.0189 / 0.153 / 0.2737 ⇒ 缺口是「**我方更大更暗**」：核不饱和、蓝环缺失，不是面积小。
+> `?dbgConst=0.5 → 127` 证明输出变换**恒等**；`?dbgAoTex&dbgAoCell=18` 证明「4096² 图集无 mip、缩比 4.3×」确实走样
+>（碎片 2 585 px → 13 797 px 实心烟团），但合成路径上 `?aoMips=1` 逐项不变（0.0127 vs 0.0127）⇒ 默认仍关。
+> 下一轮判据：在 `--batch 15` 单层上量径向剖面 + 蓝占比，判定「核不饱和」属颜色链（ramp/detail/×(c1.x+1)）还是 alpha 峰值；
+> **AO 定案前不得调任何 α 系数**。新增诊断：`?dbgConst/ ?dbgAoTex/ ?dbgAoCell/ ?dbgTileIdx/ ?aoMips/ ?softOff`。
+>
+> **【r84 历史指针】** **idx18 第五轮：AO 遮罩的 mip / 派生贴图**（详见 `pipeline-cutover.md §14.50` + `ROADMAP §8.r84.8`）。
 > 一句话：侵蚀线已关闭（公式对、Unity Custom1.y 1.53 ≈ 我方 1.56、贡献 ≤5%），
 > 缺口在 `_AlphaOverride`：关 AO 让 cover 从 0.0126 涨到 0.0362（t=0.8，+187%），Unity 夹在中间。
 > 已排除：图集格（Unity uv0 每片跨 1/5 格、25 格 R 均值 0.213–0.230 极均匀）、uv1（恒 0，说明 uv0.zw 就是 Custom1）。

@@ -105,6 +105,26 @@ export class SpriteBatch extends BaseSpriteBatch {
         if (typeof location !== 'undefined' && /(?:^|[?&])dbgAlpha/.test(location.search)) {
             defines['DEBUG_ALPHA'] = '';
         }
+        // r85 标定：?dbgConst=<v> 输出常数色，用来量「着色器写出 → PNG 读回」的变换
+        if (typeof location !== 'undefined') {
+            const mc = /(?:^|[?&])dbgConst=([0-9.]+)(?:[&#]|$)/.exec(location.search)
+            if (mc) {
+                defines['DEBUG_CONST'] = ''
+                uniforms['uDbgConst'] = new Uniform(parseFloat(mc[1]))
+            }
+            // r85：?dbgUv=1 输出 vUv（遮罩实际采样 uv）当颜色，直接读域范围
+            if (/(?:^|[?&])dbgUv=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_UV'] = ''
+            // r85：?dbgAoTex=1 直接输出 _AlphaOverride 原始 texel，判定采样 vs 通道
+            if (/(?:^|[?&])dbgAoTex=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_AOTEX'] = ''
+            // r85：?dbgAoCell=<0-24> 把遮罩采样钉到已知格 + 原始 uv0（绕开 uvTile 推导）
+            const maoc = /(?:^|[?&])dbgAoCell=([0-9]+)(?:[&#]|$)/.exec(location.search)
+            if (maoc) {
+                defines['DEBUG_AO_CELL'] = ''
+                uniforms['uDbgAoCell'] = new Uniform(parseFloat(maoc[1]))
+            }
+            // r85：?dbgTileIdx=1 把 vUv 反算成图集格号画成灰度
+            if (/(?:^|[?&])dbgTileIdx=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_TILE_IDX'] = ''
+        }
 
         // Unity 的 SrcAlpha+One：three 侧退化成 One+One，必须在片元里把 rgb 预乘 alpha，
         // 否则纹理的 alpha 形状完全不参与输出（火焰/烟雾会变成一团没有细节的雾）。

@@ -1199,6 +1199,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // 转换器已把 kw（含 _USESOFTALPHA）与 softFade 导进 doc.mat，这里只读真值、不造系数。
   const softFade = Math.max(0, Number((doc.mat as any)?.softFade) || 0)
   const useSoftAlpha = String((doc.mat as any)?.kw || '').includes('_USESOFTALPHA')
+  // r85 诊断（默认关）：`?softOff=1` 强制关掉软粒子深度淡出，用来单独量这一项对 alpha 的贡献。
+  const SOFT_OFF =
+    typeof location !== 'undefined' && /(?:^|[?&])softOff=1(?:[&#]|$)/.test(location.search)
   const emit = doc.emission || {}
   const motion = doc.motion || {}
   // 注意：lossyScale 已经写进 object.scale（见本文件后面对 transform.scale 的处理），
@@ -2271,7 +2274,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     //   invFade = 1/(farFade - nearFade)。取 nearFade=0 / farFade=softFade 得同式。
     // softFade<=0 或 keyword 关闭时禁用（bias<=0 在 Unity 侧也退化为 fade→1）。
     // 引擎侧只在拿到有效 depthTexture 后才 setDepthTexture；无深度源时引擎会强制关掉本开关。
-    softParticles: softFade > 0 && useSoftAlpha,
+    softParticles: !SOFT_OFF && softFade > 0 && useSoftAlpha,
     softNearFade: 0,
     softFarFade: softFade > 0 ? softFade : 1
   })

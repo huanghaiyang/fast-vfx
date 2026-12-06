@@ -115,11 +115,27 @@ export default /* glsl */ `
             #ifdef UBERFX_AOST
                 aoUv = aoUv * uAlphaOvST + uAlphaOvOff;
             #endif
+            #ifdef DEBUG_AO_CELL
+                // r85 诊断：把遮罩采样钉到「已知第 N 格 + 原始 uv0」，与 uvTile 推导出的
+                // vUv 无关。若画面变成完整烟团 ⇒ 采样链没问题、问题在 uvTile→格子映射；
+                // 若仍是碎片 ⇒ 问题在采样/过滤本身。
+                float dbgCi = uDbgAoCell;
+                vec2 dbgCell = vec2( mod( dbgCi, 5.0 ), 5.0 - floor( dbgCi / 5.0 ) - 1.0 ) / 5.0;
+                aoUv = dbgCell + vRawUv * vec2( 0.2 );
+            #endif
             #ifdef UBERFX_AOPAN
                 aoUv += uAlphaOvPan * uAlphaOvTime;
             #endif
             float aoTex = saturate( dot( texture2D( uAlphaMap, aoUv ).rgba, uAlphaOv ) );
             chA *= aoTex;
+            #ifdef DEBUG_AOTEX
+            // r85：直接把 _AlphaOverride 的原始采样 texel 画出来（此时 diffuseColor.a 仍是
+            // vColor.a，可直接用作 maxParts 限片门控），用来判定 0.09 vs 图集 0.213
+            // 的差属于「采样错」还是「chA 通道/乘法错」。
+            if ( diffuseColor.a < 0.002 ) discard;
+            diffuseColor.rgb = texture2D( uAlphaMap, aoUv ).rgb;
+            diffuseColor.a = 1.0;
+            #endif
         #endif
         diffuseColor.rgb *= chRGB;
         // HLSL L960-970：表面 RGB × VertexColor.rgb（diffuseColor 初值就是 vColor）后，
@@ -130,6 +146,25 @@ export default /* glsl */ `
         diffuseColor.a *= chA;
         #ifdef DEBUG_ALPHA
         diffuseColor.rgb = vec3( chA );
+        diffuseColor.a = 1.0;
+        #endif
+        #ifdef DEBUG_CONST
+        diffuseColor.rgb = vec3( uDbgConst );
+        diffuseColor.a = 1.0;
+        #endif
+        #ifdef DEBUG_UV
+        // alpha≈0 的片（含 maxParts 限片）直接丢弃，只留下真正参与合成的 quad，
+        // 再以不透明方式画出 vUv，便于像素级读出遮罩实际采样的 uv 域。
+        if ( diffuseColor.a < 0.002 ) discard;
+        diffuseColor.rgb = vec3( vUv, 0.0 );
+        diffuseColor.a = 1.0;
+        #endif
+        #ifdef DEBUG_TILE_IDX
+        // r85：把 vUv 反算成 5×5 图集格号（与 makeTileTransform 同口径）画成灰度，
+        // 直接读出「这一片到底在采哪一格、有没有跨格」。
+        if ( diffuseColor.a < 0.002 ) discard;
+        float dbgCi = floor( vUv.x * 5.0 ) + ( 4.0 - floor( vUv.y * 5.0 ) ) * 5.0;
+        diffuseColor.rgb = vec3( dbgCi / 24.0 );
         diffuseColor.a = 1.0;
         #endif
     #else

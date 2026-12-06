@@ -4055,3 +4055,40 @@ Unity 的有效遮罩强度落在两者之间（约 0.5×，我方 0.35×）。
 默认帧与 r84 基线 `mip-off` 逐字节相同（`maxByte=0`）。
 门禁三件套全绿：`vue-tsc` ✓ / `qa-trace` 1905 行 0 diff / `vite build` ✓ 45.15s、1508.47 kB。
 看板仍 25 ✅ / 3 🟡；§8.r84 与 §5 指针已同步为「AO 图集格/朝向」方向。
+
+### 14.51 第四轮 · idx18：maxParts 不是单片 / 输出变换恒等 / AO 缺 mip 在受控单片下成立（r85，2026-12-06）
+
+**① 输出变换标定。** `?dbgConst=0.5` → PNG 中心像素 **127**、四角为背景 (5,5,8)⇒ 恒等，无 sRGB/色调映射。
+（`uDbgConst` 必须在 `uberfx_pars_fragment.glsl.ts` 声明，漏了就是全帧黑。）
+
+**② 测量方法纠错（重要）。** `.qa-p28/qa-batch-topo.mjs` 数出 solo idx18 的对象
+`Smoke_loop_flipbook_thingy_alpha_soft` 有 **16 个 batch**，只有 **#15** 有实例（20–25 片，
+`tileCount=(5,5)`、`uAlphaOv=(1,0,0,0)`、`UBERFX_ALPHAMAP`）。`?maxParts=<N>` 是在实例缓冲写入时
+按**系统内 index** 把 color.a 清零 ⇒ 聚合多系统的 batch 里「每系统第 0 片」都会活；而
+`?dbgAlpha=1`/`?dbgUv=1` 把 `diffuseColor.a = 1.0` 会**废掉该门控** ⇒ 这些帧是全部 quad 的并集。
+**结论：r85 前稿「单片 0.0899 vs 图集 0.2140 = 0.422×，与 cover 2.37× 同比例」撤回。**
+
+**③ 受控单层 A/B（新工具）。** `tools/qa-layer-shot.mjs … --batch 15`，t=0.8，cam46，seed1234，`>10` 视为亮：
+
+| | cover | bboxW | bboxH | 亮区均值 | peak |
+|---|---|---|---|---|---|
+| 我方（batch 15） | 0.0127 | 0.137 | 0.142 | 0.5022 | 249 |
+| Unity solo idx18 第 4 帧 | 0.0189 | 0.153 | 0.158 | 0.2737 | 255 |
+
+形态：Unity = 紧凑饱和白核 + 明显蓝外环；我方 = 更宽更软更灰的白团、核不饱和、蓝环几乎没有。
+⇒ 缺口是「**我方更大更暗**」，不是「小 2.37×」。后续方向改判到**核心饱和度 / 蓝环颜色链**。
+
+**④ 「AO 缺 mip」在受控单片条件下成立。** `?dbgAoTex=1&dbgAoCell=18`（钉住第 18 格 + 原始 uv0）：
+无 mip 亮区 **2 585 px**、只剩丝状边缘碎片；`?aoMips=1` 亮区 **13 797 px**、与图集第 18 格一致的实心烟团。
+机制：4096² 图集单格 819² 压进 ~190px quad（缩比 4.3×），`generateMipmaps=false` + `LinearFilter` 4 邻域点采。
+
+**⑤ 但合成路径无收益。** `--batch 15`：默认 0.0127 / 0.138 / 0.5018 与 `?aoMips=1` 0.0127 / 0.137 / 0.5022
+差在千分位，形态只见「斑驳 → 略糊」⇒ 默认仍关，只留诊断（多片叠加把走样平均掉了，所以看不见）。
+
+**⑥ 其它已排除项。** `?softOff=1`：0.0059 / 0.0117 / 0.0129 与基线逐项相同 ⇒ 软粒子零贡献。
+运行时 `uAlphaMap` 实导（`.qa-p28/qa-ao-dump.mjs`）：4096²、`flipY=true`、`mips=false`、`min/mag=Linear`、
+25 格 R 均值 0.214–0.231，第 18 格就是实心烟团（内容无误）。逐实例 `uvTile` 按 stride 14 / offset 7 读出
+t=0.8 为 18,17,…,0,24 **全整数**（此前读到的 -1.01/5.21 是把 interleaved 数组前 12 个 float 误当 uvTile）。
+
+**⑦ 本轮改动（全部默认关）+ 门禁。** 新增 `?dbgConst / ?dbgAoTex / ?dbgAoCell / ?dbgTileIdx / ?aoMips / ?softOff`
+与 `tools/qa-layer-shot.mjs`；`vue-tsc` ✓、`qa-trace` 1905/1779/104/22 diffs=0、`vite build` ✓ 44.75s 1511.74 kB。
