@@ -601,7 +601,17 @@ npm run dev -- --port 5275
 
 ## 10. 下一步建议（前 3 件）
 
-> **【r90 当前指针】** **idx18 第九轮：sizeOL 是三次 Hermite，不是折线**（详见 `pipeline-cutover.md §14.56` + `ROADMAP §8.r90`）。
+> **【r91 当前指针】** **idx18 第十轮：发射进位口径 floor vs ceil**（详见 `pipeline-cutover.md §14.57` + `ROADMAP §8.r91`）。
+> ① 先排掉最平凡解释：新探针 `[MAIN]` 证 `startDelay=0`、`rate=25 Constant`、`duration=2`、`loop`、`prewarm=False`。
+> ② 实测粒子数 Unity 1/4/14/19/24（t=0.04/0.2/0.6/0.8/1.0），我方 ceil 口径 1/5/15/20/25；
+> t=0.82 Unity 20 片、年龄 0.02…0.78 ⇒ 最老一片出生于 0.04，相位整整晚一个 1/rate（不是边界抖动）。
+> ③ 根因：`ParticleSystem.emit()` 用 `Math.ceil(waitEmiting)`，累加过 0 就生；Unity 是累加到 1 才生。
+> 改 floor 后我方 **0/4/14/19/24**，与 Unity 逐点一致。回退 `?legacyEmitCeil=1`；另有 `?subSteps=<1..8>` 实验开关。
+> ④ 全幅 t=1.6 A/B：Unity `.0287/.0097/.0277/.3167/.187`，r88 口径 `.0298/.0121/.0302/.3276/.196`，
+> r90+r91 `.0283/.0106/.0302/.2780/.196` ⇒ meanLum/bright60 更近，cover 不变，maskMean 变差（如实登记）。
+> **下一轮入口**：单层外圈衰减过陡（r=60 处 Unity 峰值 48 / 我方 20，Unity 延伸到 r≈100 我方 85 就断），
+> 且与 r89 的「中半径偏高」方向相反 ⇒ 查遮罩/软边形状，不是整体增益。
+> **【r90 历史指针】** **idx18 第九轮：sizeOL 是三次 Hermite，不是折线**（详见 `pipeline-cutover.md §14.56` + `ROADMAP §8.r90`）。
 > ① Unity 新探针 `[SIZEOL]` 用 `Evaluate` 直接给 21 点真值；`[PARTS]` 补 `st/sl/rl`。
 > 键是 `(0,0.579544,outT=0)`、`(1,1,inT=1)`，按 Hermite 展开 `0.159t³+0.2615t²+0.5795`，
 > t=0.5→0.6648、t=0.75→0.7937，**与 Unity 21 点逐点相同** ⇒ 切线一直在 dump 里，是我方丢了。

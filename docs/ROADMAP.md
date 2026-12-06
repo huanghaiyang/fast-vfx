@@ -2332,3 +2332,51 @@ t=0.8 给 0.916（真值 0.844）。尺寸越大越靠右尾，所以表现为�
 ### 8.r90.6 门禁
 
 `vue-tsc` 0；`qa-trace` rows 1905 / diffs 0；`vite build` ✓ 52.60s `index-C9kkQz9g.js` 1,517.09 kB（gzip 424.52 kB）。
+
+## 8.r91 发射进位口径：Unity 是 floor，quarks 是 ceil
+
+### 8.r91.1 先把最平凡的解释排掉：Unity 没有 startDelay
+
+新探针 `[MAIN]`（`QuadProbe.cs`）：`duration=2 loop=True prewarm=False simSpeed=1 sdMode=Constant sd=0 sdMin=0 sdMax=0 rateMode=Constant rate=25`。
+⇒ 不存在「起始延迟」这个解释，差异只能来自发射累加的进位口径。
+
+### 8.r91.2 粒子数实测：Unity 的出生时刻落在 1/rate 的整数倍上
+
+| t | 0.04 | 0.2 | 0.6 | 0.8 | 1.0 |
+|---|---|---|---|---|---|
+| Unity | 1 | 4 | 14 | 19 | 24 |
+| 我方 r90（ceil） | 1 | 5 | 15 | 20 | 25 |
+| 我方 r91（floor） | 0 | **4** | **14** | **19** | **24** |
+
+t=0.82 是决定性的一刀：Unity 20 片、年龄 0.02…0.78 ⇒ 最老一片出生于 **0.04**（不是 0），
+且 `st` 列表与 t=0.8 完全相同 ⇒ 不是边界采样抖动，是相位整整晚一个间隔。
+先用 `?subSteps=4`（1/120 重放）排除「量化」解释：粒子数仍是 5/15/20/25 ⇒ 与步长无关。
+
+### 8.r91.3 根因与修法
+
+`ParticleSystem.emit()` 里 `Math.ceil(emissionState.waitEmiting)`：累加值一过 0 就在第一个 tick 生一片。
+Unity 是「累加到 1 才生」（等价 floor）。改成 floor，新增 `emitUseCeil` 字段由 bridge 按
+`?legacyEmitCeil=1` 置位；同时把 `?subSteps=<1..8>` 的重放细分保留为实验开关（默认 1 = 1/30）。
+
+### 8.r91.4 A/B：全幅 t=1.6（1024²，同机位同 seed）
+
+| | meanLum | bright60 | cover | maskMean | bboxW |
+|---|---|---|---|---|---|
+| Unity 真值 | .0287 | .0097 | .0277 | .3167 | .187 |
+| 我方 r88 口径（legacy×2） | .0298 | .0121 | .0302 | .3276 | .196 |
+| 我方 r90+r91 | .0283 | .0106 | .0302 | .2780 | .196 |
+
+meanLum / bright60 都更靠 Unity，cover 不变，**maskMean 从 .328 掉到 .278（离真值更远）**，如实登记。
+单层 idx18 t=0.8 同步变化：cover .0083→.0080、maskMean .6062→.5739（Unity .0091 / .6055），
+即单层从「略小」进一步偏小 12%。这是「少一片」的直接代价，但片数已与 Unity 逐点一致，不能再靠多生一片凑面积。
+
+### 8.r91.5 残余
+
+单层径向剖面（黑底，r=30/40/50/60/80）：Unity 峰值 245/143/80/48/20，我方 231/161/62/20/13，
+且 Unity 一直延伸到 r≈100 而我方 85 就断 ⇒ **外圈衰减过陡**，不是尺寸问题（尺寸已对齐 Hermite）。
+这条与 r89 记的「中半径 alpha 偏高」方向相反：r=40 我方高 13%，r≥60 我方低 3~4 倍。
+说明问题在遮罩/软边的形状而不是整体增益。
+
+### 8.r91.6 门禁
+
+`vue-tsc` 0；`qa-trace` rows 1905 / diffs 0；`vite build` 见提交说明。

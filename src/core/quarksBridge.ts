@@ -161,6 +161,17 @@ const LEGACY_LINEAR_CURVE =
   /[?&]legacyLinearCurve=1\b/.test((globalThis as any).location.search || '')
 
 /**
+ * 回归线对照开关：`?legacyEmitCeil=1` 恢复上游 quarks 的 `Math.ceil(waitEmiting)` 进位口径。
+ * 起因（r91）：Unity 的 rate-over-time 是累加到 1 才生（floor）。idx18 t=0.8 实证 Unity 19 片
+ * （年龄 0.04…0.76，startDelay=0、rate=25 Constant），我方 ceil 口径在第一个 tick 就生一片 ⇒ 20 片
+ * （0.04…0.80），每帧恒多一片且最老一片年龄偏大一个 1/rate。
+ */
+const LEGACY_EMIT_CEIL =
+  typeof globalThis !== 'undefined' &&
+  typeof (globalThis as any).location !== 'undefined' &&
+  /[?&]legacyEmitCeil=1\b/.test((globalThis as any).location.search || '')
+
+/**
  * 回归线对照开关：`?legacyTrailShape=1` 关掉 Unity TrailModule 的逐点语义
  * （widthOverTrail / colorOverTrail / sizeAffectsWidth / inheritParticleColor），
  * 退回「宽度=粒子尺寸、颜色=粒子色」的旧行为。只用于 A/B 抓帧，不进入 RNG 流。
@@ -2343,6 +2354,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     softNearFade: 0,
     softFarFade: softFade > 0 ? softFade : 1
   })
+  // r91：rate-over-time 进位口径对齐 Unity（累加到 1 才生 = floor；上游 quarks 是 ceil，
+  // 会在第一个 tick 就生一片 ⇒ 每个采样时刻恒多一片）。`?legacyEmitCeil=1` 回退。
+  ;(system as any).emitUseCeil = LEGACY_EMIT_CEIL
   // restart/seek 重放时把该系统的流重置回初始位置，保证同一帧两次 seek 序列一致。
   // r68 · #6 space=World/Local：把 emitter 挂给所有 behavior，space=0(Local) 时可拿世界四元数把
   // 局部速度/力向量转到世界轴（p.velocity 是世界坐标，Unity Local 空间速度是发射器局部轴方向）。

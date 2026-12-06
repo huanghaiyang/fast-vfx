@@ -286,6 +286,13 @@ const DEFAULT_GEOMETRY = new PlaneGeometry(1, 1, 1, 1);
  */
 export class ParticleSystem implements IParticleSystem {
     /**
+     * r91：rate-over-time 的累加进位口径。false（默认）= floor，与 Unity 一致（累加到 1 才生）；
+     * true = 上游 quarks 的 ceil（累加值一过 0 就在第一个 tick 生）。由 quarksBridge 按
+     * `?legacyEmitCeil=1` 置位，仅用于 A/B 回退。
+     */
+    emitUseCeil = false;
+
+    /**
      * whether the ParticleSystem should be automatically disposed when it finishes emitting particles.
      *
      * @type {boolean}
@@ -1182,7 +1189,11 @@ export class ParticleSystem implements IParticleSystem {
         this.normalMatrix.getNormalMatrix(emitterMatrix);
 
         // spawn
-        const totalSpawn = Math.ceil(emissionState.waitEmiting);
+        // r91：Unity 的 rate-over-time 是「累加到 1 才生」（等价 floor）；quarks 原本用 ceil，
+        // 累加值一过 0 就在第一个 tick 生一片，导致每个效应对应时刻恒多一片、且最老一片年龄偏大一个间隔。
+        // 实测 idx18 t=0.8：Unity 19 片（年龄 0.04…0.76），我方 ceil 时 20 片（0.04…0.80）。
+        // `?legacyEmitCeil=1` 回退旧口径。
+        const totalSpawn = this.emitUseCeil ? Math.ceil(emissionState.waitEmiting) : Math.floor(emissionState.waitEmiting);
         this.spawn(totalSpawn, emissionState, emitterMatrix);
         emissionState.waitEmiting -= totalSpawn;
 

@@ -45,7 +45,13 @@ export const S = reactive({
   exactSeek: !(
     typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('seek') === 'legacy'
-  )
+  ),
+  /** 重放细分倍数（r91）：?subSteps=4 ⇒ 1/120。仅用于 A/B 实验，默认 1（1/30） */
+  subSteps: (() => {
+    if (typeof location === 'undefined') return 1
+    const v = Number(new URLSearchParams(location.search).get('subSteps'))
+    return Number.isFinite(v) && v >= 1 ? v : 1
+  })()
 })
 
 /** 当前进行中的 preset 载入控制器：新载入发起时取消上一次未完成的请求/解码 */

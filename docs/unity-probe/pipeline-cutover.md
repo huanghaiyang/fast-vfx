@@ -4262,3 +4262,24 @@ Unity `.0056/.0070/.0091/.6055/1.0/.116/.113` vs 我方 `.0051/.0067/.0083/.6062
 （面积 1.22× 偏大 → 0.91× 略小，maskMean 1.000）。
 残余两条：① 20 片 vs 19 片（我方 t=0 多生一片，Unity 首个 interval 后才生；动 emitter 需单独立 ID）；
 ② mean size 1.100 系 `st` 采样差（[4,7] 理论均值 5.5，Unity 实测 5.255），不造系数补。
+
+### 14.57 发射进位口径：Unity floor / quarks ceil
+
+**1. `[MAIN]` 探针**（`QuadProbe.cs` 新增）：`duration=2 loop=True prewarm=False simSpeed=1 sdMode=Constant sd=0
+sdMin=0 sdMax=0 rateMode=Constant rate=25` ⇒ 排除 `startDelay` 解释。
+
+**2. 粒子数实测**（`-vfxSoloIndex 18`，同 cam/target/fov）：
+Unity `t=0.04/0.2/0.6/0.8/1.0` → `1/4/14/19/24`；我方 ceil 口径 → `1/5/15/20/25`；改 floor 后 → `0/4/14/19/24`。
+t=0.82 关键样本：Unity 20 片、年龄 0.02…0.78、`st` 列表与 t=0.8 逐项相同 ⇒ 最老一片出生于 0.04，
+即出生时刻是 `k/rate`，相位比我们晚一个间隔。`?subSteps=4`（1/120）不改变粒子数 ⇒ 与重放步长无关。
+
+**3. 改法**：`ParticleSystem.emit()` 的 `Math.ceil(emissionState.waitEmiting)` → floor，
+新增 `emitUseCeil`（默认 false），bridge 按 `?legacyEmitCeil=1` 置位。另保留 `?subSteps=<1..8>` 实验开关
+（`store.subSteps` → `seekQuarks` 的 `step = 1/(30·sub)`）。
+
+**4. 代价**：单层 idx18 t=0.8 cover .0083→.0080、maskMean .6062→.5739（Unity .0091/.6055）；
+全幅 t=1.6 meanLum .0298→.0283（Unity .0287）、bright60 .0121→.0106（Unity .0097）、maskMean .3276→.2780（Unity .3167）。
+片数逐点对齐优先，maskMean 变差如实登记。
+
+**5. 新残余**：单层径向峰值 r=30/40/50/60/80 → Unity `245/143/80/48/20`（延伸到 r≈100），
+我方 `231/161/62/20/13`（85 就断）⇒ 外圈衰减过陡，指向遮罩/软边形状而非整体增益。

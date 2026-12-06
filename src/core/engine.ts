@@ -68,6 +68,13 @@ export interface EngineState {
    * false = 旧的 1/30 粗步进口径。`?seek=legacy` 回退，仅用于 A/B 对照。
    */
   exactSeek?: boolean
+  /**
+   * 重放细分倍数（r91）：seekQuarks 的步长 = 1/(30·subSteps)，默认 1（即 1/30）。
+   * `?subSteps=4` ⇒ 1/120。用途：Unity 的粒子出生时刻落在 1/rate 的整数倍上，
+   * 我方 1/30 的粗步进会把出生时刻量化掉一个 tick，t=0.8 因此多出一片（20 vs 19）。
+   * 仅用于 A/B 实验，不进 RNG 流。
+   */
+  subSteps?: number
 }
 
 export interface EngineCallbacks {
@@ -899,7 +906,10 @@ export class FXEngine {
     if (!any) return
     // r76：落点帧按「精确时间点」对齐（?seek=legacy 回退到旧的粗步进口径做 A/B）
     const exact = this.state.exactSeek !== false
-    const step = 1 / 30
+    // r91：重放步长可细分（默认 1/30）。Unity 的出生时刻是 1/rate 的整数倍，
+    // 1/30 会把它量化掉一个 tick；?subSteps=4 ⇒ 1/120。
+    const sub = Math.min(8, Math.max(1, Math.round(Number(this.state.subSteps) || 1)))
+    const step = 1 / (30 * sub)
     let t = 0
     while (t < time - 1e-6) {
       let d = Math.min(step, time - t)
