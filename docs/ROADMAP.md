@@ -2508,3 +2508,27 @@ r96.3 t=0.8 复核（19 片）：seed 7/42/2026 得 cover `.0071/.0088/.0090`（
 r96.4 方法论落库（新增纪律）：**单帧 A/B 不许用单 seed 定语义**。判定顺序改为 ① 先用 3–4 个 seed 取均值与极差；② Unity 真值落在带内 ⇒ 判噪声、不修；③ 落在带外且方向一致 ⇒ 才算缺口。此前 r82–r95 有一部分「逐帧差」需要按这条重新读，尤其只有个位数粒子的帧。
 r96.5 P2-8 现状：t=0.2 段**结案（噪声）**；剩余实体项只有 idx4 `FuzzAdd_Soft` 的超量（cover 0.0983 vs Unity 0.012–0.015）与 idx18 全幅 over-density，二者仍 🟡、仍阻塞 P2-7 的 `spriteSizeCal=1.0`。
 r96.6 工具备注：`tools/qa-layer-shot.mjs` 的 `--seed` 是这条纪律的执行入口；本轮机位/参数不变，只是把 seed 当变量扫。
+
+## 8.r97 idx4 `FuzzAdd_Soft` 首次 solo 真值：粒子/尺寸/颜色全对齐，差在「核心像素被推到纯白」
+
+r97.1 开工前把口径固定：Unity 用 `QuadProbe.Run -vfxSoloIndex 4 -vfxTime 0.3`（新增 `[MATF]` 段：运行时材质全部 float/color/vector + blend 因子 + 关键字 + pass 列表），加 `VFXBatchRenderer.RenderAll -vfxSoloIndex 4 -vfxTimes "0.3" -vfxBg "0,0,0"`；我方用 `qa-layer-shot --batch 5` + 新建 `.qa-p29\qa-batches.mjs`（逐 batch 实例数/尺寸三元组/位置）。
+r97.2 三条「已对齐」硬事实（不是推测）：
+  ① 粒子数：Unity `particles=1`，我方 `total=1`（batch 5，其余 15 个 batch 全空），位置同为 `(0,0,10.64)`（= `worldPos` 真值）。
+  ② 尺寸：Unity `size3D=True startXY=(8,20.34) curSize=8 quadEdge=(20.342,8) boundsSize=(4.116,6.86,20.342)`；我方实例 `size=[8, 20.34, 1]` —— 三元组逐位相同，尺寸链没丢。
+  ③ 颜色：Unity CO 梯度 `(0.191661,0.333605,0.688679)` + alpha 键 `(0,0)(0.303,1)(0.815,1)(1,0)`；我方实例 `col=[0.192,0.334,0.689,0.495]`，`0.495 = 0.15/0.303` 正好是 `age/lifetime=0.3/2` 落在首段线性插值上的值 —— 曲线与消费都对。
+r97.3 差距（同帧像素级）：
+| 指标 | Unity | 我方 | 倍率 |
+|---|---|---|---|
+| cover | .0169 | .0074 | 2.3× |
+| maskMean | .2740 | .0749 | 3.7× |
+| peak | 1.0000 | .1622 | 6.2× |
+| bboxW×H | .145×.149 | .093×.104 | 1.5× |
+| meanLum | .0048 | .0008 | 6.0× |
+r97.4 决定性像素证据：取各自最亮像素——Unity `(457,465)=(255,255,255)` 纯白，5×5 均值 `(249,255,255)`；我方 `(471,491)=(24,42,86)`，而 `0.192×126 / 0.334×127 / 0.689×124` 完全等于 `color × α(=0.495) × 255`。**我方是严格的「线性色×α」，Unity 在核心处被推到了 1.0 并削顶**，所以这不是「颜色偏了/alpha 偏了」，而是 Unity 侧多了一步把核心抬到 HDR 白。
+r97.5 本轮排除的四条（都做了实测，不是想当然）：
+  ① 多 pass 叠加：材质 `passCount=5`，但 `P0:Pass=True / P1:DepthOnly=False / P2:ShadowCaster=False / P3:SceneSelectionPass=True / P4:ScenePickingPass=True` ⇒ 只有 1 个颜色 pass，不存在 5× 叠加。
+  ② soft fade：`_USESOFTALPHA=1 _SoftFadeFactor=1`，但本场景无遮挡几何、fade 恒 1（§14.7 已有定论）；且 `?softOff=1` 渲染逐项零变化。
+  ③ alpha override / blend 误判：`_USEALPHAOVERRIDE=0`，`?noAlphaOv=1` 零变化；材质 `_SrcBlend=5 _DstBlend=1`（SrcAlpha/One 加色）与我方一致，`?blendOne=1` 零变化。
+  ④ 用户色带（USERAMP）：`_USERAMP=0`，`_WhiteColor=(1,0.895,0)` `_MidColor=(1,0.445,0)` `_LastColor=(1,0,0)` 全部休眠，不参与。
+r97.6 仍未闭合的一点：把 `(0.192,0.334,0.689)` 抬到 `(1,1,1)` 需要 ≈5.2× 的通道倍率，材质浮点里没有任何 `_Brightness` 类字段（`[MATF]` 全量 60+ 项已打印，无亮度项）。因此只剩「ShaderGraph 内部（`UberFXSG.shadergraph`）对加色路径做了 HDR 化/白化」这一个未排除项，下一步直接从该 shadergraph 抽生成 HLSL，而不是再猜系数（§9.3）。
+r97.7 顺带更正一处旧口径：`[PXEDGE]` 第二分量与四角实际边长不自洽（四角给出 20.34 / 8.0，pxEdge 给 61.94 / 121.79，121.79 反推 40 单位），说明该段测的是包围盒投影而非第二条边；本轮所有「尺寸」判定一律以 `[QUAD] c0..c3` 为准，pxEdge 只用于横向量。
