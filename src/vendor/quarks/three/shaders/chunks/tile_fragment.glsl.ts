@@ -1,4 +1,16 @@
 export default /* glsl */ `
+    // r87：真单片隔离。此处的 diffuseColor.a 仍是 vColor.a（逐粒子的 Color Over Lifetime alpha），
+    // idx18 t=0.8 的 20 片 alpha 单调铺开在 0.159~0.615，所以 alphaGate=0.61 能只留下
+    // alpha 最大的那一片 —— 这是 r85 的 maxParts / --inst 都做不到的（前者按系统内 index
+    // 清零、后者挡不住同一 batch 的多次 draw）。
+    #ifdef UBERFX_ALPHA_GATE
+        if ( diffuseColor.a < uAlphaGate ) discard;
+    #endif
+    // r87：?alphaPow=<p> —— 只改粒子 alpha 的分布形状（不改遮罩、不改色相），
+    // 用来判断「白核 + 蓝尾」的落差是不是逐粒子 alpha 曲线太线性造成的。
+    #ifdef UBERFX_ALPHA_POW
+        diffuseColor.a = pow( max( diffuseColor.a, 0.0 ), uAlphaPow );
+    #endif
     // 主体贴图：Unity 材质里 _MainTex 为空时等价于白色（不是黑色），
     // 所以这里先给白色，只有真的挂了贴图才采样。
     vec4 texelColor = vec4( 1.0 );

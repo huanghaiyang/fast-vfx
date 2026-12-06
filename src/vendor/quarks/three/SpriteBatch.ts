@@ -126,6 +126,18 @@ export class SpriteBatch extends BaseSpriteBatch {
             if (/(?:^|[?&])dbgTileIdx=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_TILE_IDX'] = ''
             // r86：?linVertCol=1 把粒子顶点色按 sRGB→linear 解码（Unity 侧传进来的是线性量）
             if (/(?:^|[?&])linVertCol=1(?:[&#]|$)/.test(location.search)) defines['UBERFX_LINVERTCOL'] = ''
+            // r87：?alphaGate=<f> 只保留 vColor.a >= f 的片 → 真单片（idx18 t=0.8 用 0.61）
+            const mag = /(?:^|[?&])alphaGate=([0-9.]+)(?:[&#]|$)/.exec(location.search)
+            if (mag) {
+                defines['UBERFX_ALPHA_GATE'] = ''
+                uniforms['uAlphaGate'] = new Uniform(parseFloat(mag[1]))
+            }
+            // r87：?alphaPow=<p> 只改粒子 alpha 的分布形状
+            const apw = /(?:^|[?&])alphaPow=([0-9.]+)(?:[&#]|$)/.exec(location.search)
+            if (apw) {
+                defines['UBERFX_ALPHA_POW'] = ''
+                uniforms['uAlphaPow'] = new Uniform(parseFloat(apw[1]))
+            }
         }
 
         // Unity 的 SrcAlpha+One：three 侧退化成 One+One，必须在片元里把 rgb 预乘 alpha，

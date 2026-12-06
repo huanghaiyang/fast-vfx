@@ -86,6 +86,14 @@ uniform float uDbgConst;
 #ifdef DEBUG_AO_CELL
 uniform float uDbgAoCell;
 #endif
+#ifdef UBERFX_ALPHA_GATE
+// r87：真单片隔离阈值（比 vColor.a，闸门在 tile_fragment 最前面）。
+uniform float uAlphaGate;
+#endif
+#ifdef UBERFX_ALPHA_POW
+// r87：粒子 alpha 形状探针。
+uniform float uAlphaPow;
+#endif
 #ifdef UBERFX_DETAIL
 // Unity HLSL L914-953：_DetailMultiplyChannel / _DetailAdditiveChannel 作用于主体 RGB。
 // 采样与扰动/侵蚀共用同一张 _DetailNoise，UV = (uv0 + pan·t) × ST + OF。

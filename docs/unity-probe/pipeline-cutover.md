@@ -4137,3 +4137,40 @@ vs Unity (53,62,90)。⇒ Unity 片元输出必然是预乘色，`(1,10)→Norma
 
 **7. 改动 / 门禁**：新增 `?linVertCol=1`、`?blendOne=1` 两个归因开关（默认关，产品路径逐字节不变）；
 新增 `.qa-p28/qa-inst-color.mjs`、`.qa-p28/qa-blend-check.mjs`；`vue-tsc` 0、`qa-trace` diffs 0、`vite build` ✓ 46.04s（1,513.09 kB）。
+
+### 14.53 r87：真单片隔离 / Unity 逐粒子真值 / r86.4 混合结论翻转
+
+**1. `?alphaGate=<f>`（新手段）**：`tile_fragment` 开头 `if ( diffuseColor.a < uAlphaGate ) discard;`
+（位置在 `diffuseColor = vColor` 之后、DEBUG_AOTEX / DEBUG_CONST / LINVERTCOL 等分支之前）。
+`?alphaGate=0.61&dbgUv=1` 单 batch 15 只剩 11 208 px、一个连通块、bbox `500..628 × 421..539`
+⇒ **第一次拿到真单片**（`?maxParts` 按系统 index 清零、`--inst` 挡不住多 draw，`?dbgAlpha/?dbgUv` 也不废这条闸门）。
+
+**2. 单片遮罩几何（r86.5 的入口）**：`?alphaGate=0.61&dbgAoTex=1&dbgAoCell=18`，按 bbox 半对角归一
+253/233/187/124/60/23（r=0,0.2,0.4,0.6,0.8,1.0），px 8 158；加 `?aoMips=1` 为 253/232/191/127/64/23，px 8 197。
+遮罩只覆盖 quad 的 0.80（bbox 117×110 vs 边长 131.8 px = size 3.765×35）。
+⇒ **mip 第四次零贡献，且首次在真单片尺度**；r85「mip 把 2 585 px 碎片变 13 797 px 烟团」定性为多片叠加假象。
+
+**3. Unity 逐粒子真值**（`QuadProbe.cs` 的 `[PARTS]` 新增 `p.GetCurrentColor(ps)`）：
+n=**19**；色恒 **(61,72,113)**；alpha **42→153 每片 +7**（0.165→0.600）；size 2.631~4.491；全 `w=(0,0,-1.01)`；
+`[QUAD] quadEdge=(4.491,4.491)` = 最大 size ⇒ **贴片边长 1:1 = size**，`SPRITE_SIZE_CAL=1.0` 正确。
+
+**4. 混合结论翻转**：Unity 单层中心 (255,255,255)（r≤0.2 恒 255），源色 (61,72,113)
+⇒ **NormalBlending 不可能超过源色 113**，所以 `_SrcBlend=1` 是真 One + 非预乘直色。
+我方 `?blendOne=1&linVertCol=1`：中心削顶成白（方向正确），但 r=0.5~0.7 分别为 (204,235,255)/(84,113,224)/(66,84,195)，
+Unity 为 (14,20,48)/(8,11,26)/(7,8,18) ⇒ 尾巴亮 10~25 倍。**r86 用「平均亮度过曝」否决 One 是错的**：
+那是「混合模式 + 遮罩太胖」两个因子叠加的结果，不是 One 本身的问题。
+
+**5. 证伪①：统一放大尺寸**。`?spriteSizeCal=1.35`（+lin）单层 px 23 136 / R 133 / 能量 ≈ 1.50 M，
+对应 Unity 26 776 / 131 / 1.43 M —— 单层几乎全中；但全幅 cover `.0384/.0400/.0505`（Unity `.0211/.0218/.0277`）、
+bright60 2.2 倍、bboxW `.220/.223/.251`（Unity `.162/.165/.187`）⇒ **外延缺口不是尺寸标定错**，退回 1.0。
+
+**6. 证伪②：压 alpha 曲线**。`?alphaPow=1.5/2.5/4` 核心 (221,240,254)→(199,217,229)→(119,129,138)，
+只有变暗变小，从不产生白核 ⇒ 否决（且 8.r87.3 已证逐粒子 alpha 分布本身正确）。
+
+**7. 新残余目标**：源格 cell18 自身剖面 215/170/101/50/35（r=0.3~0.7）vs 我方单片渲染 228/187/155/124/93
+⇒ 遮罩被**沿半径拉宽 ≈1.35 倍**（我方 r=0.5 的值等于源 r≈0.43）。
+下游唯一未排除项：`vUv` 是 tileTransform 裁过的 uv，若裁切是「格内 0.74 子区域」，遮罩正好放大 1/0.74。
+
+**8. 改动 / 门禁**：新增 `?alphaGate=<f>`、`?alphaPow=<p>`（默认关）；`QuadProbe.cs` 加 `GetCurrentColor`；
+`vue-tsc` 0、`qa-trace` diffs 0、`vite build` ✓。坑：GLSL 注释里写反引号 → TS1005（本轮再犯）；
+页面报错时 `qa-layer-shot` 存的是浏览器截图（1202×1126），抓帧先看尺寸。
