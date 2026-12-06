@@ -26,14 +26,18 @@ const pick = (name) => {
 const camArg = pick('--cam')
 const targetArg = pick('--target')
 const fovArg = pick('--fov')
-const optTokens = new Set(['--seed', '--cam', '--target', '--fov'])
+const optTokens = new Set(['--seed', '--cam', '--target', '--fov', '--camNoMirror'])
 const argv = []
 for (let i = 2; i < process.argv.length; i++) {
-  if (optTokens.has(process.argv[i])) { i++; continue }
+  if (optTokens.has(process.argv[i])) { if (process.argv[i] !== '--camNoMirror') i++; continue }
   argv.push(process.argv[i])
 }
+// r89：--cam/--target 是 Unity 空间（左手系）机位，three.js 侧必须做 x 镜像，
+// 否则整幅画面水平镜像、质心偏 100+ px（r82 起挂着的横向质心偏移真因）。
+const camMirror = !process.argv.includes('--camNoMirror')
+const mxv = (arr) => (arr ? arr.map((v, i) => (camMirror && i === 0 ? -v : v)) : null)
 const camOverride = camArg || targetArg || fovArg
-  ? { cam: camArg ? camArg.split(',').map(Number) : null, target: targetArg ? targetArg.split(',').map(Number) : null, fov: fovArg ? Number(fovArg) : null }
+  ? { cam: mxv(camArg ? camArg.split(',').map(Number) : null), target: mxv(targetArg ? targetArg.split(',').map(Number) : null), fov: fovArg ? Number(fovArg) : null }
   : null
 const appendSeed = (u) => (/[?&]seed=/.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}seed=${encodeURIComponent(seed)}`)
 const url = appendSeed(argv[0] || 'http://127.0.0.1:5273/')

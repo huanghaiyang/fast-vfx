@@ -367,8 +367,15 @@ export class FXEngine {
   /* ------------------------------ 场景同步 ------------------------------ */
   sync() {
     const doc = this.state.doc
-    this.scene.background = new THREE.Color(doc.bg)
-    this.renderer.setClearColor(new THREE.Color(doc.bg), 1)
+    // r89 诊断：?bg=000000 / ?bg=ffffff 覆写清屏色。用途是「双背景解方程」——
+    // Normal/One 合成都满足 out = src + bg*(1-a)，渲两遍（黑底/白底）即可反解逐像素
+    // 的 src 与 a，用来和 Unity 侧同样渲两遍的读数对比（见 ROADMAP §8.r89）。
+    const bgOverride = new URLSearchParams(location.search).get('bg')
+    const bgColor = bgOverride
+      ? new THREE.Color('#' + bgOverride.replace(/^#/, '').padStart(6, '0'))
+      : new THREE.Color(doc.bg)
+    this.scene.background = bgColor
+    this.renderer.setClearColor(bgColor, 1)
     this.grid.visible = doc.grid
     this.bloomPass.strength = doc.bloomStrength
     // preset 模式下 bloom 强制关（探针真值：参考帧无 Bloom）；普通路径按 doc.bloom

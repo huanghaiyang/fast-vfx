@@ -2204,3 +2204,77 @@ r87 把「单片遮罩太胖」当成了残余目标。本轮先证伪它，再�
 - 门禁：`vue-tsc` 0；`qa-trace` rows 1905 / diffs 0；`vite build` ✓ 50.77s `index-4FNHea4C.js` 1,516.57 kB。
 - 坑（**三次复现**）：GLSL 模板字符串注释里写反引号 → `TS1005: ';' expected`。本轮又在注释里写了
   ``lo <= a <= hi`` 的反引号版本，`vue-tsc` 立刻红。
+
+## 8.r89 双背景解方程 + 相机手性：把「白盘」和「质心偏 102 px」同时打掉
+
+### 8.r89.1 先证伪上一轮的猜测：Unity 的 uv0.z 就是 8.039
+
+r88 末尾写了「增益可能不该无条件乘在 rgb 上」。本轮直接用 Unity 自己的调试材质
+（`Assets/Debug/UvProbe.shader`，数值走 A 通道避开 linear→sRGB 弯折）读真值：
+
+```
+Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef ^
+  -executeMethod VFXBatchRenderer.RenderAll -vfxOnly Holy_Trail -vfxSoloIndex 18 -vfxTime 0.8 ^
+  -vfxCam "9.0909,5.4545,32.8277" -vfxTarget "0,0,4.04" -vfxFov 46 -vfxRes 1024 ^
+  -vfxUvProbe 1 -vfxUvCh 1 -vfxUvScale 0.1 -vfxOut .qa-p28\r89-uvz -logFile $env:TEMP\r89\uvz.log
+```
+
+`_ProbeCh=1` 是 uv0.z，`_ProbeScale=0.1` ⇒ A/25.5 即原值。整片恒 **A=205 ⇒ uv0.z = 8.039**，
+与我方 custom1.x = 8.03 一致。**×9.03 是 Unity 真在做的事，我方这条乘子不是 bug。**
+（注意 `_vfxUvScale` 必须 < 1/9，默认 0.25 会把 8.03 截成 255 读不出来。）
+
+### 8.r89.2 双背景解方程：直接量出逐像素 src 与 alpha
+
+Normal/One 合成都满足 `out = src + bg·(1−a)` 的线性形式，于是同一层渲两遍
+（黑底 / 白底）就能反解。为此加了两个开关：Unity 侧 `-vfxBg "r,g,b"`，我方 `?bg=RRGGBB`。
+
+判据先验：若混合是 `_SrcBlend=One`，则 `out0` 就是 src 本身（不再乘 a）；
+若按 Normal 解读则会出现 src>1 的像素。实测 **ONE 解释下 src>1 的像素 0 个、NORMAL 解释下 370 个**
+⇒ Unity 是 One + 非预乘，`out0` 直接读作 src。
+
+径向剖面（黑底帧，t=0.8，距亮度质心 r px；Unity idx18 solo vs 我方 batch15）：
+
+| r | Unity a | Unity src (R,G,B) | 我方 a | 我方 src (R,G,B) |
+|---|---|---|---|---|
+| 0 | 1.004 | 0.740, 0.951, 1.000 | 0.999 | 0.712, 0.865, 0.998 |
+| 20 | 0.982 | 0.705, 0.915, 0.978 | 0.984 | 0.720, 0.859, 0.980 |
+| 40 | 0.449 | 0.280, 0.377, 0.415 | 0.586 | 0.424, 0.490, 0.559 |
+| 60 | 0.013 | 0.004, 0.005, 0.006 | 0.032 | 0.023, 0.025, 0.026 |
+
+**核心 src 双方都 ≈(0.72,0.87,1.00)，不是纯白** —— 颜色链在片元里是对的。
+r88 的「平白盘」是**比较口径**造成的错觉（镜像 + 两边背景色不同），不是颜色链错。
+
+### 8.r89.3 横向质心 102 px 的真因：相机手性没镜像（r82 起的悬案结案）
+
+`QuadProbe` 的 `[PARTS]` 显示 Unity 的 19 片**全部重合在 (0,0,-1.01)**；我方实例流的
+`off` 也是 19~20 片全 `(0,0,-1.01)`。几何一致、机位参数一致，但：
+
+- Unity 投影到 x = **458.0**，y = 481.6
+- 我方投影到 x = **562.0**，y = 481.6
+
+Y 一致、X 镜像 ⇒ Unity 是左手系，同一组 `(x,y,z)` 在 three.js 里渲出来是水平镜像的。
+验证：把 cam x 取反（`--cam "-9.0909,..."`）⇒ 我方质心 **458.2 / 481.6**，与 Unity 差 0.2 px。
+全幅也一致：t=1.6 我方 525.4 vs Unity 496.4，镜像预测 498.6。
+
+修法：`tools/qa-layer-shot.mjs` 与 `tools/qa-solo-grid.mjs` 对 `--cam/--target` 的 x 取反
+（`--camNoMirror` 可复现旧口径）。**这意味着 r82–r88 的所有单层/全幅 A/B 都是镜像着比的**；
+cover / meanLum / peak 这类镜像不变指标不受影响，但凡涉及左右不对称或质心的结论都要按镜像重读。
+
+### 8.r89.4 修正镜像后的同口径指标（都换黑底，Unity solo 帧04 vs 我方 batch15）
+
+| | meanLum | bright60 | cover | maskMean | peak | bboxW | bboxH |
+|---|---|---|---|---|---|---|---|
+| Unity | .0056 | .0070 | .0091 | .6055 | 1.000 | .116 | .113 |
+| 我方 | .0067 | .0088 | .0111 | .5933 | .977 | .131 | .128 |
+
+差距缩到 **cover 1.22× / bbox 1.13× / meanLum 1.20×**，maskMean 反而略低（.593 vs .606）。
+残余是三件事，按代价排序：① 中半径 alpha 偏高（r=40 处 .586 vs .449，+30%）；
+② G 通道偏低 9%（.865 vs .951）；③ 我方 20 片 vs Unity 19 片（多一片，未查）。
+
+### 8.r89.5 门禁与环境坑
+
+- 门禁：`vue-tsc` 0；`qa-trace` rows 1905 / diffs 0；`vite build` ✓ 48.41s `index-DifEGEam.js` 1,516.66 kB。
+- Tuanjie 批渲跑完**不退出**，会留进程占 `Temp\TuanjieLockfile`，下一次批渲直接
+  「another Tuanjie instance is running」静默退出（exit 0、0 字节 log）。流程必须是：
+  跑 → 轮询产物 → `Stop-Process` → 删 lockfile。
+- `BatchRenderVFX.cs` 加 `-vfxBg` 时忘了 `using System.Globalization;`，报 `CS0103`（`NumberStyles/CultureInfo`）。

@@ -24,10 +24,10 @@ const seed = pick('--seed') || '1234'
 const batchArg = pick('--batch')
 const instArg = pick('--inst')
 const listOnly = has('--list')
-const optTokens = new Set(['--cam', '--target', '--fov', '--seed', '--batch', '--list', '--inst'])
+const optTokens = new Set(['--cam', '--target', '--fov', '--seed', '--batch', '--list', '--inst', '--camNoMirror'])
 const argv = []
 for (let i = 2; i < process.argv.length; i++) {
-  if (optTokens.has(process.argv[i])) { if (process.argv[i] !== '--list') i++; continue }
+  if (optTokens.has(process.argv[i])) { if (process.argv[i] !== '--list' && process.argv[i] !== '--camNoMirror') i++; continue }
   argv.push(process.argv[i])
 }
 const url0 = argv[0] || 'http://127.0.0.1:5273/'
@@ -107,11 +107,18 @@ await evalJs(`(()=>{ const {S}=window.__fastvfx_store; const d=S.doc;
 await sleep(600)
 
 if (camArg || targetArg || fovArg) {
+  // r89：--cam / --target 是 **Unity 空间（左手系）** 的机位参数（与 Tuanjie 的 -vfxCam 同一口径）。
+  // 我方场景里的粒子位置是从 prefab 原样搬过来的 Unity 坐标，three.js 是右手系，所以相机必须
+  // 做 x 镜像（x → -x）才能得到与 Unity 参考帧同向的画面。不镜像时同一组机位会渲出一张
+  // 水平镜像的图，表现为「质心偏 100+ px」——r82 起一直挂着的横向质心偏移即此。
+  // 传 --camNoMirror 可关闭镜像，复现旧口径。
+  const mirror = !process.argv.includes('--camNoMirror')
+  const mx = (s) => s.split(',').map(Number).map((v, i) => (mirror && i === 0 ? -v : v)).join(',')
   await evalJs(`(()=>{
     const {S}=window.__fastvfx_store; const e=window.__fastvfx_getEngine();
     const c = S.doc.camera || (S.doc.camera = { position:[0,0,10], target:[0,0,0], fov:46 });
-    ${camArg ? `c.position=[${camArg.split(',').map(Number).join(',')}];` : ''}
-    ${targetArg ? `c.target=[${targetArg.split(',').map(Number).join(',')}];` : ''}
+    ${camArg ? `c.position=[${mx(camArg)}];` : ''}
+    ${targetArg ? `c.target=[${mx(targetArg)}];` : ''}
     ${fovArg ? `c.fov=${Number(fovArg)};` : ''}
     e.applyCamera(true); return 1 })()`)
   await sleep(400)
