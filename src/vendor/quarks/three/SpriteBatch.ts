@@ -124,6 +124,8 @@ export class SpriteBatch extends BaseSpriteBatch {
             }
             // r85：?dbgTileIdx=1 把 vUv 反算成图集格号画成灰度
             if (/(?:^|[?&])dbgTileIdx=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_TILE_IDX'] = ''
+            // r86：?linVertCol=1 把粒子顶点色按 sRGB→linear 解码（Unity 侧传进来的是线性量）
+            if (/(?:^|[?&])linVertCol=1(?:[&#]|$)/.test(location.search)) defines['UBERFX_LINVERTCOL'] = ''
         }
 
         // Unity 的 SrcAlpha+One：three 侧退化成 One+One，必须在片元里把 rgb 预乘 alpha，

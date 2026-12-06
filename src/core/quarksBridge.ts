@@ -261,6 +261,12 @@ const LEGACY_EULER_CURVE_AXES =
  * 全局系数掩盖。`?spriteSizeCal=<factor>` 保留为回退开关（如 `?spriteSizeCal=0.77`）。
  * 应用范围：全部粒子系统的 startSize 三轴（sizeXGen / sizeYGen / sizeZGen）。
  */
+/** r86：Unity (One, OneMinusSrcAlpha) 的直通颜色语义＝叠加式混合，用 `?blendOne=1` 做 A/B。 */
+const BLEND_ONE =
+  typeof globalThis !== 'undefined' &&
+  typeof (globalThis as any).location !== 'undefined' &&
+  /[?&]blendOne=1\b/.test((globalThis as any).location.search || '')
+
 const SPRITE_SIZE_CAL = (() => {
   if (typeof globalThis === 'undefined' || typeof (globalThis as any).location === 'undefined') return 1
   const m = /[?&]spriteSizeCal=([0-9.]+)/.exec((globalThis as any).location.search || '')
@@ -1067,8 +1073,28 @@ function blendingOf(doc: AnyDoc, material: THREE.MeshBasicMaterial) {
   const src = mat.blendSrc as number
   const dst = mat.blendDst as number
   if (typeof src === 'number' && typeof dst === 'number') {
-    // (One, OneMinusSrcAlpha) 就是 premultiplied alpha；我们的贴图是直通 alpha，
-    // 用 SrcAlpha + OneMinusSrcAlpha 数学上完全等价，直接走 NormalBlending 更稳。
+    // r86 实测：这条 `(One, OneMinusSrcAlpha) → NormalBlending` 是对的，不要去"修正"成
+    // 真 One 因子 —— `?blendOne=1` 强行改成 (One, OneMinusSrcAlpha) 后 idx18 单层整幅
+    // 平均亮度从 (122,130,139) 冲到 (253,255,255)（几乎全白），比 Unity 的 (53,62,90)
+    // 高 4~5 倍，形态完全崩掉。说明 Unity 侧虽然 `[MATPROP]` 记 `_SrcBlend=1`，
+    // 片元输出必然是**预乘后**的颜色，等价于 SrcAlpha，现有映射与之等价。
+    // 预设 JSON 里这一层记的是 (5,10)，与 MATPROP 的 1 不一致，但两者在本材质下同解。
+    if (src === 1 && dst === 10 && BLEND_ONE) {
+      material.blending = THREE.CustomBlending
+      material.blendSrc = THREE.OneFactor
+      material.blendDst = THREE.OneMinusSrcAlphaFactor
+      material.blendEquation = THREE.AddEquation
+      return
+    }
+    // 预设 JSON 里这一层记的是 (5,10)（SrcAlpha/OneMinusSrcAlpha），而 `[MATPROP]` 实读的
+    // Unity 运行时是 `_SrcBlend=1`。A/B 时把 (5,10) 也按 One 语义试跑（r86 结论：过曝否决）。
+    if (src === 5 && dst === 10 && BLEND_ONE) {
+      material.blending = THREE.CustomBlending
+      material.blendSrc = THREE.OneFactor
+      material.blendDst = THREE.OneMinusSrcAlphaFactor
+      material.blendEquation = THREE.AddEquation
+      return
+    }
     if (src === 1 && dst === 10) { material.blending = THREE.NormalBlending; return }
     if (src === 5 && dst === 10) { material.blending = THREE.NormalBlending; return }
     if (src === 1 && dst === 1) { material.blending = THREE.AdditiveBlending; return }

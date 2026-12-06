@@ -137,6 +137,17 @@ export default /* glsl */ `
             diffuseColor.a = 1.0;
             #endif
         #endif
+        // r86：粒子顶点色的色彩空间。t=0.8 idx18 逐实例实读 color=(0.241,0.280,0.443)、
+        // Custom1=(8.03,1.30~1.60)，与 Unity [CUSTOM] 真值逐项一致，所以输入没错；
+        // 但 Unity 画面上「蓝/红」比 ≈3.2（低亮度段 (9,12,29)），等于该三元组 ^2.2 后的 3.53，
+        // 而按原值当线性乘子只有 1.84 —— 我方单层实测 B/R 只有 1.14。
+        // ?linVertCol=1 按 sRGB→linear 解码后，整条色调台阶直接落到 Unity 上：
+        //   我方 (11.4,13.7,29.4) / (26.5,34.2,82.1) vs Unity (9.0,12.1,28.8) / (23.3,33.7,77.6)。
+        // **但默认不能翻**：全幅 holy_trail 三帧 meanLum 会从 .0243/.0282/.0298（Unity
+        // .0241/.0268/.0287）掉到 .0215/.0229/.0237，bright60 归零 ⇒ 只作 A/B 归因开关。
+        #ifdef UBERFX_LINVERTCOL
+            diffuseColor.rgb = pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 2.2 ) );
+        #endif
         diffuseColor.rgb *= chRGB;
         // HLSL L960-970：表面 RGB × VertexColor.rgb（diffuseColor 初值就是 vColor）后，
         // 再 × (uv0.z + 1)。uv0.z 是粒子的 Custom1.x（渲染器启用 Custom1XYZW、没有 UV2 流），
