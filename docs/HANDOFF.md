@@ -601,7 +601,15 @@ npm run dev -- --port 5275
 
 ## 10. 下一步建议（前 3 件）
 
-> **【r94 当前指针】** **遮罩五条全排除，缺口落在「遮罩 uv 窗口尺度」**（详见 `pipeline-cutover.md §14.60` + `ROADMAP §8.r94`）。
+> **【r96 当前指针】** **t=0.2「偏窄」结案：单 seed 噪声，不是语义缺口**（详见 `ROADMAP §8.r96`）。
+> ① seed 扫描（1/7/42/2026 + 旧 1234）在 t=0.2：cover .0037–.0065、bbox .074–.101；**Unity .0059/.098/.094 落在带内**，`seed=42` 逐项复现。
+> ② 因此 r93.3/r94.8/r95.x 的「年轻粒子段偏窄」全部降级为噪声；已排除的六条（贴图/mip/uv/格号/quad/遮罩窗口）不必回滚，但也不再作为修复目标。
+> ③ t=0.8（19 片）seed 带仍 ±15%，maskMean 系统偏高 ~+8% ⇒ 真残余是「整层略亮」，不是形状。
+> ④ **新纪律**：单帧 A/B 不许用单 seed 定语义——先跑 3–4 个 seed 看极差；Unity 在带内＝噪声不修，出带且同向＝才算缺口。
+> ⑤ 下一刀回到 P2-8 的实体项：idx4 `FuzzAdd_Soft`（mode=1 Stretch、size3D=true、sizeY=20.34）单层 cover 0.0983 vs Unity 0.012–0.015，超量 7×，它才是阻塞 P2-7（`spriteSizeCal=1.0`）的那一项。
+> **【r95 历史指针】** 遮罩窗口尺度扫描（aoZoom）与 quad 缩放退化，均不采纳；Unity CO alpha 三键 (0.002,0)(0.098,1)(1,0) 与我方 preset 的 (值,时间) 存法一致，桥接读法已核对无误。
+> **【r94 历史指针】** Unity `_AlphaOverride` 已证同源（2048/DXT1/12 mip/sRGB/ST 1,1），`[PXEDGE]` 证 `quadEdge == curSize`。
+> **【r93 历史指针】** **遮罩五条全排除，缺口落在「遮罩 uv 窗口尺度」**（详见 `pipeline-cutover.md §14.60` + `ROADMAP §8.r94`）。
 > ① Unity `_AlphaOverride` 已导出（`AlphaTexDump.cs`）：2048/DXT1/**12 级 mip**/sRGB/ST(1,1)/meanR .2214，与我方 4096 图集同源 ⇒ 不是「另有一张图」。
 > ② mip 排除（BOX 降到 105/140/70，外缘 0.797→0.79）、`?aoMips=1` 在 t=0.2 零变化；uv 变换排除（真实/调试路径 72×63 逐像素同级）；25 格内容占比 0.390–0.422 也排除。
 > ③ `QuadProbe` 新增 `[PXEDGE]`：`quadEdge == curSize`（3.576 / 4.491），**没有 1.2 倍四边形因子**；`depth=35.42 fov=46`。
