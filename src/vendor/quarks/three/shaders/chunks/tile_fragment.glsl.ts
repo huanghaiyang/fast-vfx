@@ -146,6 +146,14 @@ export default /* glsl */ `
             #ifdef UBERFX_AOPAN
                 aoUv += uAlphaOvPan * uAlphaOvTime;
             #endif
+            // r95 诊断：绕「所在图集格中心」缩放遮罩窗口（开关 aoZoom=<f>）。
+            // zoom>1 = 采样窗口变小 = 遮罩在 quad 里变大，用来单变量测 r94 剩下的那一条。
+            #ifdef UBERFX_AOZOOM
+                {
+                    vec2 zc = floor( aoUv * 5.0 ) / 5.0 + 0.1;
+                    aoUv = zc + ( aoUv - zc ) * uAoZoom;
+                }
+            #endif
             float aoTex = saturate( dot( texture2D( uAlphaMap, aoUv ).rgba, uAlphaOv ) );
             chA *= aoTex;
             #ifdef DEBUG_AOTEX

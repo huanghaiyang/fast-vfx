@@ -48,6 +48,15 @@ const DBG_CONST = ( () => {
 // 只做 4 邻域点采，遮罩会退化成稀疏碎片（积分 0.028，图集真值 0.21）。Unity 侧带 mip。
 const AO_MIPS = typeof location !== 'undefined' && /(?:^|[?&])aoMips=1(?:[&#]|$)/.test( location.search );
 
+// r95 诊断（默认关）：`?aoZoom=<f>` 把 _AlphaOverride 的采样窗口绕「所在图集格中心」缩放。
+// 用途单一：r94 已排除贴图/mip/uv 拼接/格号/quad 边长，剩下唯一自洽的解释是
+// 「遮罩窗口相对 quad 的尺度」，这里把它做成单变量，同时看 t=0.2（偏窄）与 t=0.8（已接近）。
+const AO_ZOOM = ( () => {
+    if ( typeof location === 'undefined' ) return 0;
+    const m = /(?:^|[?&])aoZoom=([0-9.]+)(?:[&#]|$)/.exec( location.search );
+    return m ? parseFloat( m[ 1 ] ) : 0;
+} )();
+
 // Unity HLSL L914-953 的 RGB 细节链（_DetailMultiplyChannel / _DetailAdditiveChannel）
 // 是在全库范围内生效的材质语义。`?legacyDetailColor=1` 回退到 r57 之前的渲染结果
 // （detail 只扰动 UV、不参与颜色），用于逐像素 A/B 归因。
@@ -163,6 +172,11 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         }
         uniforms['uAlphaMap'] = new Uniform(aoTex);
         if (!uniforms['uAlphaOv']) uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(0, 0, 0, 1));
+        // r95 诊断：遮罩窗口尺度单变量（默认关，`?aoZoom=<f>` 才编译进来）。
+        if (AO_ZOOM > 0 && Math.abs(AO_ZOOM - 1) > 1e-4) {
+            defines['UBERFX_AOZOOM'] = '';
+            uniforms['uAoZoom'] = new Uniform(AO_ZOOM);
+        }
     }
     // Unity 的 _DetailNoise + _DistortionIntensity：扰动主体 UV 出细碎纹理
     if (uf.distortMap && (uf.distortIntensity || 0) > 1e-4) {

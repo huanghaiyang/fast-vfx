@@ -4301,3 +4301,13 @@ t=0.82 关键样本：Unity 20 片、年龄 0.02…0.78、`st` 列表与 t=0.8 �
 
 矛盾点：t=0.2 我方 quad 112~137 px 可见仅 76 px（0.60），Unity quad 98~125 px 可见 100 px（0.80），
 而 vColor.a 与遮罩格子都一致 ⇒ 待查「遮罩在 quad 里的相对尺寸」。
+
+### 14.60 r94：Unity 遮罩同源确认，缺口收敛到 uv 窗口尺度
+
+- **导出**：`AlphaTexDump.Run -alphaGuid 1c22ae19f668b4a44a79d2f50404540b -alphaOut <png>` → `2048x2048 DXT1 mips=12 wrap=Repeat/Repeat filter=Bilinear`，`ST scale=(1,1) offset=(0,0)`，importer `maxSize=2048 mipEnabled=True npot=ToNearest srgb=True`，`meanR=0.2214 meanA=1.0000`。产物 `.qa-p28\r94-unity-alpha\unity_alpha.png`。
+- **同源判定**：cell18 在 Unity 2048 导出图与我方 4096 图集里，thr 0.20/0.10/0.05/0.02 的内容占比 0.295|0.296、0.356|0.357、0.408|0.408、0.454|0.456 ⇒ 同一张图只是降采样。
+- **mip 无效**：819² cell BOX 降到 105/140/70 后 thr 0.078 外缘 0.797→0.790/0.793/0.771；运行时 `?aoMips=1` t=0.2 cover .0039 / bbox .074 与默认完全相同（该开关只改已上传纹理的标志位，实际未重建 mip 链，结论仍成立：mip 不是形态成因）。
+- **uv 等价**：`?dbgAoTex=1&maxParts=1` 72×63 / 2868 px 与 `+dbgAoCell=18` 72×63 / 3000 px 同级 ⇒ `vAlphaMapUv` 没拼错格、没翻错行。
+- **quad 无倍数**：`QuadProbe` 新增 `[PXEDGE]` 段，实测 `quadEdge=curSize`（t=0.2 3.576、t=0.8 4.491），`pxPerUnit=15.964 depth=35.42 fov=46`，探针相机 `aspect=1.333`（GameView 默认值，批渲不受影响：Unity t=0.8 帧 bboxW/H=.115/.111）。
+- **尺度假设量化（不采纳）**：`?spriteSizeCal=1.22` → t=0.2 `.0059/.0029/.0042/.090/.093`（Unity `.0059/.0028/.0044/.098/.094`），t=0.8 `.0119/.0070/.132/.138`（Unity `.0085/.0045/.115/.111`）⇒ 常数缩放能救早期、毁后期，说明缺口是年龄相关的遮罩窗口尺度，不是四边形边长。
+- **下一刀**：`?aoZoom=<f>`（fragment 里 `aoUv = cell + (uv-0.5)*cellSize*zoom + 0.5*cellSize`）扫 1.00/1.15/1.25/1.35；同时 dump Unity 顶点 `TEXCOORD0/TEXCOORD1` 跨度，确认 alpha map 用的是哪一路 uv。

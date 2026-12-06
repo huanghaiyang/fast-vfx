@@ -17,6 +17,10 @@ uniform vec4 uAlphaOv;
 #ifdef UBERFX_ALPHAMAP
 uniform sampler2D uAlphaMap;
 #endif
+// r95 诊断：遮罩采样窗口绕格中心缩放（开关 aoZoom=<f>，默认不编译）。
+#ifdef UBERFX_AOZOOM
+uniform float uAoZoom;
+#endif
 #ifdef UBERFX_AOPAN
 uniform vec2 uAlphaOvPan;
 uniform float uAlphaOvTime;
