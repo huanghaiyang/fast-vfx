@@ -2603,3 +2603,22 @@ r99.20 **`_DstBlend=0`（Src=One、Dst=Zero）能隔离"单次 draw 的颜色"**
   ⇒ 同一层里**不同位置/不同 draw 的颜色差异巨大**：外侧是纯蓝（ramp 低位），中心被 ramp 推到暖色。这与「颜色 = 由亮度驱动的三段色带」完全吻合，也解释了为什么中心加法叠出来会发白（暖色 + 蓝叠加，不是"向白插值"）。
 r99.21 **方法学修正（对本项目全局有效）**：`qa-perframe.py` 只输出亮度/覆盖类指标，**色相变化可以完全隐形**。今后凡"改参数零变化"的判据，必须至少复查核心像素的 RGB，不能只比 meanLum/cover/bbox。r99.1 里 `_FRESNEL/_USERAMP/_USESOFTALPHA/_USEALPHAOVERRIDE` 四档"逐位相同"是亮度+覆盖+包围盒层面的相同，**色相层面尚未复核**。
 r99.22 下一步：① 把 ramp 的亮度输入口径定出来（图里是 `Saturation(ChannelPicker(MainTex))` → Remap(MiddlePointLows/Highs) → 三段 LERP），确认它吃的是主贴图亮度还是 alpha；② 用 RGB 复核 r99.1 的四档；③ 我方 `tile_fragment.glsl.ts` 目前完全没有这三段色带，这是 idx4 色相缺口的实体项。
+
+## 8.r99e 结构性发现：idx4 整颗 quad 是「背面」，IsFrontFace 的 True 分支对它是死代码
+
+r99.27 **Cull 二值实验（决定性）**：`_Cull=1`（只留正面）→ **整帧 0 个非黑像素**；`_Cull=2`（只留背面）→ 30507 个非黑像素，核心 `(200,226,255)`、边缘 `(35,52,101)`，与双面基线 `(199,225,255)/(35,52,101)` 逐像素一致。
+  ⇒ 这颗 quad 相对相机**完全背面朝向**，`IsFrontFace = False`，`SurfaceDescription.BaseColor` 取的是 **False 分支**。
+r99.28 **这条一次性解释了此前全部"零影响"**：True 分支（r99.16 展开的）里才含 Fresnel / Disable Erosion / Soft Particle / Alpha Override。所以 `_FRESNEL`、`_USERAMP`、`_USESOFTALPHA`、`_USEALPHAOVERRIDE`、`_SoftFadeFactor`、`_Disolve_Fade_Range`、`_Alpha_Clip_Threshold` 这些东西**不是"值相同"，是根本没进渲染**。r99.1 的"四档逐位一致"应改登记为「**结构性不可达**」，不是「残留死 float」。
+r99.29 **False 分支真实结构**（`bc_tree.txt` L138 起，深度 90 重展开）：
+```
+c = MUL( MUL( KEYWORD[Use Color Ramping?](
+                On  = COMBINE(三段 LERP: LERP(Lows,Middles,Remap(Sat(ChannelPicker(MainTex.rgb),1-Desaturate)×(1-MidPointLows))) → LERP(_,Highs,Remap(Clamp(_-MidPointHighs)))),
+                Off = ADD( MUL(BRANCH( SUM(Detail Multiply Channel)>0 ? Saturation(…) : 1 ), …),
+                           Saturation(COMBINE(Detail Additive Channel × DetailNoise(uv+panning×t))) ) ),
+             B = <尾部乘子，尚未展开> ),
+        B = ADD( SPLIT(UVNode), … ) )
+```
+  三个 ramp 亮度输入的共性是 **`Saturation(ChannelPicker(MainTex.rgb))`** —— 即 ramp 吃的是**主贴图颜色的灰度**，不是 alpha。这对以后启用 ramp 的层有用。
+r99.30 **但当前材质里 ramp 关键词没启用**（KW 只有 `_SURFACE_TYPE_TRANSPARENT,_USESOFTALPHA,_DOUBLESIDED_ON`），且 `Detail Multiply Channel=(0,0,0,0)`、`Detail Additive Channel=(0,0,0,0)` ⇒ Off 路径退化为 `ADD(1, 0) = 1`，蓝色只能来自 r99.29 里未展开的**尾部乘子**（下一个要拿的东西）。
+r99.31 **撤回 r99.20 对 DstZero 的解读**：该帧 y=508 横扫是 x380–420 蓝色渐增 → **x=430 全黑** → **x440–490 恒为 `(221,138,22)` 的均匀色块** → **x=500 全黑** → x510–570 蓝色衰减。均匀硬边色块 + 两侧空洞不是任何 ramp/uv 梯度能产生的形态，说明 `_DstBlend=0` 这组覆盖把别的几何或 shader 变体放了出来，**该帧不作为 fragment 颜色证据**。
+r99.32 **A/B 口径修正**：既然真实粒子是背面朝向，未来凡涉及 `IsFrontFace` 分支的判断，Unity 侧一律以 `_Cull=2` 为准（与双面等价但排除正面干扰）；我方实现只需实现 False 分支语义。
