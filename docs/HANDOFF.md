@@ -7,10 +7,13 @@
 > ③ **残差新定性（r100，用 `.qa-p29\shape.py` 阈值扫描）**：thr 2→56 六档上 **B/A 恒定**（宽 1.12–1.14、高 1.09–1.10），H/W Unity 1.15–1.20 vs 我方 1.12–1.15 ⇒ **形状一致、纯各向异性尺度差**。r84/r95 的"Unity 外圈柔尾、我方缺失"判读**作废**（旧口径：合成图 + 非纯黑背景 + 未归一尺度）。已排除相机混差（用 Unity 确切机位重抓，读数逐字相同）。
 > ④ **构造层差异（r100 新证）**：我方 `stretched_bb_particle_vert.glsl.ts` 零速时 `longAxis = normalize(normalMatrix×(0,0,-1))` ≈ 视空间 Z，`shortDir = cross(viewDir, longAxis)` **退化**进 helper 分支（短轴落视空间 −X）⇒ 法线沿视线、长度轴指向屏幕深处；Unity baked quad 法线 `(0.86,0.51,0)` 与视线夹角 ~107°（即 r99e「整颗背面」）⇒ 两侧 quad 构造**结构性不同**。这解释了为何改长度、改 `spriteSizeCal`、改 `aoZoom` 都不动形状。
 > ⑤ **Unity 四角坐标系不可信**：`c0..c3` 的 z 在粒子后方 24.13–44.47（p0 z=10.64），按假定相机投影 `bw 0.155 / bh 0.189` 与画面 0.115/0.134 差 26%/29% ⇒ **尺寸可信、坐标系不可信**；当真值用必须同时 dump `renderer.transform`。
-> ⑥ **工具缺口 42**：`?dbgUv=1`、`?dbgConst=1` 在 Stretch 通道上**不生效**（出图与 alpha 版逐像素相同，`defs` 里没有这两个 define）——只在 `SpriteBatch.ts` L104-118 的装配路径注入。要量我方 quad 完整足迹必须给 Stretch 链单独补 define。
+> ⑥ **工具缺口 42 已修（r100b）**：`?dbgUv=1`、`?dbgConst=1` 之前对 idx4 **静默无效**（诊断块整批在 `#ifdef UBERFX_CHANNEL` 内，而 `applyUberfx` 在 `uf.channel` 为空时提前 return ⇒ define 不进 program）。现已在 `uberfxMaterial.ts` 补注入、在 `tile_fragment.glsl.ts` 的 channel 门控外补兜底块；验证脚本 `.qa-p29/qa-mat.mjs`（dump 材质 defines）。**教训：GLSL 模板串注释里禁止写反引号**（本轮又踩了一次，Vite 直接挂）。
 > ⑦ **抓帧必带 `?bg=0`**：默认背景 `(5,5,8)` 会把 `meanLum` 抬到 0.02，直接毁 A/B。
 > ⑧ **下一步（判据已定，别跳步）**：① 给 Stretch 链补 `DEBUG_CONST`，量我方完整 quad 足迹；② Unity 用 `-vfxMatProp "_MainAlphaChannel=0:0:0:0"` 把 alpha 强制成 1（整片平坦），量 Unity 完整 quad 足迹；③ 比值仍 1.13/1.10 ⇒ 改 quad 几何构造（按 ④）；比值≈1.0 ⇒ 查 uv 域映射。**拿到足迹前不改默认、不采纳任何系数（§9.3）。**
 > ⑨ **台账**：`pipeline-cutover.md §14.62` 的 `(1+uv0.z)` 段落已加撤回标记（`[VSTRM]` 证明 idx4 无 uv0.zw 供给 + 该读数来自合成图），与 §8.r99c 一致。
+> ⑪ **r100b 新读数（我方）**：完整 quad 足迹（`?dbgConst=1`）= **0.3555 × 0.3789**（364×388 px，H/W 1.066，实心）；可见 alpha 只占 quad **26%/27%**，而 Unity 侧（按其 quad 0.155×0.189）占 **74%/71%** ⇒ 残差 = 「quad 大小」×「uv 域占比」，不是单一尺度。
+> ⑫ **`?dbgUv=1` 实测我方 uv 各向异性**：可见区内 `vUv.x` 跨度 0.968 / `vUv.y` 跨度 0.863，每像素 uv 密度 **u/v = 1.37** ⇒ 先查 u、v 为什么按不同边长铺（`size3D` 的 u/v 来源），这是"我方更宽更方"的直接嫌疑。
+> ⑬ **缺口 43（新）**：Unity 侧无法平坦化取 quad 足迹——`_MainAlphaChannel=0:0:0:0` 得 alpha=0 全黑；`[QUAD]` 的 `c0..c3` 是**相对粒子偏移**（不是世界角点），`[PXEDGE]` 又比同帧可见 bbox 小，自相矛盾。要拿 Unity 足迹必须扩 `QuadProbe` dump 世界矩阵 + 逐顶点世界坐标。
 > ⑩ **P1-5/P1-7 真值口径已复核**：`silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset` 单层 `cover 0.00844 / bboxW 0.3288` 与旧账 `0.00834 / 0.32874` 吻合 ⇒ **历史真值取自正确单层，不是 r99f 那类事故，无需重取**。
 > **110 个存在同名桶压缩的 preset** 的 Custom1 注入结果发生变化（详见 §14.25.6）。在 r45 之后
 > 重建的新基线中，这批 preset 的像素帧部分失效，需在新 Custom1 基线下重新逐层取证；不含同名桶

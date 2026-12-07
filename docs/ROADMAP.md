@@ -2691,3 +2691,20 @@ r100.8 **本轮不动几何**（纪律）：尺度差 1.13×/1.10× 属于**各�
 r100.9 **下一步（明确判据）**：① 给 `stretched_bb_particle_vert` 链补 `DEBUG_CONST/DEBUG_UV` define（工具缺口 42），量出我方完整 quad 足迹；② Unity 侧用 `-vfxMatProp "_MainAlphaChannel=0:0:0:0"` 把 alpha 强制成 1（整片平坦），量出 Unity 完整 quad 足迹；③ 两者相除后若比值仍为 1.13/1.10，则问题在 quad 几何构造（按 r100.6 改成 Unity 的短轴/锚点）；若比值接近 1.0，则问题在 uv 域映射（贴图在 quad 上占的归一化面积）。**在此之前不改默认、不采纳系数。**
 
 r100.10 **台账同步（补 r99c 的欠账）**：`docs/unity-probe/pipeline-cutover.md §14.62` 的"(1+uv0.z) 对照与缺口"整段已加撤回标记（理由＝`[VSTRM]` 证明 idx4 无 uv0.zw 供给 + 该读数来自全层合成图），与 `ROADMAP §8.r99c` 口径一致，矛盾解除。
+
+## 8.r100b 工具缺口 42 修好：`?dbgConst / ?dbgUv` 对无通道材质生效，量出 quad 足迹与 uv 域
+
+r100.11 **根因（为什么 r85 起这两个开关对 idx4 一直静默无效）**：`DEBUG_CONST / DEBUG_UV / DEBUG_ALPHA / DEBUG_STAGE` 整批诊断代码都在 `tile_fragment.glsl.ts` 的 `#ifdef UBERFX_CHANNEL` 分支内；而 `applyUberfx()` 在 `uAlphaTexChannel` 为空（`uf.channel == null`）时**第 129 行就 return**，`UBERFX_CHANNEL` 根本不注入 ⇒ 诊断块被预处理器整段裁掉。holy idx4 正是这种材质（`_MainTextureChannel` 全 0）。
+r100.12 **修法（两处，均只加 URL 开关时才编译）**：
+  - `uberfxMaterial.ts`：把 `?dbgConst` / `?dbgUv` 的 define 注入搬到 `applyUberfx()` 自身（原来只在 `SpriteBatch.ts` 里注入，uberfx 材质走不到）。
+  - `tile_fragment.glsl.ts`：在 channel 门控**之外**补一份 `#if defined(DEBUG_CONST) && !defined(UBERFX_CHANNEL)` / `DEBUG_UV` 兜底块。
+  - 新增 `.qa-p29\qa-mat.mjs`：CDP 遍历场景 dump 每个材质的 `defines`，用于验证开关是否真的进了 program（本轮用它抓到「defs 里有没有 UBERFX_CHANNEL」这个关键事实）。
+r100.13 **踩坑复现（记进方法学）**：第一次补丁把注释写在 GLSL 模板串里、注释中含反引号 `` `#ifdef UBERFX_CHANNEL` ``，直接终止模板串 → Vite 报 `Expected ";" but found "#ifdef"`。**GLSL 模板串注释里禁止出现反引号**（这是项目已知坑 ①，本轮再次踩到）。
+r100.14 **我方完整 quad 足迹（`?dbgConst=1`，t=0.3，bg=0，1024²）**：bbox **0.3555 × 0.3789**、H/W **1.066**、cover **0.0716** 且在各阈值档恒定（实心多边形，不是渐变）⇒ 我方 quad 在屏上占 **364 × 388 px**。
+r100.15 **Unity 侧平坦化两条都失败（登记缺口 43）**：
+  - `-vfxMatProp "_MainAlphaChannel=0:0:0:0"` → alpha = `saturate(dot(texel.rgba, 0))` = 0 ⇒ **整帧全黑**，不是"alpha 恒 1"。Unity 没有能直接把 alpha 置 1 的材质属性。
+  - `[QUAD]` 的 `c0..c3` 经复核是 `verts0[c] - p0`，即**相对粒子的偏移**（不是世界角点）；`[PXEDGE]` 的 `pxEdge=(61.94,121.79)` 又比同帧可见 bbox（118×137 px）还小，两条读数互相矛盾。⇒ **Unity quad 足迹目前没有可靠测法**，不能再用它当几何真值。
+r100.16 **归一化对账（唯一自洽的分解）**：Unity 可见 = 0.115 / 0.134，若 quad 足迹 0.155×0.189（按 r100.7 的角点投影）则贴图占 quad 的 **74% / 71%**；我方 0.093 / 0.104 对 quad 0.356 / 0.379 ⇒ 只占 **26% / 27%**。两侧相乘才落到 1.13×/1.10× ⇒ **残差不是单一尺度，而是「quad 大小」与「uv 域占比」两个量组合出来的**。这解释了为什么所有单变量扫描（`spriteSizeCal` / `aoZoom` / 长度）都只能改一边、改不动形状。
+r100.17 **`?dbgUv=1` 实测我方 uv 域（同刻）**：可见区内 `vUv.x` 跨度 **0.968**、`vUv.y` 跨度 **0.863**；折合每像素 uv 密度 u ≈ 0.00359/px、v ≈ 0.00262/px，**u/v = 1.37** ⇒ 我方 uv 映射本身是**各向异性**的（u 轴比 v 轴多铺 37%），这与 bbox 的宽高比偏差（我方 1.12 vs Unity 1.16）方向一致，是"我方更宽更方"的直接嫌疑。
+r100.18 **本轮验收**：`npx vue-tsc --noEmit` exit 0；默认路径（不带任何调试开关）重抓 t=0.3 读数与改动前**逐位相同**（cover 0.01948 / bw 0.1494 / bh 0.1689）⇒ 调试补丁零产品影响。
+r100.19 **下一步（指针）**：① 查 `tileTransform` / quad uv 映射为什么 u 轴 1.37 倍于 v 轴（嫌疑：`size3D` 下 u、v 用了不同的边长来源，或 UV 域按 `sizeX`/`sizeY` 各自缩放）；② 一旦 uv 各向异性消除，先看可见 bbox 是否自然收敛，再谈 quad 总尺寸；③ Unity 侧要拿 quad 足迹必须扩 `QuadProbe`（dump `renderer.transform.localToWorldMatrix` + `mesh.bounds` + 逐顶点世界坐标），不能再用 `c0..c3`。

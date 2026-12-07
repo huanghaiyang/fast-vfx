@@ -293,4 +293,21 @@ export default /* glsl */ `
         if ( diffuseColor.a < uClip ) discard;
     #endif
 #endif
+
+// r100 工具缺口 42 兜底：上面那批 DEBUG_* 诊断块全部包在 UBERFX_CHANNEL 的 #ifdef 里，
+// 而 applyUberfx 在 uf.channel 为空时会提前 return（UBERFX_CHANNEL 不注入）。
+// 于是「材质没有 _MainTextureChannel」的层（如 holy idx4 FuzzAdd_Soft）即使带上了
+// ?dbgConst=1 / ?dbgUv=1，整段诊断代码也会被预处理器裁掉，表现为「开关静默无效」。
+// 这里在 channel 门控之外再放一份（只在未定义 UBERFX_CHANNEL 时生效，避免重复赋值）：
+//   DEBUG_CONST -> rgb=常数、a=1 ⇒ 整颗 quad 不透明，量几何足迹
+//   DEBUG_UV    -> 画 vUv、a=1 ⇒ 量贴图在 quad 上的归一化占比
+// 注意：本文件是 GLSL 模板串，注释里禁止出现反引号（会把字符串提前终止）。
+#if defined( DEBUG_CONST ) && !defined( UBERFX_CHANNEL )
+    diffuseColor.rgb = vec3( uDbgConst );
+    diffuseColor.a = 1.0;
+#endif
+#if defined( DEBUG_UV ) && !defined( UBERFX_CHANNEL )
+    diffuseColor.rgb = vec3( vUv, 0.0 );
+    diffuseColor.a = 1.0;
+#endif
 `

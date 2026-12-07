@@ -88,6 +88,19 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     const legacyAlphaUv =
         typeof location !== 'undefined' && /(?:^|[?&])legacyAlphaUv=1(?:[&#]|$)/.test(location.search);
     if (legacyAlphaUv) defines['LEGACY_ALPHA_UV'] = '';
+    // r100 / 工具缺口 42：`?dbgConst` / `?dbgUv` 原来只在 SpriteBatch.ts 里注入，uberfx 材质
+    // （Stretch / Trail / 大部分层）走不到那条装配路径，之前对 idx4 用这两个开关是**静默无效**的
+    // （出图与普通 alpha 版逐像素相同）。这里补同一套注入，用于量「quad 完整投影足迹」：
+    //   DEBUG_CONST -> rgb=常数、a=1.0 ⇒ 整颗 quad 不透明，bbox 即几何足迹
+    //   DEBUG_UV    -> 画 vUv（仍按 alpha 丢片），用于判「贴图在 quad 上占多少归一化面积」
+    if (typeof location !== 'undefined') {
+        const dbgConstMatch = /(?:^|[?&])dbgConst=([0-9.]+)(?:[&#]|$)/.exec(location.search);
+        if (dbgConstMatch) {
+            defines['DEBUG_CONST'] = '';
+            uniforms['uDbgConst'] = new Uniform(parseFloat(dbgConstMatch[1]));
+        }
+        if (/(?:^|[?&])dbgUv=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_UV'] = '';
+    }
     uniforms['uAlpha'] = new Uniform(uf?.alpha ?? 1);
     uniforms['uClip'] = new Uniform(uf?.clip ?? 0);
     uniforms['uFresnelColor'] = new Uniform(new Color(uf?.fresnelColor || 0xffffff));
