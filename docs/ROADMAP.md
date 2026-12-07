@@ -2555,3 +2555,20 @@ r98.4 已定位的 shader 结构（`.qa-p29\sgtree2.py` 解析 `UberFXSG.shaderg
   - 图里还有一个自定义函数 `GetExposure`（`SHADEROPTIONS_PRE_EXPOSITION` 时返回 `GetCurrentExposureMultiplier()`）——Gamma 工程下它取 1 的概率高，但尚未取到运行时值，暂列待验。
 r98.5 仍未闭合：把 (0.192,0.334,0.689) 变成 (1,1,1) 的那一步具体在 BaseColor 的哪一侧（正面 Fresnel 分支被 `_FRESNEL=0` 关掉、背面 Ramping 分支被 `_USERAMP=0` 关掉，但 `ADD` 的第二项 `Detail Additive Channel=(0,0,0,0)` 也为零 ⇒ 两侧都「应当」等于纯色，与实测矛盾）。下一步把 `bc_tree.txt` 的 False 分支从 L315 起的 `ADD/MUL` 子树读完，并取 `GetExposure` 的运行时返回值，二者必有一个是白项来源。
 r98.6 本轮新增工具（`.qa-p29\`，gitignore 侧）：`qa-batches.mjs`（逐 batch 实例数/尺寸三元组/位置）、`sgexpr.py`（表达式树粗打）、`sgtree.py`/`sgtree2.py`（按槽位递归、带 Keyword/Branch/SubGraph 标签）。
+
+## 8.r99 idx4 白核改判：BaseColor 侧已被证明不可能到 255，白色只能来自「同一像素被画多次」
+
+r99.1 先把材料换成**可控的定点实验**（此前 r97/r98 的"零变化"结论可能都建立在覆盖没生效上，必须先证伪）：
+  - `BatchRenderVFX.cs` 新增 `-vfxMatKw "+_K,-_K"`（逐材质 `EnableKeyword/DisableKeyword`，L421-447），与已有 `-vfxMatProp` 同一位置。
+  - **夹具有效性**：`-vfxMatProp "_MainTextureChannel=0:0:0:0"` 使整帧全黑（meanLum/cover/peak 全 0）⇒ 材质覆盖确实到达渲染。
+  - 于是四条"零变化"是真的零影响：`_FRESNEL=1` / `_USERAMP=1` / `_USESOFTALPHA=0` / `_USEALPHAOVERRIDE=1` 四档读数**逐位相同**（meanLum .0048、cover .0169、peak 1.0000、bbox .145×.149）。⇒ 这些材质 float 是**残留死属性**，分支真正由 keyword 控制，改 float 无意义；`-_USESOFTALPHA`、`-_DOUBLESIDED_ON` 同样零变化（无遮挡几何时 soft fade 恒 1，关掉自然无差别）。
+r99.2 **Ramping 分支结案（关）**：`_WhiteColor`、`_MidColor`、`_LastColor` 逐个改成纯绿，三档读数零变化 ⇒ `Use Color Ramping?` 分支未启用，r98.4 里"背面 Ramping 侧"这条线排除。
+r99.3 **Detail 加色通道是活的，但当前恒零**：`_DetailAdditiveChannel=1:1:1:1` 使 cover .0169→.0227、bboxW .145→.167 ⇒ 该通道接线正确、在渲染中生效；默认 `(0,0,0,0)` ⇒ 当前贡献为 0，**不是白项来源**。
+r99.4 **uv0.z 亮度乘子排除**（用 `-vfxUvProbe 1 -vfxUvCh 1 -vfxUvScale 0.05` 逐像素解码，几何遮罩用 R=1 而非 alpha——alpha 背景为 255，早前用它当遮罩是错的）：几何 104k px、bbox x301-648 / y324-693；uv0.z **中位 0、p95 2.98**，只有边缘一小片非零 ⇒ `RGB × (uv0.z + 1)` 的乘子**恒为 1**，r97 起怀疑的亮度乘子链排除。
+  同批顺带取到顶点色（`_ProbeCh 4..7`）：vColor 中位 **(0.086, 0.157, 0.53)**，即 CO 色 `(0.192,0.334,0.689)` × startColor 逐通道随机(0.45/0.47/0.77)。其 **R/B=0.16、G/B=0.30，正好等于 Unity 最暗带色比（0.165/0.312）** ⇒ 暗部就是 vColor 本色，只有亮部被抬白。这反过来证明白项**不是**基准色被替换，而是叠加出来的。
+r99.5 **改判为「叠层 + 8bit 截断」**：
+  - 同帧把加法混合换成 alpha 混合（`_DstBlend=10`）：meanLum .0048→.0020、peak 1.0000→0.6354、bboxW 不动(.145) ⇒ 形状不变、只掉幅度；而批渲器 `cam.Render()` 只调一次（L1593）⇒ 同一像素被画了 **≈2.4 次**（alpha 合并会饱和，故这是下限）。
+  - 逐像素：y=508 剖面两图**同起同落**（x380→570 同步衰减），只是幅度差；逐通道最小二乘增益 **R 9.5 / G 6.3 / B 3.9**，**随通道值递减** ⇒ 这是"多层相加 + 8bit 截断 + 编码"的签名，与标量倍率（增益应三通道相等）不符，也印证 r98.2 的色比单调漂移。
+  - 逻辑闭环：BaseColor = 白 tex × vColor，vColor.B 仅 0.53 ⇒ **单次绘制上限就是 0.53，永远到不了 255**；因此白核只能来自多次绘制后的饱和。
+r99.6 下一步（唯一开放问题）：**为什么同一像素被画约 2.4 次**。候选①VFX 资产里该系统挂第二个输出上下文；②双面 `_Cull=0` 在 VFX 输出被光栅两遍；③URP 的 VFX 前后向两趟都写颜色。判据：FrameDebugger 数 draw call，或按 N 层反解 `_DstBlend` 系列读数。
+r99.7 本轮新增/变更：`BatchRenderVFX.cs` `-vfxMatKw`（不在本仓库）；`.qa-p28\r99-kw-{soft0,dbl0,both0}\`、`r99-{detailadd1,white-g,mid-g,last-g,dst10,alpha2,kill-main}\`、`r99-uv-{z,w,z2}\`、`r99-vc-{4,5,6,7}\`、`r99-unity-crop.png`/`r99-ours-crop.png`（放大裁切）。

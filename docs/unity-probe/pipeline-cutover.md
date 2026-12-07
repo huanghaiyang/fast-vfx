@@ -4311,3 +4311,12 @@ t=0.82 关键样本：Unity 20 片、年龄 0.02…0.78、`st` 列表与 t=0.8 �
 - **quad 无倍数**：`QuadProbe` 新增 `[PXEDGE]` 段，实测 `quadEdge=curSize`（t=0.2 3.576、t=0.8 4.491），`pxPerUnit=15.964 depth=35.42 fov=46`，探针相机 `aspect=1.333`（GameView 默认值，批渲不受影响：Unity t=0.8 帧 bboxW/H=.115/.111）。
 - **尺度假设量化（不采纳）**：`?spriteSizeCal=1.22` → t=0.2 `.0059/.0029/.0042/.090/.093`（Unity `.0059/.0028/.0044/.098/.094`），t=0.8 `.0119/.0070/.132/.138`（Unity `.0085/.0045/.115/.111`）⇒ 常数缩放能救早期、毁后期，说明缺口是年龄相关的遮罩窗口尺度，不是四边形边长。
 - **下一刀**：`?aoZoom=<f>`（fragment 里 `aoUv = cell + (uv-0.5)*cellSize*zoom + 0.5*cellSize`）扫 1.00/1.15/1.25/1.35；同时 dump Unity 顶点 `TEXCOORD0/TEXCOORD1` 跨度，确认 alpha map 用的是哪一路 uv。
+
+### 14.61 r99：idx4 白核的定性翻转——从「shader 白项」改为「同像素多次绘制」
+
+- **夹具先自证**：`-vfxMatProp "_MainTextureChannel=0:0:0:0"` → 整帧全黑（peak 0），证明材质覆盖确实进渲染。据此，`_FRESNEL=1`、`_USERAMP=1`、`_USESOFTALPHA=0`、`_USEALPHAOVERRIDE=1` 四档读数逐位一致（.0048/.0169/1.0000/.145×.149）是**真零影响**：这些同名字段是残留 float，分支由 keyword 决定，改 float 无效。新增 `-vfxMatKw "+K,-K"`。
+- **三条排除结案**：① Ramping 关（`_WhiteColor/_MidColor/_LastColor` 改纯绿，三档零变化）；② uv0.z 乘子排除（`-vfxUvProbe 1 -vfxUvCh 1 -vfxUvScale 0.05` 逐像素解码，几何遮罩用 R=1；uv0.z 中位 0、p95 2.98 ⇒ `×(uv0.z+1)=1`）；③ detail 加色通道接线活着但当前为零（改 `1:1:1:1` 会把 cover 撑到 .0227、bboxW 撑到 .167）。
+- **vColor 真值**：`_ProbeCh 4..7` 得 vColor 中位 `(0.086,0.157,0.53,1.0)`；R/B=0.16、G/B=0.30 = Unity 最暗带色比（0.165/0.312）⇒ 暗部本色、亮部被抬白。
+- **叠层证据**：同帧 `_DstBlend=10`（alpha 混合）→ meanLum .0020、peak .6354、bbox 不变；`cam.Render()` 单次（L1593）⇒ 等效绘制 **≈2.4 次**。逐通道最小二乘增益 R9.5 / G6.3 / B3.9，随通道值递减 = 叠层 + 8bit 截断 + 编码，而非标量倍率。
+- **形态证据**：y=508 剖面（x380→570）两图同起同落，只有幅度差 ⇒ 几何/尺寸/位置全对，问题纯在幅度与色相。
+- **未决**：绘制次数来源（第二输出上下文 / 双面两遍 / URP 两趟），判据是 FrameDebugger 的 draw call 计数。
