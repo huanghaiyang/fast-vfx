@@ -2792,3 +2792,14 @@ r100f.5 **本轮仍不采纳为默认**：这是着色语义改动（`_MainTextu
 r100f.6 **回归**：默认路径读数仍 `cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`（逐位不变）；`npx vue-tsc --noEmit` exit 0。
 
 r100f.7 **下一步**：① 用 `?noColorMask=1` 在 `1_speed_buff_loop_solo_cam46` / `aoe_spear_sword_blue_solo_cam46` / `silver idx12` 三处跑 A/B，量 `meanLum/cover/bbox` 相对 Unity 的偏差是否整体变小；② 全部不变差才翻默认，并保留 `?legacyColorMask=1` 回退；③ 翻默认后重跑门禁三件套（`qa-trace` / `vite build`）。
+
+## 8.r100f 跨 preset 回归（`?noColorMask=1`）
+
+r100f.8 **结论：该开关在其它层上是惰性的，只对 idx4 一类"灰度遮罩贴图"生效。**
+- `silver_shootingstar` idx12（`Clair_Coaster_Offset`，P1-5 真值层，30 帧 t=0.2…6，1024²，cam/target/fov 取自 `run.json`）：两变体 **30/30 帧逐位相同**；`--list` 显示该层 `mapTex: ""` ⇒ 无贴图、不走 `USE_MAP` 分支。
+- `holy_trail` idx17（`FuzzAdd_Soft`）/ idx18（`Smoke_loop_flipbook_thingy_alpha_soft`），t=0.3：两变体 **逐位相同**（idx17 `cover 0.0157 / peak 0.1685 / bbox 0.142×0.142`，idx18 `cover 0.0055 / peak 0.9790 / bbox 0.089×0.092`）；idx18 同帧 `shape.py`(thr2) B/A 恒 `0.760/0.772`。
+- 只有 idx4（`FuzzAdd_Soft` 里那族 64×64 灰度高斯主贴图）被改变，且如 r100f.4 所述把径向曲线拉回 Unity ±7%。
+
+r100f.9 **因此不能直接翻默认**：`diffuseColor *= texelColor` 是**通用**做法，对"彩色贴图"是对的（颜色必须来自贴图）；只有在"贴图当遮罩用、alpha 与亮度同源"时才应只乘 alpha。**翻默认的前置条件是加 CPU 侧贴图判定**：装配材质时抽样贴图，若「rgb 三通道近似相等且 a ≈ 亮度」则判为遮罩贴图 ⇒ 设 `uMaskColorMul=0`，否则保持 1。这样彩色特效零风险。
+
+r100f.10 **下一步（唯一主线，按序）**：① 在 `SpriteBatch.ts` 加贴图灰度/遮罩判定并接 `uMaskColorMul`（`?legacyColorMask=1` 强制回旧行为）；② 用 idx4 复跑确认仍 ±7%，用 silver idx12（30 帧）+ idx17/18 确认逐位不变；③ 全绿才翻默认并重跑 `qa-trace` / `vite build`。
