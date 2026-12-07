@@ -15,6 +15,13 @@
 > ⑫ **`?dbgUv=1` 实测我方 uv 各向异性**：可见区内 `vUv.x` 跨度 0.968 / `vUv.y` 跨度 0.863，每像素 uv 密度 **u/v = 1.37** ⇒ 先查 u、v 为什么按不同边长铺（`size3D` 的 u/v 来源），这是"我方更宽更方"的直接嫌疑。
 > ⑬ **缺口 43（新）**：Unity 侧无法平坦化取 quad 足迹——`_MainAlphaChannel=0:0:0:0` 得 alpha=0 全黑；`[QUAD]` 的 `c0..c3` 是**相对粒子偏移**（不是世界角点），`[PXEDGE]` 又比同帧可见 bbox 小，自相矛盾。要拿 Unity 足迹必须扩 `QuadProbe` dump 世界矩阵 + 逐顶点世界坐标。
 > ⑩ **P1-5/P1-7 真值口径已复核**：`silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset` 单层 `cover 0.00844 / bboxW 0.3288` 与旧账 `0.00834 / 0.32874` 吻合 ⇒ **历史真值取自正确单层，不是 r99f 那类事故，无需重取**。
+> **【r100f 当前指针 · 必读（最新）】** HEAD=`fade5f6`。**缺口 45 机制已定案：主贴图遮罩被重复乘进颜色**（详见 `ROADMAP.md §8.r100f`）。
+> ⓐ **缺口 47 已闭合**：`?dbgTexA` 用 define 或 uniform、只要注入点在 `uberfxMaterial.ts` 的 `applyUberfx()` 里就**永远不生效**——真正被绘制的是 `SpriteBatch.ts` 里 `new ShaderMaterial({...})` 新建的材质实例。**新诊断 uniform 一律加在 `SpriteBatch.ts` 的 `uStretchAnchor` 之后**（现有三处：`uStretchAnchor` / `uDbgTexA` / `uNoColorMask`）。
+> ⓑ **遮罩铺开度**：`?stretchAnchor=0.663&dbgTexA=1` ⇒ 主体贴图 alpha 在 quad 上 `0.108×0.142`（quad 的 **52%/58%**），峰值 0.996，r=80 仍有值 ⇒ **遮罩比 Unity 可见区更宽**，问题不在遮罩尺寸、不在 uv 域。
+> ⓒ **缺口 45 定案**：非通道分支 `diffuseColor *= texelColor` 把灰度遮罩**同时乘进 rgb 与 alpha** ⇒ 我方最终亮度 ∝ 遮罩²，Unity ∝ 遮罩¹（归一化后 Unity 最终曲线与我方**遮罩**曲线几乎重合）。判据：比值表 r=0…65 从 `0.180` 单调塌到 `0.018`。
+> ⓓ **验证开关 `?noColorMask=1`（默认关）**：idx4 t=0.3 ⇒ `peak 0.1624`(U 0.1622) / `maskMean 0.0792`(0.0750) / `cover 0.0062`(0.0058) / bbox `0.082×0.107`(U 0.081×0.095)；`shape.py` B/A 从 `0.676/0.764` → **`0.919/1.032`**；**径向剖面 r=0…50 与 Unity 逐点差 ≤7%**（基线 r=50 只有 0.23×）。
+> ⓔ **仍未翻默认**：着色语义改动需跨 preset A/B 不变差。下一步唯一主线：在 `embers` / `aoe_spear_sword_blue` / `silver idx12` 上跑同开关 A/B（这三处 ref 是旧目录格式、无 `byIndex`，先确认其时间与索引）⇒ 全部不变差才翻默认，并保留 `?legacyColorMask=1` 回退 + 重跑门禁。
+> ⓕ **纪律**：默认路径读数逐位不变（`cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`），`vue-tsc` exit 0。**新开关必须先证明"自己是活的"**（拿一个必然改变输出的参照，如 `?alphaPow=2`），否则会像缺口 47 那样白测一轮。
 > **【r100d 当前指针 · 必读】** 承接 r100：残差已从"尺度"收敛到"贴图内容域"，**几何锚点已实证闭合**（详见 `ROADMAP.md §8.r100d`）。
 > ⓐ **Unity quad 世界四角（权威）**：`[QUADW]` 的 `w0..w3` 按 fov46 / 方形 1024² / cam `9.0909,5.4545,32.8277`→target `0,0,4.04` 重投影 = `0.2094×0.2433`，**H/W 1.162**（`.qa-p29\proj-quad.py` 可复算）。**⑤ 里的 0.155/0.189 是算错，已作废。**
 > ⓑ **锚点开关（默认关）**：`?stretchAnchor=<f>`（`stretched_bb_particle_vert.glsl.ts` 的 `uStretchAnchor` + `SpriteBatch.ts` 装配）。`0.663` 时我方完整 quad 足迹 = **0.2090×0.2432 / H/W 1.164**，对 Unity 四角差 0.2%/0.04% ⇒ 锚点这条闭合，**但 0.663 ≈ 2/3 的参数来源未解（缺口 44），暂不设默认**。
