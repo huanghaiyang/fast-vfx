@@ -234,9 +234,16 @@ export default /* glsl */ `
         #endif
     #else
         #ifdef USE_MAP
-            diffuseColor *= texelColor;
-            // r100f 单变量：这一支把 texel 同时乘进 rgb 与 a ⇒ 亮度 ∝ 遮罩²（实测比值 0.18→0.02），
-            // 而 Unity 真值亮度 ∝ 遮罩¹。?noColorMask=1 把颜色侧的遮罩撤掉，只保留 alpha 侧。
+            // r100f：主贴图当「遮罩」用时只乘 alpha，不重复乘 rgb。
+            // 依据：idx4 的 64×64 灰度高斯贴图被 diffuseColor *= texelColor 同时乘进 rgb 与 a
+            // ⇒ 亮度 ∝ 遮罩²，而 Unity 真值 ∝ 遮罩¹（径向剖面单变量实测 ±7%）。
+            // uMaskNoColor 由 SpriteBatch 按贴图内容判定（灰度 + alpha≈亮度 ⇒ 1，其余 0 = 旧行为）。
+            // 注意 trail_frag 也用本 chunk 且不装配该 uniform：缺失时 GL 取 0 ⇒ 自动保持旧行为。
+            diffuseColor.a *= texelColor.a;
+            if ( uMaskNoColor <= 0.5 ) {
+                diffuseColor.rgb *= texelColor.rgb;
+            }
+            // 调试：?noColorMask=1 强制撤掉颜色侧遮罩（即使判定为彩色贴图）。
             if ( uNoColorMask > 0.5 && texelColor.a > 1e-4 ) {
                 diffuseColor.rgb /= vec3( texelColor.a );
             }

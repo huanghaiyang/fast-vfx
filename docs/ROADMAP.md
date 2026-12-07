@@ -2803,3 +2803,32 @@ r100f.8 **结论：该开关在其它层上是惰性的，只对 idx4 一类"灰
 r100f.9 **因此不能直接翻默认**：`diffuseColor *= texelColor` 是**通用**做法，对"彩色贴图"是对的（颜色必须来自贴图）；只有在"贴图当遮罩用、alpha 与亮度同源"时才应只乘 alpha。**翻默认的前置条件是加 CPU 侧贴图判定**：装配材质时抽样贴图，若「rgb 三通道近似相等且 a ≈ 亮度」则判为遮罩贴图 ⇒ 设 `uMaskColorMul=0`，否则保持 1。这样彩色特效零风险。
 
 r100f.10 **下一步（唯一主线，按序）**：① 在 `SpriteBatch.ts` 加贴图灰度/遮罩判定并接 `uMaskColorMul`（`?legacyColorMask=1` 强制回旧行为）；② 用 idx4 复跑确认仍 ±7%，用 silver idx12（30 帧）+ idx17/18 确认逐位不变；③ 全绿才翻默认并重跑 `qa-trace` / `vite build`。
+
+## 8.r100f 采纳：遮罩贴图自动判定（`uMaskNoColor`）
+
+r100f.11 **实现**：`SpriteBatch.ts` 装配材质时抽样主贴图（8×8 缩略），判据「rgb 三通道差 ≤10 **且** alpha 与亮度差 ≤12 **且** 存在 a>8 的像素」⇒ 判为遮罩贴图，`uMaskNoColor=1`。着色器侧改为
+
+```
+diffuseColor.a *= texelColor.a;              // alpha 侧永远乘（与原行为一致）
+if ( uMaskNoColor <= 0.5 ) diffuseColor.rgb *= texelColor.rgb;   // 只有彩色贴图才乘 rgb
+```
+
+缺失该 uniform 的路径（`trail_frag` 也用同一 chunk、不装配）GL 取 0 ⇒ **自动保持旧行为**，零风险。回退：`?legacyColorMask=1` 强制 1；`?noColorMask=1` 强制 0（调试）。
+
+r100f.12 **A/B（同帧同口径，1024²、bg=0、seed=1234、cam `9.0909,5.4545,32.8277`→`0,0,4.04`、fov46、`?stretchAnchor=0.663`）**
+| 变体 | meanLum | cover | maskMean | peak | bbox |
+|---|---|---|---|---|---|
+| Unity idx4 t=0.3 | 0.0006 | 0.0058 | 0.0750 | 0.1622 | 0.081×0.095 |
+| 新默认（自动判定） | 0.0006 | 0.0062 | 0.0792 | 0.1624 | **0.082×0.107** |
+| `?legacyColorMask=1`（旧） | 0.0003 | 0.0028 | 0.0751 | 0.1622 | 0.056×0.072 |
+
+`shape.py`(thr2) B/A 由 **0.676 / 0.764** → **0.919 / 1.032**；径向剖面 r=0…50 与 Unity 逐点差 ≤7%（旧账 r=50 只有 0.23×）。四个 bbox 里只有高度仍偏大 12.6%（Unity 0.095 vs 我方 0.107），登记为残余。
+
+r100f.13 **零回归验证**
+- `silver_shootingstar` idx12（P1-5 真值层，30 帧 t=0.2…6）：新默认 vs 旧默认 **30/30 帧逐位相同**（`diff` 计数 0）。
+- `holy_trail` idx17（`FuzzAdd_Soft`）/ idx18（`Smoke_loop_flipbook…`）t=0.3：新默认 vs 旧默认 **逐位相同**（这两层 `mapTex` 为空/非灰度遮罩，判定走旧路径）。
+- `?legacyColorMask=1` 在 idx4 上复现旧读数（`0.0028 / 0.0751 / 0.1622 / 0.056×0.072` 逐位相等）⇒ 回退开关有效。
+
+r100f.14 **门禁**：`vue-tsc` exit 0；`node tools/qa-trace.mjs` → rows 1905 / {一致 1779, 派生 104, 无出处 22} / diffs 0；`npx vite build` ✓（`index-jihg0bYU.js` 1,523.78 kB / gzip 427.26 kB、`index-KZkp_9Hb.css` 35.90 kB）。
+
+r100f.15 **残余（如实登记）**：① idx4 bbox 高度仍偏大 12.6%（宽度差 1.2%、H/W 1.30 vs 1.15）；② 缺 `stretchAnchor` 默认（缺口 44，0.663 来源未解，故 A/B 用 `?stretchAnchor=0.663`、默认路径会回到旧足迹 1.12×）；③ 只在 t=0.3 单帧验证，未做多时间点。**P2-8 由 🟡 降为「颜色链路闭合、仅余足迹默认值」**，不整项结案。

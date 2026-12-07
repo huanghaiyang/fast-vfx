@@ -13,6 +13,83 @@ import {BaseSpriteBatch} from './BaseSpriteBatch';
 import {ParticleMeshPhysicsMaterial, ParticleMeshStandardMaterial} from './materials/ParticleMaterials';
 
 /**
+ * r100f：判定主贴图是否「被当遮罩用」——近似灰度，且 alpha ≈ 亮度。
+ *
+ * 背景：`tile_fragment` 的非通道分支原本是 `diffuseColor *= texelColor`，对彩色贴图正确
+ * （颜色本就来自贴图）；但 UberFX 里大量主体贴图是**灰度高斯遮罩**，同时被乘进 rgb 与 a
+ * ⇒ 最终亮度 ∝ 遮罩²，而 Unity 真值 ∝ 遮罩¹（idx4 径向剖面单变量实测 ±7%，见 ROADMAP §8.r100f）。
+ *
+ * 只抽样 8×8，成本可忽略；拿不到像素（图未就绪、类型不认识）一律返回 false ⇒ 保持旧行为。
+ */
+const _maskLike = new WeakMap<object, boolean>();
+function isMaskLikeTexture(tex: any): boolean {
+    if (!tex || typeof tex !== 'object') return false;
+    const cached = _maskLike.get(tex);
+    if (cached !== undefined) return cached;
+
+    const img: any = tex.image ?? tex.source?.data;
+    if (!img) return false;
+
+    let w = 0;
+    let h = 0;
+    let data: any = null;
+    try {
+        if (img.data && img.width && img.height) {
+            // DataTexture / ImageData 之类：直接读
+            w = img.width;
+            h = img.height;
+            data = img.data;
+        } else if (
+            typeof document !== 'undefined' &&
+            (img.naturalWidth || img.width) &&
+            (img.naturalHeight || img.height)
+        ) {
+            const n = 8;
+            const cv = document.createElement('canvas');
+            cv.width = n;
+            cv.height = n;
+            const c2d = cv.getContext('2d');
+            if (!c2d) return false;
+            c2d.drawImage(img, 0, 0, n, n);
+            data = c2d.getImageData(0, 0, n, n).data;
+            w = n;
+            h = n;
+        }
+    } catch {
+        return false;
+    }
+    if (!data || !w || !h) return false;
+    if (data.length !== w * h * 4) return false;
+
+    let gray = true;
+    let alphaLum = true;
+    let hasAlpha = false;
+    for (let i = 0; i + 3 < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const a = data[i + 3];
+        if (Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b)) > 10) {
+            gray = false;
+            break;
+        }
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (a > 8) {
+            hasAlpha = true;
+            if (Math.abs(a - lum) > 12) {
+                alphaLum = false;
+                break;
+            }
+        }
+    }
+
+    const res = gray && alphaLum && hasAlpha;
+    _maskLike.set(tex, res);
+    return res;
+}
+
+
+/**
  * A VFX batch that render sprites in a batch.
  * (WebGLRenderer / GLSL implementation, buffers and CPU fill are shared in {@link BaseSpriteBatch})
  */
@@ -283,10 +360,27 @@ export class SpriteBatch extends BaseSpriteBatch {
             uniforms['uDbgTexA'] = new Uniform(
                 typeof location !== 'undefined' && /(?:^|[?&])dbgTexA=1(?:[&#]|$)/.test(location.search) ? 1 : 0
             );
-            // r100f：?noColorMask=1 —— 把主贴图遮罩从颜色里撤掉的单变量开关（默认 0 = 产品路径）。
+            // r100f：?noColorMask=1 —— 强制把主贴图遮罩从颜色里撤掉（单变量/调试用）。
             uniforms['uNoColorMask'] = new Uniform(
                 typeof location !== 'undefined' && /(?:^|[?&])noColorMask=1(?:[&#]|$)/.test(location.search) ? 1 : 0
             );
+            // r100f：uMaskColorMul —— 「主贴图 RGB 是否参与颜色乘法」。
+            // 依据 r100f.3/r100f.4：idx4 的 64×64 灰度高斯主贴图被当遮罩用，`diffuseColor *= texelColor`
+            // 把它同时乘进 rgb 与 a ⇒ 最终亮度 ∝ 遮罩²，而 Unity 真值是 ∝ 遮罩¹（径向剖面实测差 ≤7%）。
+            // 但这条通用乘法对「彩色贴图」是对的（颜色本就来自贴图），所以按贴图内容判定：
+            //   贴图近似灰度 且 alpha ≈ 亮度 ⇒ 判定为遮罩贴图 ⇒ 不乘 rgb（只乘 alpha）
+            // 回退：?legacyColorMask=1 强制 1（旧行为）；?noColorMask=1 强制 0。
+            {
+                const legacyColorMask =
+                    typeof location !== 'undefined' &&
+                    /(?:^|[?&])legacyColorMask=1(?:[&#]|$)/.test(location.search);
+                const forceNoColorMask =
+                    typeof location !== 'undefined' &&
+                    /(?:^|[?&])noColorMask=1(?:[&#]|$)/.test(location.search);
+                const mapTex = (this.settings.material as any)?.map;
+                const isMask = !legacyColorMask && !forceNoColorMask && isMaskLikeTexture(mapTex);
+                uniforms['uMaskNoColor'] = new Uniform(isMask ? 1 : 0);
+            }
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,
