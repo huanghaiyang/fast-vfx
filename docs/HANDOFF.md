@@ -23,6 +23,9 @@
 > ⓔ **时间无关**：t=0.1/0.3/0.6 四角逐位相同（`[SIZEOL] enabled=False`，尺寸恒 8/20.34）⇒ 锚点不是时间或尺寸的函数，本系统只能得到一个比值，不能靠"换时刻验证比例"。
 > ⓕ **下一步（唯一路径）**：解缺口 45 —— 先把我方 idx4 实际采到的 tile 内容 dump 出来（atlas cell 像素），与 Unity `mainTex` 64×64 逐像素/逐包络对比；再查 `mapTransform`/alpha 窗口是否把圆斑剪成了细斜条。**45 解掉之前不动 `applyUnityStretch`、不开 `stretchAnchor` 默认。**
 > ⓖ **回归**：默认路径读数逐位不变（`cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`），`vue-tsc` exit 0。
+> ⓗ **r100e 收敛（缺口 45）**：主体贴图本体是**纯径向高斯**（64×64 极坐标平均 `r=0:255/6:198/12:126/18:62/22:28/26:0.9/30:0`，内容直径应铺到 quad 约 **80%**），而实测只占 **26%–30%** ⇒ 差 2.7×，不是贴图小。径向剖面同口径：Unity `75/62/45/30/20/15/13` vs 我方 `71/49/29/21/15/None/None` ⇒ **同一峰值、更陡的尾部**（我方 48px 归零、Unity 到 60px），蓝占比两侧恒 0.57。
+> ⓘ **工具缺口 46/47（新）**：`?dbgAlpha / ?dbgNoDissolve / ?erosionW / ?dbgNoAo / ?noAlphaOv` 的 define/uniform 全在 `applyUberfx()` 的 `if (!uf) return;` 之后 ⇒ 对无通道层（idx4）静默无效（实测八档逐位相同）；新加的 `?dbgTexA=1`（画主体 alpha）define 已注入 9 个材质但块不执行，原因未定位。
+> ⓙ **下一步**：先让 `dbgTexA` 生效拿到"遮罩铺开度"；铺开度≈80% ⇒ 变窄在 alpha 之后（先解 46 才能单变量）；≈30% ⇒ 是 `vUv`/`mapTransform`/图集裁切。产品路径仍未改动，`stretchAnchor` 默认 0。
 > **110 个存在同名桶压缩的 preset** 的 Custom1 注入结果发生变化（详见 §14.25.6）。在 r45 之后
 > 重建的新基线中，这批 preset 的像素帧部分失效，需在新 Custom1 基线下重新逐层取证；不含同名桶
 > 的 preset 配对结果不变、逐像素不变。另：旧侧表「正常产表 `is_effective()` 过滤」与
