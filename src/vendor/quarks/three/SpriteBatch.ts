@@ -276,6 +276,17 @@ export class SpriteBatch extends BaseSpriteBatch {
                     ? Number((/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1] || 0)
                     : 0
             );
+            // r100f：?dbgTexA=1 画主体贴图 alpha 的开关。
+            // r100e/r100f 实测：写在 uberfxMaterial 的 define 与 uniform 都到不了真正被绘制的这个
+            // ShaderMaterial（define 虽进了 material.defines 但程序不重编译；uniform 则 key 不存在，
+            // GL 取默认 0 ⇒ 两种实现都静默无效，缺口 47）。因此装配点必须在这里。
+            uniforms['uDbgTexA'] = new Uniform(
+                typeof location !== 'undefined' && /(?:^|[?&])dbgTexA=1(?:[&#]|$)/.test(location.search) ? 1 : 0
+            );
+            // r100f：?noColorMask=1 —— 把主贴图遮罩从颜色里撤掉的单变量开关（默认 0 = 产品路径）。
+            uniforms['uNoColorMask'] = new Uniform(
+                typeof location !== 'undefined' && /(?:^|[?&])noColorMask=1(?:[&#]|$)/.test(location.search) ? 1 : 0
+            );
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,

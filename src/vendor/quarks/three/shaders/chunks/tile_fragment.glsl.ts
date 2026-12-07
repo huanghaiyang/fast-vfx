@@ -177,6 +177,12 @@ export default /* glsl */ `
             diffuseColor.rgb = pow( max( diffuseColor.rgb, vec3( 0.0 ) ), vec3( 2.2 ) );
         #endif
         diffuseColor.rgb *= chRGB;
+        // r100f 单变量：主贴图（灰度高斯）被当遮罩乘进颜色后又乘进 alpha，结果亮度 ∝ 遮罩²，
+        // 而 Unity 真值的径向剖面 与遮罩自身几乎重合（∝ 遮罩¹）。这里提供反向开关验证：
+        // ?noColorMask=1 把 chRGB 从颜色里撤掉（等价 chRGB=1），只保留 alpha 侧的遮罩。
+        if ( uNoColorMask > 0.5 ) {
+            diffuseColor.rgb /= max( chRGB, vec3( 1e-4 ) );
+        }
         #ifdef UBERFX_DEBUG_STAGE
             vec3 stDbg1 = diffuseColor.rgb;
         #endif
@@ -207,12 +213,6 @@ export default /* glsl */ `
         diffuseColor.rgb = vec3( chA );
         diffuseColor.a = 1.0;
         #endif
-        #ifdef DEBUG_TEXA
-        // r100e：画主体贴图的 alpha（网格围内恒为 1，不参与任何后续衰减）。
-        if ( diffuseColor.a < 0.002 ) discard;
-        diffuseColor.rgb = vec3( texelColor.a );
-        diffuseColor.a = 1.0;
-        #endif
         #ifdef DEBUG_CONST
         diffuseColor.rgb = vec3( uDbgConst );
         diffuseColor.a = 1.0;
@@ -235,6 +235,11 @@ export default /* glsl */ `
     #else
         #ifdef USE_MAP
             diffuseColor *= texelColor;
+            // r100f 单变量：这一支把 texel 同时乘进 rgb 与 a ⇒ 亮度 ∝ 遮罩²（实测比值 0.18→0.02），
+            // 而 Unity 真值亮度 ∝ 遮罩¹。?noColorMask=1 把颜色侧的遮罩撤掉，只保留 alpha 侧。
+            if ( uNoColorMask > 0.5 && texelColor.a > 1e-4 ) {
+                diffuseColor.rgb /= vec3( texelColor.a );
+            }
         #endif
     #endif
 
@@ -300,6 +305,12 @@ export default /* glsl */ `
     #endif
 #endif
 
+// r100f：?dbgTexA 的运行时分支（不靠 define，见 uberfx_pars_fragment 里的说明）。
+// 画主体贴图 alpha 当灰度、alpha 置 1 ⇒ 读出的 bbox 就是「遮罩在本 quad 上的铺开度」。
+if ( uDbgTexA > 0.5 ) {
+    diffuseColor.rgb = vec3( texelColor.a );
+    diffuseColor.a = 1.0;
+}
 // r100 工具缺口 42 兜底：上面那批 DEBUG_* 诊断块全部包在 UBERFX_CHANNEL 的 #ifdef 里，
 // 而 applyUberfx 在 uf.channel 为空时会提前 return（UBERFX_CHANNEL 不注入）。
 // 于是「材质没有 _MainTextureChannel」的层（如 holy idx4 FuzzAdd_Soft）即使带上了
@@ -314,10 +325,6 @@ export default /* glsl */ `
 #endif
 #if defined( DEBUG_UV ) && !defined( UBERFX_CHANNEL )
     diffuseColor.rgb = vec3( vUv, 0.0 );
-    diffuseColor.a = 1.0;
-#endif
-#if defined( DEBUG_TEXA ) && !defined( UBERFX_CHANNEL )
-    diffuseColor.rgb = vec3( texelColor.a );
     diffuseColor.a = 1.0;
 #endif
 `

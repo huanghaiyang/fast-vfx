@@ -118,4 +118,9 @@ uniform vec2 uDetailST;
 uniform vec2 uDetailOff;
 uniform float uDetailTime;
 #endif
-`;
+
+// r100f：?dbgTexA=1 的开关。这里刻意用「常声明的 uniform」而不是 define ——
+// 实测 ?dbgTexA=1 的 define 确实写进了 material.defines（qa-mat 复核 9 个材质），
+// 但程序没有被重编译，块不执行（缺口 47）；改成运行时 uniform 就绕开这条装配路径。
+uniform float uDbgTexA;
+uniform float uNoColorMask;`;

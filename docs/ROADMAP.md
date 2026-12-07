@@ -2774,3 +2774,21 @@ r100e.6 **工具缺口 47（新）**：为量"遮罩本身铺多宽"新增 `?dbg
 r100e.7 **本轮不改产品路径**：`stretchAnchor` 默认仍 0；新增的都是诊断 define/脚本。回归：默认路径读数仍为 `cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`（与 r100d 同值）。
 
 r100e.8 **下一步**：① 先让 `DEBUG_TEXA`（或等价手段）真的跑起来，拿到"遮罩在 quad 上的铺开度"这一个数；② 若铺开度≈80% ⇒ 变窄发生在 alpha 之后（`UBERFX_DISSOLVE` / soft / `uAlpha`），届时必须先解缺口 46 才能单变量；③ 若铺开度≈30% ⇒ 是 `vUv`/`mapTransform`/图集裁切，回到贴图域改。**顺序不能反**。
+
+---
+
+## 8.r100f 根因定案：主贴图遮罩被重复乘进颜色（亮度 ∝ 遮罩²）
+
+r100f.1 **工具缺口 47 已解**：`?dbgTexA` 的 define 版本确实进了 `material.defines`（`qa-mat` 复核 9 个材质）但**程序不重编译**，uniform 版本也一样（`applyUberfx` 注入了、真正被绘制的那颗 `ShaderMaterial` 里根本没这个 key，GL 取默认 0）。**装配点必须在 `SpriteBatch.ts` 创建 ShaderMaterial 处**（与 `uStretchZeroSpeed`/`uStretchAnchor` 同一处）。改到那里后 `?dbgTexA=1` 立刻生效，读数与"临时强制 `#if 1`"逐位相同 ⇒ 这条闭合。
+
+r100f.2 **遮罩铺开度（`?stretchAnchor=0.663&dbgTexA=1`）**：我方主体贴图的 alpha 在 quad 上铺开 **0.108×0.142**（= quad 的 **52%/58%**），峰值 **0.996**；径向到 r=80 仍有值。⇒ 遮罩本身**比 Unity 的可见区还宽**，变窄不在遮罩、也不在 uv 域。
+
+r100f.3 **比值剖面（我方最终 / 我方遮罩，按半径）**：`0.180 / 0.166 / 0.147 / 0.128 / 0.110 / 0.093 / 0.077 / 0.064 / 0.053 / 0.045 / 0.038 / 0.030 / 0.024 / 0.018`（r=0…65 步长 5）—— 单调塌陷。**归一化后的形状**：Unity 最终 `1.00/0.97/0.89/0.79/0.69/0.58/0.48/0.39/0.30/0.23/0.17/0.13/0.09` 与我方**遮罩** `1.00/1.00/0.96/0.87/0.77/0.67/0.56/0.45/0.35/0.26/0.19/0.13/0.09` 几乎重合 ⇒ **Unity 最终亮度 ∝ 遮罩¹，我方 ∝ 遮罩²**：`tile_fragment` 的非通道分支 `diffuseColor *= texelColor` 把灰度遮罩**同时乘进 rgb 与 alpha**，各乘一次。
+
+r100f.4 **单变量验证 `?noColorMask=1`（撤掉颜色侧的遮罩、只留 alpha 侧）**：`peak 0.1624`（Unity 0.1622）、`maskMean 0.0792`（0.0750）、`cover 0.0062`（0.0058）、bbox **0.082×0.107**（Unity 0.081×0.095）；`shape.py` 阈值扫描 B/A 从 **0.676/0.764** 变成 **0.919/1.032**。**径向剖面 r=0…50 与 Unity 逐点差 ≤7%**（`1.02/1.02/1.04/1.05/1.06/1.07/1.07/1.06/1.05/1.02/0.99`），r=65 时 0.91。⇒ **缺口 45 的机制已定案**：遮罩重复相乘。
+
+r100f.5 **本轮仍不采纳为默认**：这是着色语义改动（`_MainTextureChannel` 链的行为），必须先在多 preset 上做 A/B 确认不变差。`?noColorMask=1` 与 `?dbgTexA=1` 都是默认关的诊断开关；`uNoColorMask` 与 `uDbgTexA` 一律在 `SpriteBatch.ts` 装配。
+
+r100f.6 **回归**：默认路径读数仍 `cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`（逐位不变）；`npx vue-tsc --noEmit` exit 0。
+
+r100f.7 **下一步**：① 用 `?noColorMask=1` 在 `1_speed_buff_loop_solo_cam46` / `aoe_spear_sword_blue_solo_cam46` / `silver idx12` 三处跑 A/B，量 `meanLum/cover/bbox` 相对 Unity 的偏差是否整体变小；② 全部不变差才翻默认，并保留 `?legacyColorMask=1` 回退；③ 翻默认后重跑门禁三件套（`qa-trace` / `vite build`）。
