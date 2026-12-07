@@ -1,7 +1,7 @@
 # FastVFX 复刻工程 · 交接文档
   `EXTRA_QUERY="legacyDetailColor=1"` 跑 legacy；再 `py -3 tools/qa-grid200-compare.py --unity docs/unity-ref/silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset --ours <dir> --times docs/unity-ref/silver_shootingstar_solo_grid200/times.json --out <cmp>`。
 - **复跑命令**（A/B）：`$env:TIMES="0.2,0.4,...,6"; $env:EXPECTED_OBJECTS="14"; $env:BASE_URL="http://127.0.0.1:5273/"; $env:SOLO_INDEX="12"; node docs/unity-probe/regression-capture.mjs silver_shootingstar tmp-r58/silver/product_idx12`；
-> **【r100 当前指针 · 必读】** 承接 r99g：**颜色/峰值/掩膜均值已全等 Unity，残差是「各向异性尺度 1.13×/1.10× + 质心 (+24,+18)px」**（详见 `ROADMAP.md §8.r100`）。
+> **【r100 当前指针 · 必读】** 承接 r99g：**颜色/峰值/掩膜均值已全等 Unity，残差是「各向异性尺度 1.13×/1.10× + 质心 (+24,+18)px」**（详见 `ROADMAP.md §8.r100`）。⚠️ **本条已被下方【r100d 当前指针】取代：⑤ 的 0.155/0.189 与 ⑧ 的第②步（用 `_MainAlphaChannel=0:0:0:0` 平坦化）均已作废，尺度/四角一律以 r100d 为准。**
 > ① **口径事故（r99f 立）**：`VFXBatchRenderer` 带 `-vfxSoloIndex` 时会渲两次——solo 帧进 **`<out>/idxNN_<层名>/`**，另有一张全层合成图。r97 起被当"idx4 真值"的 `holy_trail_00.png` 实际是 **18 系统 / 49 粒子**合成图（`[CNT]` 探针铁证）。**已加固**：solo 时合成图改写 `<out>/_composite/`。
 > ② **真·单层 A/B（t=0.3，bg=0，1024²，seed=1234）**：Unity `peak=0.1622 / maskMean=0.0750 / 峰值像素 (24,41,85)`；我方 `peak=0.1622 / maskMean=0.0749 / 峰值像素 (24,41,85)` ⇒ 颜色链路已对。
 > ③ **残差新定性（r100，用 `.qa-p29\shape.py` 阈值扫描）**：thr 2→56 六档上 **B/A 恒定**（宽 1.12–1.14、高 1.09–1.10），H/W Unity 1.15–1.20 vs 我方 1.12–1.15 ⇒ **形状一致、纯各向异性尺度差**。r84/r95 的"Unity 外圈柔尾、我方缺失"判读**作废**（旧口径：合成图 + 非纯黑背景 + 未归一尺度）。已排除相机混差（用 Unity 确切机位重抓，读数逐字相同）。
@@ -15,6 +15,14 @@
 > ⑫ **`?dbgUv=1` 实测我方 uv 各向异性**：可见区内 `vUv.x` 跨度 0.968 / `vUv.y` 跨度 0.863，每像素 uv 密度 **u/v = 1.37** ⇒ 先查 u、v 为什么按不同边长铺（`size3D` 的 u/v 来源），这是"我方更宽更方"的直接嫌疑。
 > ⑬ **缺口 43（新）**：Unity 侧无法平坦化取 quad 足迹——`_MainAlphaChannel=0:0:0:0` 得 alpha=0 全黑；`[QUAD]` 的 `c0..c3` 是**相对粒子偏移**（不是世界角点），`[PXEDGE]` 又比同帧可见 bbox 小，自相矛盾。要拿 Unity 足迹必须扩 `QuadProbe` dump 世界矩阵 + 逐顶点世界坐标。
 > ⑩ **P1-5/P1-7 真值口径已复核**：`silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset` 单层 `cover 0.00844 / bboxW 0.3288` 与旧账 `0.00834 / 0.32874` 吻合 ⇒ **历史真值取自正确单层，不是 r99f 那类事故，无需重取**。
+> **【r100d 当前指针 · 必读】** 承接 r100：残差已从"尺度"收敛到"贴图内容域"，**几何锚点已实证闭合**（详见 `ROADMAP.md §8.r100d`）。
+> ⓐ **Unity quad 世界四角（权威）**：`[QUADW]` 的 `w0..w3` 按 fov46 / 方形 1024² / cam `9.0909,5.4545,32.8277`→target `0,0,4.04` 重投影 = `0.2094×0.2433`，**H/W 1.162**（`.qa-p29\proj-quad.py` 可复算）。**⑤ 里的 0.155/0.189 是算错，已作废。**
+> ⓑ **锚点开关（默认关）**：`?stretchAnchor=<f>`（`stretched_bb_particle_vert.glsl.ts` 的 `uStretchAnchor` + `SpriteBatch.ts` 装配）。`0.663` 时我方完整 quad 足迹 = **0.2090×0.2432 / H/W 1.164**，对 Unity 四角差 0.2%/0.04% ⇒ 锚点这条闭合，**但 0.663 ≈ 2/3 的参数来源未解（缺口 44），暂不设默认**。
+> ⓒ **着色不变**：同一 A/B 下 `peak 0.1622`、`maskMean 0.0751`（Unity 0.0750）不变 ⇒ 锚点只换落位不改 alpha。**注意 `qa-perframe` 的 `maskMean` 是 mask 内均值，缩放天然不变，不能判尺度**（纠正 ②"全等"的适用范围）。
+> ⓓ **剩余唯一差（缺口 45）**：quad 矩形对齐后，可见内容仍小 —— 我方 `57×74px`（占 quad 26.6%/29.7%）vs Unity `83×97px`（38.7%/39.0%），线度 1.46×/1.31×，形态上我方细斜斑、Unity 圆斑（内容 H/W 1.30 vs 1.17）。两侧 quad/uv（`[UV0]` 与 `?dbgUv` 均 0…1）/图集同源都一致 ⇒ **只可能落在贴图内容域**（tile 内容、`mapTransform`、alpha 窗口），与拉伸几何无关。
+> ⓔ **时间无关**：t=0.1/0.3/0.6 四角逐位相同（`[SIZEOL] enabled=False`，尺寸恒 8/20.34）⇒ 锚点不是时间或尺寸的函数，本系统只能得到一个比值，不能靠"换时刻验证比例"。
+> ⓕ **下一步（唯一路径）**：解缺口 45 —— 先把我方 idx4 实际采到的 tile 内容 dump 出来（atlas cell 像素），与 Unity `mainTex` 64×64 逐像素/逐包络对比；再查 `mapTransform`/alpha 窗口是否把圆斑剪成了细斜条。**45 解掉之前不动 `applyUnityStretch`、不开 `stretchAnchor` 默认。**
+> ⓖ **回归**：默认路径读数逐位不变（`cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`），`vue-tsc` exit 0。
 > **110 个存在同名桶压缩的 preset** 的 Custom1 注入结果发生变化（详见 §14.25.6）。在 r45 之后
 > 重建的新基线中，这批 preset 的像素帧部分失效，需在新 Custom1 基线下重新逐层取证；不含同名桶
 > 的 preset 配对结果不变、逐像素不变。另：旧侧表「正常产表 `is_effective()` 过滤」与

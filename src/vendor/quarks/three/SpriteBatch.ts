@@ -268,6 +268,14 @@ export class SpriteBatch extends BaseSpriteBatch {
             uniforms['uStretchZeroSpeed'] = new Uniform(
                 !legacyStretchVelocity && (this.settings as any).stretchZeroSpeed ? 1 : 0
             );
+            // r100d：拉伸 quad 的锚点偏移（单位＝长度倍数，默认 0 = 现状）。
+            // 依据 QuadProbe `[QUADW]` 世界四角：Unity 相对粒子 z ∈ [−13.49,−33.83]，我方 [0,−20.34]，
+            // 差 −13.49 = 20.342 × 0.663。`?stretchAnchor=0.663` 用于单变量验证，未采纳为默认。
+            uniforms['uStretchAnchor'] = new Uniform(
+                typeof location !== 'undefined'
+                    ? Number((/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1] || 0)
+                    : 0
+            );
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,

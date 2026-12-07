@@ -45,6 +45,12 @@ uniform float speedFactor;
 // uStretchZeroSpeed 由 SpriteBatch 按系统 startSpeed 装配（1 = 渲染侧按零速处理），
 // ?legacyStretchVelocity=1 时为 0，回到 r78 之前「吃积分速度」的行为。
 uniform float uStretchZeroSpeed;
+// r100d / 缺口 43 实测：Unity 的拉伸 quad 并不以粒子为起点。QuadProbe [QUADW]（世界坐标）
+// 给出 holy idx4 的四角相对粒子偏移 z ∈ [−13.49, −33.83]，而我方是 [0, −20.34] —— 两者长度
+// 相同（20.342），只差一个沿长轴的 **−13.49 = 20.34 × 0.663** 锚点偏移。
+// 这里把该偏移做成可调 uniform（默认 0 = 当前行为，只有 URL 带 stretchAnchor 参数时才非零），
+// 用于单变量验证「锚点」是否是 Unity 与我们的唯一几何差，不做默认改动。
+uniform float uStretchAnchor;
 
 // Unity 方向（非零速）或本地 -Z 方向（零速）统一入口：
 //   - longAxis: 拉伸方向（屏幕空间视图方向）
@@ -60,7 +66,7 @@ void applyUnityStretch(inout vec4 mvPosition, vec3 longAxisWorld, float lengthFa
     }
     shortDir = normalize(shortDir);
     mvPosition.xyz += position.y * shortDir * size.x;
-    mvPosition.xyz += (position.x + 0.5) * longAxis * (size.y * lengthFactor);
+    mvPosition.xyz += (position.x + 0.5 + uStretchAnchor) * longAxis * (size.y * lengthFactor);
 }
 #endif
 
