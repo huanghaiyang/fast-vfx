@@ -2584,3 +2584,13 @@ r99.11 由此得到本层唯一残余语义缺口：**我方完全没有 `×(1+u
   按此复算中心：`c = vColor × 4` = `(0.34,0.63,2.12)` → 截断 `(0.34,0.63,1.0)` = `(88,160,255)`；实测核心 `(223,255,255)` ⇒ 中心 z 远大于 2.94（那 3% 的 ≥50 档就在这里），量级吻合。
 r99.12 未决（下一刀）：`uv0.z` 的语义与来源。已知事实：它是**逐顶点**属性、在单张 quad 内**不插值**（离散多峰）⇒ 同一像素上确实叠了多张 quad（与 r99.5 的"等效 2.4 层"一致），每张 quad 带不同 z。下一步：在 `QuadProbe` 里 dump 顶点流的 `TEXCOORD0` 原始 4 分量（不经调试材质，避免换 shader 改顶点布局），确认 z 是"每 quad 一个值"还是"每粒子随机"。
 r99.13 本轮新增产物：`.qa-p28\r99-srcone\`（SrcBlend=One 实证）、`r99-uv-z3\`（scale 0.02 高分辨率 z 分布）、`r99-dbgrend\`；`BatchRenderVFX` 新增 `-vfxDbgRend 1`（逐渲染器材质槽数/包围盒）。
+
+## 8.r99c 撤回 r99b 的「(1+uv0.z) 结案」：两条硬事实成立，但乘子来源仍未定
+
+r99.14 **撤回**：r99.11 把缺口记成 `×(1+uv0.z)` 是**过早结案**。`QuadProbe` 新增 `[VSTRM]` 后实测 idx4 的自定义顶点流只有四路 —— `Position, Normal, Color, UV` —— **没有任何 stream 往 uv0.zw 供数**，所以 `uv0.z` 在管线里就是 0；r99.9 读到的 0/2.94/≥50 多峰是**调试材质改了顶点布局后的伪值**（`UvProbe.shader` 头部注释早就警告过这一点）。
+r99.15 **排除 RT 累积**：`-vfxBg "0.0157,0.0157,0.0157"`（注意该参数是 0–1 浮点，早前传 `4` 会被钳成白色）渲染后，角落读数**正好 (4,4,4)** ⇒ 相机确实每帧清屏，`cam.Render()` 也只调一次，画面不是多帧累加出来的。
+r99.16 **保留的两条硬事实**：
+  ① `-vfxMatProp "_SrcBlend=1"`（忽略 alpha、直接加颜色）后 quad 内部**整片 255**（基线同点 (35,52,101)），而 quad 最外缘同档只到 `c≈(0.067,0.114,0.31)` ⇒ **fragment 颜色在内部区域 >1 且随位置强变化**（中心远大于 1、边缘小于 1），alpha 只负责形状。
+  ② 材质侧已找不到倍率来源：没有 Brightness/Intensity/Emission 类属性（`[MATF]` 全量浮点已核）、Emission 槽未连线（`sgtree2.py SurfaceDescription.Emission` → 未连）、Ramping/detail 均已排除、纹理是 LDR `R8G8B8A8_UNorm`。
+r99.17 剩余候选（未验）：`_Disolve_Fade_Range=(-0.25,1,0,0)` 的 erosion 链（UberFX 里 erosion 常带 `1/alpha` 型重映射，正好是"中心暴涨、边缘归零"的形状）；或 `GetExposure` 的 pre-exposition。
+r99.18 下一刀：给 `UvProbe.shader` 加"采样主贴图"档（`_ProbeCh>10` → `tex2D(_MainTex, uv0.xy)*scale`），并在批渲器换调试材质时把原材质的 `_MainTex` 一起拷过去；先看 Default-Particle 的 RGB 中心到底是不是 1.0，再决定青红皂白。
