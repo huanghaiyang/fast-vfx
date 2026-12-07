@@ -1,15 +1,17 @@
 # FastVFX 复刻工程 · 交接文档
   `EXTRA_QUERY="legacyDetailColor=1"` 跑 legacy；再 `py -3 tools/qa-grid200-compare.py --unity docs/unity-ref/silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset --ours <dir> --times docs/unity-ref/silver_shootingstar_solo_grid200/times.json --out <cmp>`。
 - **复跑命令**（A/B）：`$env:TIMES="0.2,0.4,...,6"; $env:EXPECTED_OBJECTS="14"; $env:BASE_URL="http://127.0.0.1:5273/"; $env:SOLO_INDEX="12"; node docs/unity-probe/regression-capture.mjs silver_shootingstar tmp-r58/silver/product_idx12`；
-> **【r99g 当前指针 · 必读】** **r97–r99 的「白核 / HDR / 增益」整串结论作废——口径事故：一直在量合成图，不是 idx4 单层。**
-> ① **根因**：`VFXBatchRenderer` 带 `-vfxSoloIndex` 时会渲两次：solo 帧进 **`<out>/idxNN_<层名>/`**，然后再渲一张全层合成图进 `<out>/holy_trail_00.png`。r97 起被当成"idx4 真值"的 `holy_trail_00.png` 实际是 **18 系统 / 49 粒子**的合成图。铁证是新增的 `[CNT]` 探针：同一次运行里既有 `enabledSystems=1 particleSum=1`（solo 循环），又有 `enabledSystems=18 particleSum=49`（真正 `cam.Render()` 时）。
-> ② **已加固**：`BatchRenderVFX` 现在带 `-vfxSoloIndex` 时把合成图写到 `<out>/_composite/`，根目录不再出同名文件。
-> ③ **真·单层 A/B（t=0.3，bg=0，1024²，seed=1234）**：Unity `peak=0.1622 / maskMean=0.0750 / 峰值像素 (24,41,85)`；我方 `peak=0.1622 / maskMean=0.0749 / 峰值像素 (24,41,85)`。**颜色、峰值、掩膜均值已经完全一致。**
-> ④ **残差只剩形状**：Unity bbox `0.081×0.095`（H/W=1.17），我方 0.77 档 `0.093×0.104`（1.12）、0.74 档 `0.078×0.085`（1.09）——**我方永远更"圆"**，任何单一 `spriteSizeCal` 都命中不了宽高比 ⇒ 这是 3D 拉伸的宽高比/朝向问题，不是 P2-7 的标量标定。
-> ⑤ **抓帧必带 `?bg=0`**：默认背景是 `(5,5,8)`，会把 `meanLum` 抬高到 0.02，直接毁掉 A/B。
-> ⑥ **方法学**：`qa-perframe.py` 只有亮度/覆盖类指标，色相变化会隐形；判"零变化"必须复查核心像素 RGB。
-> ⑦ **保留有效的**：Cull 实验（`_Cull=1` 全黑 / `_Cull=2` 等价双面）证明整颗 quad 是**背面**，`IsFrontFace=True` 分支（Fresnel/erosion/soft/alphaOverride）对 idx4 结构性不可达。
-> ⑧ **下一步**：① 复核 P1-5（silver idx12）与 P1-7（rpw idx20）的历史真值是否同样是合成图（大概率是，需重取 `idxNN_*/`）；② idx4 只差拉伸宽高比，去查 `unityStretch3D` / `renderLengthScale` 的轴向；③ `SPRITE_SIZE_CAL` 全局默认暂不动，改它必须先跑多层 bbox 回归。
+> **【r100 当前指针 · 必读】** 承接 r99g：**颜色/峰值/掩膜均值已全等 Unity，残差是「各向异性尺度 1.13×/1.10× + 质心 (+24,+18)px」**（详见 `ROADMAP.md §8.r100`）。
+> ① **口径事故（r99f 立）**：`VFXBatchRenderer` 带 `-vfxSoloIndex` 时会渲两次——solo 帧进 **`<out>/idxNN_<层名>/`**，另有一张全层合成图。r97 起被当"idx4 真值"的 `holy_trail_00.png` 实际是 **18 系统 / 49 粒子**合成图（`[CNT]` 探针铁证）。**已加固**：solo 时合成图改写 `<out>/_composite/`。
+> ② **真·单层 A/B（t=0.3，bg=0，1024²，seed=1234）**：Unity `peak=0.1622 / maskMean=0.0750 / 峰值像素 (24,41,85)`；我方 `peak=0.1622 / maskMean=0.0749 / 峰值像素 (24,41,85)` ⇒ 颜色链路已对。
+> ③ **残差新定性（r100，用 `.qa-p29\shape.py` 阈值扫描）**：thr 2→56 六档上 **B/A 恒定**（宽 1.12–1.14、高 1.09–1.10），H/W Unity 1.15–1.20 vs 我方 1.12–1.15 ⇒ **形状一致、纯各向异性尺度差**。r84/r95 的"Unity 外圈柔尾、我方缺失"判读**作废**（旧口径：合成图 + 非纯黑背景 + 未归一尺度）。已排除相机混差（用 Unity 确切机位重抓，读数逐字相同）。
+> ④ **构造层差异（r100 新证）**：我方 `stretched_bb_particle_vert.glsl.ts` 零速时 `longAxis = normalize(normalMatrix×(0,0,-1))` ≈ 视空间 Z，`shortDir = cross(viewDir, longAxis)` **退化**进 helper 分支（短轴落视空间 −X）⇒ 法线沿视线、长度轴指向屏幕深处；Unity baked quad 法线 `(0.86,0.51,0)` 与视线夹角 ~107°（即 r99e「整颗背面」）⇒ 两侧 quad 构造**结构性不同**。这解释了为何改长度、改 `spriteSizeCal`、改 `aoZoom` 都不动形状。
+> ⑤ **Unity 四角坐标系不可信**：`c0..c3` 的 z 在粒子后方 24.13–44.47（p0 z=10.64），按假定相机投影 `bw 0.155 / bh 0.189` 与画面 0.115/0.134 差 26%/29% ⇒ **尺寸可信、坐标系不可信**；当真值用必须同时 dump `renderer.transform`。
+> ⑥ **工具缺口 42**：`?dbgUv=1`、`?dbgConst=1` 在 Stretch 通道上**不生效**（出图与 alpha 版逐像素相同，`defs` 里没有这两个 define）——只在 `SpriteBatch.ts` L104-118 的装配路径注入。要量我方 quad 完整足迹必须给 Stretch 链单独补 define。
+> ⑦ **抓帧必带 `?bg=0`**：默认背景 `(5,5,8)` 会把 `meanLum` 抬到 0.02，直接毁 A/B。
+> ⑧ **下一步（判据已定，别跳步）**：① 给 Stretch 链补 `DEBUG_CONST`，量我方完整 quad 足迹；② Unity 用 `-vfxMatProp "_MainAlphaChannel=0:0:0:0"` 把 alpha 强制成 1（整片平坦），量 Unity 完整 quad 足迹；③ 比值仍 1.13/1.10 ⇒ 改 quad 几何构造（按 ④）；比值≈1.0 ⇒ 查 uv 域映射。**拿到足迹前不改默认、不采纳任何系数（§9.3）。**
+> ⑨ **台账**：`pipeline-cutover.md §14.62` 的 `(1+uv0.z)` 段落已加撤回标记（`[VSTRM]` 证明 idx4 无 uv0.zw 供给 + 该读数来自合成图），与 §8.r99c 一致。
+> ⑩ **P1-5/P1-7 真值口径已复核**：`silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset` 单层 `cover 0.00844 / bboxW 0.3288` 与旧账 `0.00834 / 0.32874` 吻合 ⇒ **历史真值取自正确单层，不是 r99f 那类事故，无需重取**。
 > **110 个存在同名桶压缩的 preset** 的 Custom1 注入结果发生变化（详见 §14.25.6）。在 r45 之后
 > 重建的新基线中，这批 preset 的像素帧部分失效，需在新 Custom1 基线下重新逐层取证；不含同名桶
 > 的 preset 配对结果不变、逐像素不变。另：旧侧表「正常产表 `is_effective()` 过滤」与
