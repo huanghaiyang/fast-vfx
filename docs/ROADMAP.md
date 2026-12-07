@@ -2622,3 +2622,25 @@ c = MUL( MUL( KEYWORD[Use Color Ramping?](
 r99.30 **但当前材质里 ramp 关键词没启用**（KW 只有 `_SURFACE_TYPE_TRANSPARENT,_USESOFTALPHA,_DOUBLESIDED_ON`），且 `Detail Multiply Channel=(0,0,0,0)`、`Detail Additive Channel=(0,0,0,0)` ⇒ Off 路径退化为 `ADD(1, 0) = 1`，蓝色只能来自 r99.29 里未展开的**尾部乘子**（下一个要拿的东西）。
 r99.31 **撤回 r99.20 对 DstZero 的解读**：该帧 y=508 横扫是 x380–420 蓝色渐增 → **x=430 全黑** → **x440–490 恒为 `(221,138,22)` 的均匀色块** → **x=500 全黑** → x510–570 蓝色衰减。均匀硬边色块 + 两侧空洞不是任何 ramp/uv 梯度能产生的形态，说明 `_DstBlend=0` 这组覆盖把别的几何或 shader 变体放了出来，**该帧不作为 fragment 颜色证据**。
 r99.32 **A/B 口径修正**：既然真实粒子是背面朝向，未来凡涉及 `IsFrontFace` 分支的判断，Unity 侧一律以 `_Cull=2` 为准（与双面等价但排除正面干扰）；我方实现只需实现 False 分支语义。
+
+## 8.r99f 【口径事故】r97–r99 全部「白核/增益/HDR」结论建立在合成图上，作废
+
+r99.33 **根因**：`VFXBatchRenderer` 带 `-vfxSoloIndex` 时会渲染两次——先渲 solo 帧写进 **`<out>/idxNN_<层名>/`** 子目录，再把渲染器全部恢复后渲一张全层合成图写 `<out>/holy_trail_00.png`。r97 起我一直把 `holy_trail_00.png` 当"idx4 solo 真值"在量，**实际是 18 个系统、49 个粒子的合成图**。
+r99.34 **证据（本轮新增 `[CNT]` 探针，插在 `cam.Render()` 之前）**：同一次 solo 运行里打印两行——
+  `[CNT] t=0.3 enabledSystems=1 particleSum=1`（solo 循环里）
+  `[CNT] t=0.3 enabledSystems=18 particleSum=49`（**真正渲染时**，`Holy_Trail(Clone)=0 FuzzAdd=0 FuzzAdd=2 FuzzAdd=2 FuzzAdd_Soft=1 FuzzAdd_Soft=1 FuzzAlpha_Soft=1 FuzzAdd_Soft=14 ...`）
+  ⇒ solo 在渲染前已被 `L646` 的还原逻辑撤销，**`-vfxSoloIndex` 对最终产出的 `holy_trail_00.png` 完全无效**。
+r99.35 **真·单层与我们的 A/B（t=0.3，黑底 1024²）**：
+  | 指标 | Unity 单层 `idx04_FuzzAdd_Soft/` | 我方 |
+  |---|---|---|
+  | meanLum | 0.0006 | 0.0008 |
+  | cover | 0.0058 | 0.0074 |
+  | maskMean | **0.0750** | **0.0749** |
+  | peak | **0.1622** | **0.1622** |
+  | bboxW/H | 0.081 / 0.095 | 0.093 / 0.104 |
+  | 峰值像素 | **(24,41,85)** @ (448,474) | **(24,41,85)** @ (470,490) |
+  ⇒ **idx4 的颜色、峰值、掩膜均值已经完全一致**；残差只有「我方整体偏大 ~13–15%、中心偏右下 ~20px」。
+r99.36 **撤回并重新定性 r97–r99 的这一串**：`白核为 HDR 颜色`(r97/r99b)、`(1+uv0.z) 截断`(r99b)、`同像素多次绘制`(r99)、`向白混合`(r98)、`逐通道增益 R9.52/G6.33/B3.87`(r99)、`Ramping 是活的`(r99d)、`整颗 quad 背面`(r99e) —— 这些读数和推理本身没算错，但**测量的对象是 49 粒子合成图**，不能用来描述 idx4 单层。全部降级为「合成图层面的现象」，不再作为 P2-8 的证据。
+r99.37 **Cull 实验仍有效**（它作用在材质上、与 solo 无关）：整颗 quad 相对相机是背面，`IsFrontFace=True` 分支对 idx4 不可达 —— 这条保留。
+r99.38 **下一步（改判后真正的残差）**：idx4 只差尺寸/位置 —— bbox 我方 1.15×、cover 1.27×。这正是 **P2-7 `SPRITE_SIZE_CAL`** 的职责面（当前默认 0.77，按 0.081/0.093≈0.87、0.095/0.104≈0.91 推算应约 0.68–0.69）。P2-8 的 idx4 子项可据此关闭，并顺带解锁 P2-7。
+r99.39 **工具侧防再犯**：以后凡取 solo 真值，路径必须带 `idxNN_<层名>/` 子目录；`holy_trail_00.png` 一律视为「全层合成」。
