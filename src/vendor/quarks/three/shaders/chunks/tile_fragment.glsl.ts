@@ -207,6 +207,12 @@ export default /* glsl */ `
         diffuseColor.rgb = vec3( chA );
         diffuseColor.a = 1.0;
         #endif
+        #ifdef DEBUG_TEXA
+        // r100e：画主体贴图的 alpha（网格围内恒为 1，不参与任何后续衰减）。
+        if ( diffuseColor.a < 0.002 ) discard;
+        diffuseColor.rgb = vec3( texelColor.a );
+        diffuseColor.a = 1.0;
+        #endif
         #ifdef DEBUG_CONST
         diffuseColor.rgb = vec3( uDbgConst );
         diffuseColor.a = 1.0;
@@ -308,6 +314,10 @@ export default /* glsl */ `
 #endif
 #if defined( DEBUG_UV ) && !defined( UBERFX_CHANNEL )
     diffuseColor.rgb = vec3( vUv, 0.0 );
+    diffuseColor.a = 1.0;
+#endif
+#if defined( DEBUG_TEXA ) && !defined( UBERFX_CHANNEL )
+    diffuseColor.rgb = vec3( texelColor.a );
     diffuseColor.a = 1.0;
 #endif
 `

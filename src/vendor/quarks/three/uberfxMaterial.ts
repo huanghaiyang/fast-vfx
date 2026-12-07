@@ -100,6 +100,10 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
             uniforms['uDbgConst'] = new Uniform(parseFloat(dbgConstMatch[1]));
         }
         if (/(?:^|[?&])dbgUv=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_UV'] = '';
+        // r100e 缺口 45 诊断：?dbgTexA=1 把主体贴图的 alpha 通道当灰度画出来。
+        // 目的单一：判「主体遮罩在 quad 上到底铺多宽」。bbox 若接近整颗 quad ⇒ 遮罩没问题、
+        // 变窄发生在 alpha 之后的环节；若只有 quad 的 26% ⇒ 遮罩/uv 映射本身窄。
+        if (/(?:^|[?&])dbgTexA=1(?:[&#]|$)/.test(location.search)) defines['DEBUG_TEXA'] = '';
     }
     uniforms['uAlpha'] = new Uniform(uf?.alpha ?? 1);
     uniforms['uClip'] = new Uniform(uf?.clip ?? 0);

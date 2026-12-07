@@ -2754,3 +2754,23 @@ r100d.6 **新增缺口 45（内容占比差）**：quad 矩形已逐位对齐后
 r100d.7 **回归**：默认路径（无 `stretchAnchor`）重抓读数与改动前**逐位相同**（`cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`）；`npx vue-tsc --noEmit` **exit 0**。
 
 r100d.8 **本轮仍未采纳 `stretchAnchor=0.663` 为默认**：虽然四角对四角完全吻合，但 0.663 这个常数来自一次拟合读数、其参数来源未解（缺口 44），且默认开启会让可见区从 1.12× 变成 0.68×（形态上更差）。按 §9.3 与"必须有形态证据"，**先把缺口 45 解掉再回头定锚点的默认值**——若 45 解掉后可见区与 Unity 一致，则锚点即为真语义，再开默认。
+
+---
+
+## 8.r100e 贴图内容域取证（缺口 45 收敛 + 工具缺口 46/47）
+
+r100e.1 **我方实际被采样的主体贴图**：新写 `.qa-p29\qa-tex.mjs`（CDP 遍历 uberfx 材质，dump `map`/`mapTransform`/`uDisolveMap`/`uDetailMap` 并把贴图导成 8× PNG）。idx4 那一族是 **64×64 / ClampToEdge / LinearFilter / `mapTransform` 单位阵**，与 Unity `[MATF]` 的 `mainTex=64x64` 一致；`uDisolveMap`/`uDetailMap` 也是 64×64。
+
+r100e.2 **贴图内容本体是纯径向高斯，不是环**：`py .qa-p29\texstat.py` 对 64×64 取极坐标平均，RGBA 同步单调下降 —— `r=0:255 / 6:198 / 12:126 / 18:62 / 22:28 / 26:0.9 / 30:0`（alpha 与 RGB 同值）。核心到 0 的半径 ≈ 26 px = **40% 的半宽、81% 的直径**。⇒ 贴图内容在 quad 上**理应**铺到约 80%，实测只有 26%–30%，差 2.7×，这条不可能是"贴图本身小"。
+
+r100e.3 **径向剖面（同口径 `radial2.py`，thr 12）**：r=0/10/20/30/40/50/60 时 Unity `75/62/45/30/20/15/13`，我方 `71/49/29/21/15/None/None` ⇒ 我方**尾部衰减更快**（r=10 时只有 0.79、r=20 0.64、r=40 0.75）且**在 48px 处归零**，Unity 一直有值到 60px。蓝占比两侧恒 0.57（色相未变）。⇒ 缺口 45 的形状是"**同一峰值、更陡的尾部**"，不是色相也不是整体增益。
+
+r100e.4 **排除项（逐个单变量实测，读数逐位不变）**：`?alphaGate=0`、`?dbgNoAo=1`、`?softOff=1`、`?dbgNoDissolve=1`、`?erosionW=2`、`?erosionW=0`、`?dbgAlpha=1`、`?noAlphaOv=1` 八档全部与基线**逐位相同**（`cover 0.0028 / maskMean 0.0751 / peak 0.1622 / bbox 0.056×0.072`）。其中 `?alphaPow` 是活的（pow=2 时 peak 0.1622→0.0811、bbox 0.036×0.048；pow=0.5 时 peak 0.2315） ⇒ URL 管线正常，**是那八个开关本身对 idx4 无效**。
+
+r100e.5 **工具缺口 46（新）**：`?dbgAlpha` / `?dbgNoDissolve` / `?erosionW` / `?dbgNoAo` / `?noAlphaOv` 的 define 与 uniform 全部在 `applyUberfx()` 的 `if (!uf) return;` **之后**（`uberfxMaterial.ts` L109 之后），对没有 uberfx 通道配置的层（idx4 就是）静默无效——与 r100b 修掉的 42 同源，只是那三个开关没跟着搬。
+
+r100e.6 **工具缺口 47（新）**：为量"遮罩本身铺多宽"新增 `?dbgTexA=1`（画主体贴图 alpha 当灰度）。define 注入已做在 r100b 同一处（`uberfxMaterial.ts` L96-103 之后），`qa-mat` 复核**确实注入到 9 个材质**，但出图与基线**逐位相同**（`0.056×0.072`）⇒ 块没被执行。两个分支（`UBERFX_CHANNEL` 内、channel 门控外兜底）都写了，仍不生效，**原因未定位**；在它生效前，缺口 45 的"遮罩铺开度"这条读数拿不到。
+
+r100e.7 **本轮不改产品路径**：`stretchAnchor` 默认仍 0；新增的都是诊断 define/脚本。回归：默认路径读数仍为 `cover 0.0074 / maskMean 0.0749 / peak 0.1622 / bbox 0.093×0.104`（与 r100d 同值）。
+
+r100e.8 **下一步**：① 先让 `DEBUG_TEXA`（或等价手段）真的跑起来，拿到"遮罩在 quad 上的铺开度"这一个数；② 若铺开度≈80% ⇒ 变窄发生在 alpha 之后（`UBERFX_DISSOLVE` / soft / `uAlpha`），届时必须先解缺口 46 才能单变量；③ 若铺开度≈30% ⇒ 是 `vUv`/`mapTransform`/图集裁切，回到贴图域改。**顺序不能反**。
