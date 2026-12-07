@@ -2594,3 +2594,12 @@ r99.16 **保留的两条硬事实**：
   ② 材质侧已找不到倍率来源：没有 Brightness/Intensity/Emission 类属性（`[MATF]` 全量浮点已核）、Emission 槽未连线（`sgtree2.py SurfaceDescription.Emission` → 未连）、Ramping/detail 均已排除、纹理是 LDR `R8G8B8A8_UNorm`。
 r99.17 剩余候选（未验）：`_Disolve_Fade_Range=(-0.25,1,0,0)` 的 erosion 链（UberFX 里 erosion 常带 `1/alpha` 型重映射，正好是"中心暴涨、边缘归零"的形状）；或 `GetExposure` 的 pre-exposition。
 r99.18 下一刀：给 `UvProbe.shader` 加"采样主贴图"档（`_ProbeCh>10` → `tex2D(_MainTex, uv0.xy)*scale`），并在批渲器换调试材质时把原材质的 `_MainTex` 一起拷过去；先看 Default-Particle 的 RGB 中心到底是不是 1.0，再决定青红皂白。
+
+## 8.r99d 二次自纠：Ramping 是活的（颜色槽位映射到 _LastColor/_MidColor/_WhiteColor），且"零变化"结论不能只看亮度
+
+r99.19 **撤回 r99.2 的「Ramping 关」**。`UberFXSG.shadergraph` 里 `Lows/Middles/Highs` 三个 `ColorShaderProperty` 的 `m_OverrideReferenceName` 分别是 **`_LastColor` / `_MidColor` / `_WhiteColor`** —— 也就是说 r99.2 改的那三个槽位**就是** ramp 的三段色。当时判定"零变化"是因为只看了 `qa-perframe.py` 的**亮度类聚合**（meanLum/cover/peak/bbox），色相变了但亮度几乎不变。
+  改用 RGB 直接复查三档（核心 (470,508)）：基线 `(199,225,255)`；`_WhiteColor`=绿 → `(188,217,255)`；`_MidColor`=绿 → `(196,222,255)`；`_LastColor`=绿 → `(200,226,255)`。**红通道分别 −11 / −3 / 0** ⇒ ramp 确实参与成像，只是在核心只占几个百分点。
+r99.20 **`_DstBlend=0`（Src=One、Dst=Zero）能隔离"单次 draw 的颜色"**（dst 被清零、无法叠加）：核心 `(470,508)=(221,138,22)` **暖橙**、边缘 `(420,508)=(13,24,82)` 蓝、再外 `(500,508)=(0,0,0)`。
+  ⇒ 同一层里**不同位置/不同 draw 的颜色差异巨大**：外侧是纯蓝（ramp 低位），中心被 ramp 推到暖色。这与「颜色 = 由亮度驱动的三段色带」完全吻合，也解释了为什么中心加法叠出来会发白（暖色 + 蓝叠加，不是"向白插值"）。
+r99.21 **方法学修正（对本项目全局有效）**：`qa-perframe.py` 只输出亮度/覆盖类指标，**色相变化可以完全隐形**。今后凡"改参数零变化"的判据，必须至少复查核心像素的 RGB，不能只比 meanLum/cover/bbox。r99.1 里 `_FRESNEL/_USERAMP/_USESOFTALPHA/_USEALPHAOVERRIDE` 四档"逐位相同"是亮度+覆盖+包围盒层面的相同，**色相层面尚未复核**。
+r99.22 下一步：① 把 ramp 的亮度输入口径定出来（图里是 `Saturation(ChannelPicker(MainTex))` → Remap(MiddlePointLows/Highs) → 三段 LERP），确认它吃的是主贴图亮度还是 alpha；② 用 RGB 复核 r99.1 的四档；③ 我方 `tile_fragment.glsl.ts` 目前完全没有这三段色带，这是 idx4 色相缺口的实体项。
