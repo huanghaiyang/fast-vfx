@@ -8,19 +8,12 @@ export default /* glsl */ `
 // 现在 attribute / uniform 恒声明，是否裁切只看 uniform 值：
 //   tileCount 至少一维 >1        → 按 1/cols、1/rows 缩到单格（启用 TAS 的图集层，
 //                                  含 1×4 / 4×1 单轴序列帧，不能误判成不裁切）；
-//   tileCount 两维都 <=1 或未装配(0) → 单位阵（非图集层 / Trail / legacy 开关），逐像素不变。
+//   tileCount 两维都 <=1 或未装配(0) → 单位阵（非图集层 / Trail），逐像素不变。
 // uvTile 无条件声明与下面 custom1 的处理同理：未绑定的 attribute 由 WebGL 默认给 0。
 attribute float uvTile;
 uniform vec2 tileCount;
 
 mat3 makeTileTransform(float tileIndex) {
-    #ifdef LEGACY_TILE_ATLAS
-    // A/B 回退：?legacyTileAtlas=1 命中时直接返回单位阵，复刻 r42 旧
-    // 「#ifdef UV_TILE ... #else identity」的未裁切结果（整张图集）。
-    // 与 SpriteBatch 侧钳到 (1,1) 的 tileCount 形成双保险：define 与 uniform
-    // 任一路生效都退回旧行为，避免重编译/缓存异常导致 A/B 不生效。
-    return mat3(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
-    #else
     vec2 tc = max(tileCount, vec2(1.0));   // 防除零：未装配 tileCount 的批次其值为 0
     if (tc.x <= 1.0 && tc.y <= 1.0) {
         return mat3(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
@@ -31,7 +24,6 @@ mat3 makeTileTransform(float tileIndex) {
         1.0 / tc.x, 0.0, 0.0,
         0.0, 1.0 / tc.y, 0.0,
         col / tc.x, row / tc.y, 1.0);
-    #endif
 }
 
 #if defined( USE_UV ) || defined( USE_ANISOTROPY )

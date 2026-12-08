@@ -19,26 +19,18 @@ import type { CurveTrack, Custom1Component, Custom1Track } from './types'
 // r67 · P0-2 全量手性转换
 //
 // Unity VFX 是左手系（X 右 / Y 上 / Z 前），three 是右手系（X 右 / Y 上 / Z 后）。
-// 相机 X 取反（legacyCameraHandedness）在 L2092 已做；但物体 transform.position.x、
+// 相机 X 取反在 unityLibrary 的相机变换里做；但物体 transform.position.x、
 // transform.rotation、velocityOverLifetime.x、shape.position.x / rotation.x / mesh 顶点
 // 都没做镜像 → 全库 27% (4797/17621) 系统有非零 rotation / offset，其中 94% (4521) 是旋转。
 //
 // 数学：绕 Y 旋转 θ 的物体在右手系应渲染成 -θ（或 X 轴镜像 = 旋转轴 x 取反）；
 // position.x 直接取反；velocityOL / shape 的 x 分量取反；mesh 顶点 x 取反。
 //
-// 默认开启。`?legacyObjectHandedness=1` 关闭。
+// 手性转换恒开启（Unity 左手 → three 右手）。
 // ---------------------------------------------------------------------------
-const LEGACY_OBJECT_HAND =
-  typeof location !== 'undefined' &&
-  /[?&]legacyObjectHandedness=1\b/.test(location.search || '')
+const HAND_X = -1
 
-const HAND_X = LEGACY_OBJECT_HAND ? 1 : -1
-
-// r76：Custom1 曲线插值默认改 Unity Hermite（含 inT/outT slope）；
-// `?legacyCustom1Linear=1` 强制回退旧线性（与修复前像素逐位吻合）。
-const LEGACY_C1_LINEAR =
-  typeof location !== 'undefined' &&
-  /[?&]legacyCustom1Linear=1\b/.test(location.search || '')
+// r76：Custom1 曲线插值一律走 Unity Hermite（含 inT/outT slope；切线为 0 时退化为线性）。
 
 // ---------------------------------------------------------------------------
 // Unity Custom Data → Custom1 逐粒子曲线（UberFXSG 的 uv0.zw）
@@ -86,25 +78,9 @@ function sampleC1KeysHermite(keys: number[][], t: number): number {
   return h00 * v0 + h10 * outT0 * span + h01 * v1 + h11 * inT1 * span
 }
 
-/** 关键帧线性采样（仅 legacyCustom1Linear=1 时回退用）。 */
-function sampleC1KeysLinear(keys: number[][], t: number): number {
-  if (!keys.length) return 0
-  if (keys.length === 1) return keys[0][1]
-  let i = 0
-  while (i < keys.length - 2 && keys[i + 1][0] <= t) i++
-  const t0 = keys[i][0]
-  const v0 = keys[i][1]
-  const t1 = keys[i + 1][0]
-  const v1 = keys[i + 1][1]
-  const span = t1 - t0
-  if (span <= 1e-6) return v1
-  const f = Math.min(1, Math.max(0, (t - t0) / span))
-  return v0 + (v1 - v0) * f
-}
-
-/** 默认 Hermite；`?legacyCustom1Linear=1` 强制线性。 */
+/** Custom1 关键帧一律 Unity Hermite 插值（含 inT/outT 切线；切线为 0 时退化为线性）。 */
 function sampleC1Keys(keys: number[][], t: number): number {
-  return LEGACY_C1_LINEAR ? sampleC1KeysLinear(keys, t) : sampleC1KeysHermite(keys, t)
+  return sampleC1KeysHermite(keys, t)
 }
 
 /** 单个 Custom1 分量在归一化寿命 t 处的值。 */
@@ -138,164 +114,9 @@ function bakeCustom1(c1: Custom1Track | undefined): { xTable: Float32Array; yTab
 
 type AnyDoc = any
 
-/**
- * 回归线对照开关：`?legacySize=1` 走旧尺寸语义（反序 min>max 压成上界常数；
- * Stretched 长轴按旧 spin.stretch 复算）。默认新语义；只在系统构建时读一次 URL，
- * 不进入 RNG 流，不影响 seed 幂等。
- */
-const LEGACY_SIZE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacySize=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * 回归线对照开关：`?legacyLinearCurve=1` 把 Size over Lifetime 的曲线退回「两键线性插值」。
- * 起因（r90）：Unity 的曲线是带切线的三次 Hermite，api dump 的 `maxCurve.keys` 里 inT/outT
- * 一直都在，但 loader 只取了 (t,v) 丢了切线 ⇒ 我方线性插值系统性偏大。
- * 实证：idx18 的 sizeOL 键是 (0,0.5795,outT=0)、(1,1,inT=1)，Unity `Evaluate` 在 t=0.75 给
- * 0.7937，线性给 0.8949；按 Hermite 重算正好 0.7937。
- */
-const LEGACY_LINEAR_CURVE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyLinearCurve=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * 回归线对照开关：`?legacyEmitCeil=1` 恢复上游 quarks 的 `Math.ceil(waitEmiting)` 进位口径。
- * 起因（r91）：Unity 的 rate-over-time 是累加到 1 才生（floor）。idx18 t=0.8 实证 Unity 19 片
- * （年龄 0.04…0.76，startDelay=0、rate=25 Constant），我方 ceil 口径在第一个 tick 就生一片 ⇒ 20 片
- * （0.04…0.80），每帧恒多一片且最老一片年龄偏大一个 1/rate。
- */
-const LEGACY_EMIT_CEIL =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyEmitCeil=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * 回归线对照开关：`?legacyTrailShape=1` 关掉 Unity TrailModule 的逐点语义
- * （widthOverTrail / colorOverTrail / sizeAffectsWidth / inheritParticleColor），
- * 退回「宽度=粒子尺寸、颜色=粒子色」的旧行为。只用于 A/B 抓帧，不进入 RNG 流。
- */
-const LEGACY_TRAIL_SHAPE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyTrailShape=1\b/.test((globalThis as any).location.search || '')
-
-// 回归线对照开关：`?legacyColorOLGrad=1` 关掉「colorOverLifetime TwoGradients 逐粒子
-// min/max 双渐变 lerp」，退回 gradientOf(doc) 的单条渐变（r71 前行为）。默认新语义。
-const LEGACY_COLOR_OL_GRAD =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyColorOLGrad=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * 回归线对照开关：`?legacyLocalDecal=1` 关掉「无网格 Local/World Billboard 的水平贴片语义」，
- * 退回 three.quarks 的正对相机 BillBoard。默认新语义；只在系统构建时读一次 URL，
- * 不进入 RNG 流，不影响 seed 幂等。r42 的 A/B 取证用。
- */
-const LEGACY_LOCAL_DECAL =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyLocalDecal=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r43 缺口 25 回归线对照开关：`?legacyMeshDecal=1` 关掉「Mesh + RenderAlignment=Velocity(4)
- * 的网格长轴逐帧对齐速度」与「原生 Mesh 不套 lengthScale」，退回 r42 的单位四元数 +
- * lengthScale 沿 Z 拉伸（石块保持原生竖直姿态）。默认新语义；只在系统构建时读一次 URL，
- * 不进入 RNG 流，不影响 seed 幂等。
- */
-const LEGACY_MESH_DECAL =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyMeshDecal=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r43 缺口 22 回归线对照开关：`?legacySoftSize=1` 关掉「api RenderMode=Stretch(1) +
- * size3D 的长度轴语义」，退回 r42 的 Stretch→BillBoard 分流（startSizeY 被
- * particle_vert 当成 quad 屏幕高度）。默认新语义；只在系统构建时读一次 URL。
- */
-const LEGACY_SOFT_SIZE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacySoftSize=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r53 / ROADMAP P1-5 回归线对照开关：`?legacyMeshLocalBounds=1` 关掉
- * 「原生 Mesh + RenderAlignment=Local/World + pivot.z≠0 时，用 Unity 运行时 meshBounds
- * 直接对齐网格几何」的新语义，退回 r42 的 transformedMesh（uniform=meshBoundsMaxAxis、
- * 叠加 lengthScale 沿 Z 拉伸、pivot 按 (pv-0.5) 三轴平移、pivot.z 被丢弃）。
- *
- * 真值取证（tmp-r53/idx12-*）：silver_shootingstar idx12 `Clair_Coaster_Offset` 的
- * Unity meshBounds.min/max = [-0.5766,-0.5377,-0.1031] / [0.6073,0.6715,1.2626]；
- * bin 几何按 size 逐轴缩放后 X/Y 已逐位吻合，只有 Z 差 +1.2018，恰等于
- * pivot.z(0.88) × meshBounds.z(1.365735)。旧实现把 pivot.z 硬编码成 0（见下方 pivot3），
- * 又用 (pivot-0.5) 三轴平移把几何沿 X 推走 -1.3657，再叠加 lengthScale=2 沿 Z 拉伸，
- * 于是紧凑的 twirl 线圈被拉成 3 条大 S 飘带（cover 10.64× / bboxW 2.54×）。
- * 默认新语义；只在系统构建时读一次 URL，不进入 RNG 流，不影响 seed 幂等。
- */
-const LEGACY_MESH_LOCAL_BOUNDS =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyMeshLocalBounds=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r56 / P2-2 回归线对照开关：`?legacyZeroSpeedStretch=1` 关掉 Unity StretchedBillBoard
- * 完整语义（速度只定方向、长度=size×lengthScale），退回 r43~r55 的 ZERO_SPEED_EPS=5e-3 +
- * speedFactor=0→BaseSpriteBatch 兜底 0.001 的行为。与 SpriteBatch.ts 的同名开关联动：
- * 它关掉 shader 的 ZERO_SPEED_STRETCH define，这里把 speedFactor 设回 0 触发 vendor 兜底。
- * 默认新语义；只在系统构建时读一次 URL，不进入 RNG 流，不影响 seed 幂等。
- */
-const LEGACY_ZERO_SPEED_STRETCH =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyZeroSpeedStretch=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r73 回归线对照：converter 把 Unity Horizontal/VerticalBillboard 写成字符串，
- * 旧分流只识别数字 2/3，导致 named mode 落回 BillBoard。
- * `?legacyNamedRenderMode=1` 保留旧行为；默认按字符串恢复水平/竖直语义。
- */
-const LEGACY_NAMED_RENDER_MODE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyNamedRenderMode=1\b/.test((globalThis as any).location.search || '')
-
-/** `?legacyStartRotation3D=1`：Mesh 初始姿态退回旧的单标量随机旋转。 */
-const LEGACY_START_ROTATION_3D =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyStartRotation3D=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * `?legacyEulerCurveAxes=1`：Mesh 初始姿态 Euler 轴在 Curve/TwoCurves 模式下退回旧路径。
- * 默认开启接入——Curve → PiecewiseBezier，TwoCurves → 自定义 LerpCurvesGenerator。
- */
-const LEGACY_EULER_CURVE_AXES =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyEulerCurveAxes=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r57 / P2-1 → r68 曾默认 0.77（= 1/1.3，抵消 r57 观察到的 flipbook sprite ~1.3× 偏大）。
- * r78 逐层复查：没有任何一层支持 0.77；r83 全幅抽样（holy_trail / rock_pulsing_wall /
- * silver_shootingstar / blood_cross_explosions × t=0.2/0.8/1.6，cam46，seed 1234）显示
- * 1.0 在 cover / bright60 / bbox 上全面不差于 0.77，holy 与 rpw 明显更接近 Unity 真值
- * ⇒ r83 起默认 1.0，0.77 的偏差来源已在语义层（spriteSize / 图集裁切）单独定位，不再用
- * 全局系数掩盖。`?spriteSizeCal=<factor>` 保留为回退开关（如 `?spriteSizeCal=0.77`）。
- * 应用范围：全部粒子系统的 startSize 三轴（sizeXGen / sizeYGen / sizeZGen）。
- */
-/** r86：Unity (One, OneMinusSrcAlpha) 的直通颜色语义＝叠加式混合，用 `?blendOne=1` 做 A/B。 */
-const BLEND_ONE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]blendOne=1\b/.test((globalThis as any).location.search || '')
-
-const SPRITE_SIZE_CAL = (() => {
-  if (typeof globalThis === 'undefined' || typeof (globalThis as any).location === 'undefined') return 1
-  const m = /[?&]spriteSizeCal=([0-9.]+)/.exec((globalThis as any).location.search || '')
-  const v = m ? Number(m[1]) : 1
-  return Number.isFinite(v) && v > 0 ? v : 1
-})()
+// colorOverLifetime 的 TwoGradients（266 系统）走逐粒子 min/max 双渐变 lerp，不用单条渐变。
+// r57/r68 曾用 startSize 全局系数 0.77 掩盖 flipbook sprite 偏大；r78/r83 全幅抽样证明没有任何
+// 一层支持 0.77，偏差来源在语义层（spriteSize / 图集裁切），故 startSize 三轴不再乘任何系数。
 
 /** 用 doc 里的曲线点做插值，等价于 Unity 的 MinMaxCurve 采样 */
 class CurveFn {
@@ -1075,16 +896,15 @@ function renderModeOf(doc: AnyDoc): any {
   // 是 Unity 的「长度轴」真值，只有 StretchedBillBoard 会按 size.y*lengthFactor 消费；
   // 落到 BillBoard 时 particle_vert 把 size.xy 当 quad 宽高，20.34 长的贴片被画成
   // 竖直大长条（holy idx4 8×20.34 → ours H/W 2.54，idx5 2.74×11.12 → 4.09，
-  // 与 Unity solo 的小方块 W/H≈1 不符）。非 size3D 的 Stretch 层本轮不动，避免一次
-  // 翻动全库 2826 层；`?legacySoftSize=1` 可整体回退。
-  const unityStretch3D = !LEGACY_SOFT_SIZE && Number((r as any).unityMode) === 1 && !!doc.size3D
+  // 与 Unity solo 的小方块 W/H≈1 不符）。
+  const unityStretch3D = Number((r as any).unityMode) === 1 && !!doc.size3D
   // RenderMode 枚举：Billboard 0 / Stretch 1 / Horizontal 2 / Vertical 3 / Mesh 4 / None 5
   if (r.mode === 'mesh' || modeNum === 4) return Q.RenderMode.Mesh
   if (modeNum === 1 || unityStretch3D || Number(doc.spin?.stretch) > 0) return Q.RenderMode.StretchedBillBoard
-  if (modeNum === 2 || (!LEGACY_NAMED_RENDER_MODE && r.mode === 'horizontal') || r.orient === 'flat') {
+  if (modeNum === 2 || r.mode === 'horizontal' || r.orient === 'flat') {
     return Q.RenderMode.HorizontalBillBoard
   }
-  if (modeNum === 3 || (!LEGACY_NAMED_RENDER_MODE && r.mode === 'vertical') || r.orient === 'vertical') {
+  if (modeNum === 3 || r.mode === 'vertical' || r.orient === 'vertical') {
     return Q.RenderMode.VerticalBillBoard
   }
   return Q.RenderMode.BillBoard
@@ -1115,22 +935,7 @@ function blendingOf(doc: AnyDoc, material: THREE.MeshBasicMaterial) {
     // 高 4~5 倍，形态完全崩掉。说明 Unity 侧虽然 `[MATPROP]` 记 `_SrcBlend=1`，
     // 片元输出必然是**预乘后**的颜色，等价于 SrcAlpha，现有映射与之等价。
     // 预设 JSON 里这一层记的是 (5,10)，与 MATPROP 的 1 不一致，但两者在本材质下同解。
-    if (src === 1 && dst === 10 && BLEND_ONE) {
-      material.blending = THREE.CustomBlending
-      material.blendSrc = THREE.OneFactor
-      material.blendDst = THREE.OneMinusSrcAlphaFactor
-      material.blendEquation = THREE.AddEquation
-      return
-    }
-    // 预设 JSON 里这一层记的是 (5,10)（SrcAlpha/OneMinusSrcAlpha），而 `[MATPROP]` 实读的
-    // Unity 运行时是 `_SrcBlend=1`。A/B 时把 (5,10) 也按 One 语义试跑（r86 结论：过曝否决）。
-    if (src === 5 && dst === 10 && BLEND_ONE) {
-      material.blending = THREE.CustomBlending
-      material.blendSrc = THREE.OneFactor
-      material.blendDst = THREE.OneMinusSrcAlphaFactor
-      material.blendEquation = THREE.AddEquation
-      return
-    }
+    // 预设 JSON 里这一层记的是 (5,10)，与 MATPROP 的 1 不一致，但两者在本材质下同解。
     if (src === 1 && dst === 10) { material.blending = THREE.NormalBlending; return }
     if (src === 5 && dst === 10) { material.blending = THREE.NormalBlending; return }
     if (src === 1 && dst === 1) { material.blending = THREE.AdditiveBlending; return }
@@ -1357,15 +1162,12 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // 全库 1125 个无网格 Local/World Billboard 层；9 个回归 preset 里 embers / simple_flames /
   // deathice / mini_shock / aoe_spear / curse / holy / character_speed_buff 命中 0，
   // 新参考 preset 里 holy_trail / silver_shootingstar 命中 0，故可用 A/B 精确门禁。
-  const horizontalDecal = !LEGACY_LOCAL_DECAL && !hasRenderMesh
+  const horizontalDecal = !hasRenderMesh
     && (align === ALIGN_LOCAL || align === ALIGN_WORLD)
     && renderMode0 === Q.RenderMode.BillBoard
   // Unity ParticleSystemRenderer.lengthScale = 长轴/宽轴 倍率（沿运动方向），Stretched 长轴倍率取它；
-  // spin.stretch 是旋转/拉伸的旧导出残量，新语义不作为长轴倍率，缺省回退 1。
-  // legacySize=1 旧语义：长轴按 spin.stretch 复算。
-  const renderLengthScale = LEGACY_SIZE
-    ? (Number(doc.spin?.stretch) > 0 ? Number(doc.spin.stretch) : 1)
-    : rendererLengthScale(doc)
+  // spin.stretch 是旋转/拉伸的旧导出残量，不作为长轴倍率。
+  const renderLengthScale = rendererLengthScale(doc)
 
   // 模块 enabled 门控（Unity Emission/SizeOL/ColorOL/RotOL 可独立关闭）。
   // api modules 字段名：emission / shape / colorOverLifetime / sizeOverLifetime /
@@ -1452,12 +1254,11 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
         sizeAffectsLifetime: !!trailsCfg?.sizeAffectsLifetime
       }
     : renderMode === Q.RenderMode.StretchedBillBoard
-      // r56 / P2-2 本体：speedFactor 默认 1（保留真实速度方向给 shader，
-      // 让 BaseSpriteBatch 不再触发 `speedFactor === 0 ? 0.001` 兜底）。
-      // `?legacyZeroSpeedStretch=1` 回退时设为 0，精确复现 r55 及之前的行为。
+      // r56 / P2-2 本体：speedFactor 恒 1（保留真实速度方向给 shader，
+      // 不让 BaseSpriteBatch 触发 `speedFactor === 0 ? 0.001` 兜底）。
       // Unity StretchedBillBoard 语义：长度 = size * lengthScale（与速度大小无关），
       // 速度只定方向（非零时沿 velocity，零时沿本地 -Z）。
-      ? { speedFactor: LEGACY_ZERO_SPEED_STRETCH ? 0 : 1, lengthFactor: renderLengthScale }
+      ? { speedFactor: 1, lengthFactor: renderLengthScale }
       : {}
 
   // —— Trails 逐点形状/颜色（Unity TrailModule 几何层语义）——
@@ -1476,7 +1277,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   const trailRandom =
     (!!trailWidthT && (trailWidthT.mode === 'TwoConstants' || trailWidthT.mode === 'TwoCurves')) ||
     (!!trailColorT && (trailColorT.mode === 'TwoColors' || trailColorT.mode === 'TwoGradients'))
-  if (trailsGate && !LEGACY_TRAIL_SHAPE && !trailRandom) {
+  if (trailsGate && !trailRandom) {
     const N = TRAIL_SHAPE_LUT_N
     const widthLut: number[] = new Array(N)
     const colorLut: number[] = new Array(N * 4)
@@ -1554,10 +1355,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // Unity TwoConstants 序列化可能 min>max（反序），Evaluate 不归一交换、取值域仍是
   // [min,max]。这里按取值域归正 low/high 完整保留区间，不能用 min(min,max) 把上界压成常数。
   const sizeMaxRaw = Number(doc.size?.max) > 0 ? Number(doc.size.max) : size
-  // 新语义：反序区间按取值域归正保留整段。legacySize=1 旧语义：min>max 时压成上界常数。
-  const legacyInverted = LEGACY_SIZE && sizeMin > sizeMaxRaw
-  const sizeLo = legacyInverted ? Math.max(sizeMin, sizeMaxRaw) : Math.min(sizeMin, sizeMaxRaw)
-  const sizeHi = legacyInverted ? Math.max(sizeMin, sizeMaxRaw) : Math.max(sizeMin, sizeMaxRaw)
+  // 反序区间（Unity TwoConstants 序列化可能 min>max）按取值域归正、保留整段。
+  const sizeLo = Math.min(sizeMin, sizeMaxRaw)
+  const sizeHi = Math.max(sizeMin, sizeMaxRaw)
   const size3D = !!doc.size3D
   // size3D 轴置换（mesh-axis.json 真值，converter 烘焙 sizeAxis）：局部 [X,Y,Z] ← Unity 轴；
   // 未登记网格恒等 [0,1,2]。SpiralMesh 最薄轴 Z，Unity Y(0.2) 落到局部 Z。
@@ -1565,11 +1365,11 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   const sizeYmax = Number(doc.sizeY) > 0 ? Number(doc.sizeY) : size * Math.max(0.01, aspect[1])
   const sizeZmax = Number(doc.sizeZ) > 0 ? Number(doc.sizeZ) : size
   const sizeXGen: any =
-    sizeMode === 3 ? new Q.IntervalValue(sizeLo * SPRITE_SIZE_CAL, sizeHi * SPRITE_SIZE_CAL)
-    : new Q.ConstantValue(size * SPRITE_SIZE_CAL)
+    sizeMode === 3 ? new Q.IntervalValue(sizeLo, sizeHi)
+    : new Q.ConstantValue(size)
   // 非 3D：三轴复用同一个生成器实例（IntervalValue 按 memory 槽抽一次，三轴读到同一随机值）。
-  const sizeYGen: any = size3D ? new Q.ConstantValue(sizeYmax * SPRITE_SIZE_CAL) : sizeXGen
-  const sizeZGen: any = size3D ? new Q.ConstantValue(sizeZmax * SPRITE_SIZE_CAL) : sizeXGen
+  const sizeYGen: any = size3D ? new Q.ConstantValue(sizeYmax) : sizeXGen
+  const sizeZGen: any = size3D ? new Q.ConstantValue(sizeZmax) : sizeXGen
 
   const behaviorList: any[] = []
   // colorOL 挂载门：api 直拷 colorLife（c/a 键）或重建后的 stops 任一在位即挂；
@@ -1577,7 +1377,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // TwoGradients（266 系统）必须走 track（evalGradient 对 min/max 两渐变 per-particle lerp），
   // 不能用 gradientOf(doc) 的单条渐变（会丢掉逐粒子随机选渐变，退化成其中一条）。
   const colorOLT = live('colorOL')
-  if (modOn('colorOL') && !LEGACY_COLOR_OL_GRAD && colorOLT && colorOLT.mode === 'TwoGradients') {
+  if (modOn('colorOL') && colorOLT && colorOLT.mode === 'TwoGradients') {
     behaviorList.push(new Q.ColorOverLife(new TrackColorGen(colorOLT)))
   } else if (modOn('colorOL') && ((doc.colorLife?.c?.length) || doc.gradient?.stops?.length)) {
     behaviorList.push(new Q.ColorOverLife(gradientOf(doc)))
@@ -1589,7 +1389,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // Size over Lifetime：优先 api 原始 sizeOL（mode/mult/keys），keys [t, v, inTan, outTan]，
   // 采样值 = v × mult；缺省回退 legacy sizeCurve LUT。模块关闭时不挂曲线，currentSize=startSize 常数。
   // r90：inTan/outTan 必须带进 CurveFn —— Unity 的曲线是三次 Hermite，丢了切线就等于把曲线
-  // 压成折线，尺寸系统性偏大（idx18 t=0.75 处 Unity 0.7937 / 线性 0.8949）。`?legacyLinearCurve=1` 回退。
+  // 压成折线，尺寸系统性偏大（idx18 t=0.75 处 Unity 0.7937 / 线性 0.8949）。
   const sizeOL = doc.sizeOL
   const sizeOLMult = Number(sizeOL?.mult) || 1
   const sizeOLPts = Array.isArray(sizeOL?.keys) && sizeOL.keys.length
@@ -1601,7 +1401,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
             v: Number(k[1]) * sizeOLMult,
           }
           // 切线也要跟着乘 mult（Hermite 的值域按 mult 缩放时切线同比例）
-          if (!LEGACY_LINEAR_CURVE && Number.isFinite(Number(k[2])) && Number.isFinite(Number(k[3]))) {
+          if (Number.isFinite(Number(k[2])) && Number.isFinite(Number(k[3]))) {
             p.inT = Number(k[2]) * sizeOLMult
             p.outT = Number(k[3]) * sizeOLMult
           }
@@ -2188,10 +1988,8 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   // r43 缺口 25：Velocity(4) 在 r42 漏挂。这几层 startSpeed=0、速度由 velocityOL
   // 逐帧给出，alignEmitter 初始化时 moving=false 只落单位四元数，之后网格永远保持
   // 原生竖直姿态（rock_pulsing_wall idx3/6/11 的 SM_Rock_08 竖直灰块）。
-  // `?legacyMeshDecal=1` 时不挂此 behavior，完整回退 r42 行为。
   const meshCameraAlign = renderMode === Q.RenderMode.Mesh &&
-    (align === ALIGN_VIEW || align === ALIGN_FACING ||
-      (align === ALIGN_VELOCITY && !LEGACY_MESH_DECAL))
+    (align === ALIGN_VIEW || align === ALIGN_FACING || align === ALIGN_VELOCITY)
   if (meshCameraAlign) {
     const camQ = opts.cameraQuaternion
     const billboard: any = {
@@ -2209,13 +2007,12 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     behaviorList.push(billboard)
   }
 
-  const legacyStartRotation = new Q.IntervalValue(
+  const startRotationScalar = new Q.IntervalValue(
     ((Number(doc.spin?.angleMin) || 0) * Math.PI) / 180,
     ((Number(doc.spin?.angleMax) || 0) * Math.PI) / 180
   )
-  let startRotation: any = legacyStartRotation
+  let startRotation: any = startRotationScalar
   if (
-    !LEGACY_START_ROTATION_3D &&
     renderMode === Q.RenderMode.Mesh &&
     doc.startRotation3D === true
   ) {
@@ -2224,7 +2021,6 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     const rz = live('startRotation.z')
     // Unity Quaternion.Euler 按 Z→X→Y 复合；左手系到 three 时 X/Z 轴角取反。
     // Curve → PiecewiseBezier、TwoCurves → LerpCurvesGenerator（per-particle slot 在 spawn 时固定）。
-    // legacyEulerCurveAxes=1 回退旧行为：Curve/TwoCurves 命中就完整保留旧路径。
 
     /** 把 CurveTrackAnim.keys（已排序）转成 vendor PiecewiseBezier，控制点 Y 已乘 hand。 */
     const curveToPiecewiseBezier = (
@@ -2284,7 +2080,6 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       if (track.mode === 'TwoConstants') {
         return new Q.IntervalValue(evalMinMax(track, 0, 0) * hand, evalMinMax(track, 0, 1) * hand)
       }
-      if (LEGACY_EULER_CURVE_AXES) return null
       if (track.mode === 'Curve') {
         const keys = track.max?.keys ?? track.min?.keys
         if (!keys || keys.length === 0) return new Q.ConstantValue(0)
@@ -2303,9 +2098,6 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       const gy = axis(ry, 1)
       const gz = axis(rz, HAND_X)
       if (gx && gy && gz) startRotation = new Q.EulerGenerator(gx, gy, gz, 'ZXY')
-      else if (LEGACY_EULER_CURVE_AXES) {
-        // legacy 模式：任一轴返回 null 就完整保留旧的单标量随机旋转
-      }
     }
   }
 
@@ -2354,9 +2146,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     softNearFade: 0,
     softFarFade: softFade > 0 ? softFade : 1
   })
-  // r91：rate-over-time 进位口径对齐 Unity（累加到 1 才生 = floor；上游 quarks 是 ceil，
-  // 会在第一个 tick 就生一片 ⇒ 每个采样时刻恒多一片）。`?legacyEmitCeil=1` 回退。
-  ;(system as any).emitUseCeil = LEGACY_EMIT_CEIL
+  // r91：rate-over-time 进位口径对齐 Unity（累加到 1 才生 = floor），已在 ParticleSystem.spawn 内固定。
   // restart/seek 重放时把该系统的流重置回初始位置，保证同一帧两次 seek 序列一致。
   // r68 · #6 space=World/Local：把 emitter 挂给所有 behavior，space=0(Local) 时可拿世界四元数把
   // 局部速度/力向量转到世界轴（p.velocity 是世界坐标，Unity Local 空间速度是发射器局部轴方向）。
@@ -2424,7 +2214,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       // Z 轴拉一次（transformedMesh 的 clone.scale(uniform, uniform, uniform*ls)）——
       // SM_Rock_08 的长度轴是 +Y，这一步把尺寸链彻底错位。
       // 判据特意锁在 align=Velocity：其它 Mesh 层（含 r31 的 rune 环、全库 3558 个
-      // lengthScale≠1 的 Mesh 层）保持 r42 行为不变。`?legacyMeshDecal=1` 回退。
+      // lengthScale≠1 的 Mesh 层）保持 r42 行为不变。
       const nativeMeshDecal = renderMode0 === Q.RenderMode.Mesh && align === ALIGN_VELOCITY
       // r53 / ROADMAP P1-5：Unity 探针导出的 meshBounds 是「已含 pivot 锚点」的运行时
       // 包围盒真值。pivot.z≠0 表示长度轴上有锚点；此时 transformedMesh 的 lengthScale
@@ -2432,10 +2222,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       // 沿 Z 再拉 2 倍，紧凑线圈变 3 条大 S 飘带）。改为按 meshBounds.size 逐轴缩放 +
       // 平移到 meshBounds.min，输出几何与 Unity 运行时包围盒逐项吻合。
       // 收窄到「原生 Mesh + Local/World + 完整 meshBounds + pivot.z≠0」的 103 层，
-      // 其余 2800+ 层保持 r42 行为；`?legacyMeshLocalBounds=1` 精确回退。
+      // 其余 2800+ 层保持 r42 行为。
       const pvZ = Array.isArray(pivot) ? Number((pivot as any)[2] ?? 0) : 0
-      const useUnityBounds = !LEGACY_MESH_LOCAL_BOUNDS
-        && renderMode0 === Q.RenderMode.Mesh
+      const useUnityBounds = renderMode0 === Q.RenderMode.Mesh
         && !fixedFacing
         && (align === ALIGN_LOCAL || align === ALIGN_WORLD)
         && pvZ !== 0
@@ -2444,7 +2233,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       ;(system as any).rendererSettings.instancingGeometry = boundsGeo || transformedMesh(
         raw,
         fixedFacing ? meshBoundsMaxAxis(doc.render) / 2 : meshBoundsMaxAxis(doc.render),
-        (fixedFacing || (nativeMeshDecal && !LEGACY_MESH_DECAL)) ? 1 : lengthScale,
+        (fixedFacing || nativeMeshDecal) ? 1 : lengthScale,
         pivot3,
         nativeAxisBounds
       )

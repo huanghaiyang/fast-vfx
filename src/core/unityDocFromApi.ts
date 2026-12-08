@@ -978,8 +978,6 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
   // alpha 源在 texSlots._AlphaOverride；65/65 mainTex 全空、61/65 无 _USEALPHAOVERRIDE keyword。
   // 我们的 GLSL 管线按 sampler2D 消费，把 _Cubemap 当作普通 2D 纹理（Unity 侧是 Panorama/Atlas 导出）。
   const isUberCubemap = /Uber Cubemap/.test(String(m0.shader || ''))
-  const LEGACY_CUBEMAP =
-    typeof location !== 'undefined' && /(?:^|[?&])legacyCubemap=1(?:[&#]|$)/.test(location.search)
   const texSlots = m0.texSlots && typeof m0.texSlots === 'object' ? m0.texSlots : {}
 
   // PBR FX / PBR Simple 材质的 albedo 不在 _MainTex，而在 texSlots._BaseColorMap（全库 327 个材质）。
@@ -990,7 +988,7 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
     ? (texSlots._BaseColorMap as AnyObj)
     : null
   // Uber Cubemap 颜色槽：忽略 mainTex/baseColor，直接取 _Cubemap。
-  const cubemapSlot = isUberCubemap && !LEGACY_CUBEMAP && texSlots._Cubemap && typeof texSlots._Cubemap === 'object'
+  const cubemapSlot = isUberCubemap && texSlots._Cubemap && typeof texSlots._Cubemap === 'object'
     ? (texSlots._Cubemap as AnyObj)
     : null
   const useBaseColorSlot = !m0.mainTex && typeof m0.tex !== 'string' && !!baseColorSlot && !cubemapSlot
@@ -1026,7 +1024,7 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
 
   // AlphaOverride 槽：常规 shader 仅 keyword 命中且可解析时绑定；Uber Cubemap 始终绑定
   // （61/65 无 _USEALPHAOVERRIDE keyword，但 _AlphaOverride 是其 alpha 唯一来源）。
-  const useAlphaOv = /_USEALPHAOVERRIDE/.test(String(m0.kw || '')) || (isUberCubemap && !LEGACY_CUBEMAP)
+  const useAlphaOv = /_USEALPHAOVERRIDE/.test(String(m0.kw || '')) || isUberCubemap
   const aoSlot = m0.alphaOverride
     || (texSlots._AlphaOverride && typeof texSlots._AlphaOverride === 'object' ? texSlots._AlphaOverride : null)
     || (m0.alphaTex ? { name: m0.alphaTex, guid: m0.alphaTexGuid } : null)

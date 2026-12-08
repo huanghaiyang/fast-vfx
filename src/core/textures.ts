@@ -14,14 +14,11 @@ import * as THREE from 'three'
  *   Unity / none  ⇒ texel.rgb = A , texel.a = A ⇒ delta ∝ A²
  * A³ 的可见圆比 A² 小 1.26×，正是 holy_trail idx17 幅度残余（§14.31）。
  *
- * 产品路径显式 `'none'`；`?legacyBitmapPremul=1` 精确复现修复前的 `'default'`，供 A/B 归因。
+ * 产品路径显式 `'none'`（与 Unity 一致，不预乘）。
  * 注意：`<img>` 回退路径走 `THREE.TextureLoader`，其上传受 `UNPACK_PREMULTIPLY_ALPHA_WEBGL`
- * 控制（three 默认 `premultiplyAlpha=false` ⇒ 不预乘），本就与 Unity 一致，修复后两条路径统一。
- * `deriveGrayAlpha` 路径把 bitmap 画进 canvas 再读回，canvas 会自动归一预乘态，不受此开关影响。
+ * 控制（three 默认 `premultiplyAlpha=false` ⇒ 不预乘），本就与 Unity 一致，两条路径统一。
+ * `deriveGrayAlpha` 路径把 bitmap 画进 canvas 再读回，canvas 会自动归一预乘态。
  */
-const LEGACY_BITMAP_PREMUL =
-  typeof location !== 'undefined' &&
-  /(?:^|[?&])legacyBitmapPremul=1(?:[&#]|$)/.test(location.search)
 
 type Params = { seed: number; contrast: number; softness: number; variant?: number }
 
@@ -964,14 +961,10 @@ const GRAY_DERIVE_EXCLUDE = new Set<string>(['GhostTrail_Clamped2'])
  * （r52 `qa-r52-tex-ab.mjs` 决定性 A/B：gray/mask 命中 Unity `bboxW 0.4658`，
  *  base 为 `0.7900`）。
  *
- * 产品路径在解码后**按导出端同一判据检测并派生**，不写盘、不改索引、不造拟合系数；
- * `?legacyAlphaFromGray=1` 回退到修复前行为（直接用源 A）做 A/B。
+ * 产品路径在解码后**按导出端同一判据检测并派生**，不写盘、不改索引、不造拟合系数。
  * 只覆盖 `alphaIsTransparency===true` 且 A 恒定且 RGB 有形状者（全库 83 张），
  * 纯色/纯白不透明贴图与已标 gray / A 自带形状的贴图一律不受影响。
  */
-const LEGACY_ALPHA_FROM_GRAY =
-  typeof location !== 'undefined' &&
-  /(?:^|[?&])legacyAlphaFromGray=1(?:[&#]|$)/.test(location.search)
 
 function loadTexIndex(): Promise<Record<string, TexIndexEntry>> {
   if (texIndex) return Promise.resolve(texIndex)
@@ -1080,11 +1073,11 @@ export function preloadImage(url: string, signal?: AbortSignal): Promise<void> {
         imageOrientation: 'none',
         // Unity Texture2D 采样不预乘 alpha；WebGL 上传 ImageBitmap 只认 bitmap 自身 alphaMode。
         // 默认 'default' 会把 RGB 预乘 A（灰度图 ⇒ delta ∝ A³，可见圆小 1.26×）。
-        premultiplyAlpha: LEGACY_BITMAP_PREMUL ? 'default' : 'none'
+        premultiplyAlpha: 'none'
       })
       // r52：alphaIsTransparency 且源 A 恒定 ⇒ Unity 有效 alpha 来自 RGB 灰度。
       // 与导出端 <name>_mask.png 规则同源，运行时把 Rec.709 亮度烘焙进 A。
-      const grayBake = !LEGACY_ALPHA_FROM_GRAY &&
+      const grayBake =
         indexAlphaIsTransparency(name) &&
         alphaNeedsGrayBake(bitmap, bitmap.width, bitmap.height)
       if (derive || grayBake) {
@@ -1102,7 +1095,7 @@ export function preloadImage(url: string, signal?: AbortSignal): Promise<void> {
         const img = new Image()
         img.onload = () => {
           // r52：与 createImageBitmap 主路径同一灰度派生判据（<img> 回退也必须对齐）
-          const grayBake = !LEGACY_ALPHA_FROM_GRAY &&
+          const grayBake =
             indexAlphaIsTransparency(name) &&
             alphaNeedsGrayBake(img, img.naturalWidth, img.naturalHeight)
           if (derive || grayBake) {

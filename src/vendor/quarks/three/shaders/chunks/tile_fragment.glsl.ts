@@ -40,11 +40,7 @@ export default /* glsl */ `
         #if defined( UBERFX_AOPAN ) && !defined( UBERFX_ALPHAMAP )
             // _MainTex 为空时 _AlphaOverride 顶替主体：Unity HLSL L1039 同样用 IN.uv0
             // （已含 TAS 单格裁切）+ 自己的 panning，不是未裁切的原始 uv。
-            #ifdef LEGACY_ALPHA_UV
-                mapUv = vRawUv + uAlphaOvPan * uAlphaOvTime;
-            #else
-                mapUv = vUv + uAlphaOvPan * uAlphaOvTime;
-            #endif
+            mapUv = vUv + uAlphaOvPan * uAlphaOvTime;
         #endif
         // r101 单变量：主贴图 uv 沿单轴做「绕中心缩放」（0 = 关闭，缺省即关闭）。
         // 依据 r100i：两侧 uv 域同为 0..1（Unity [UV0] 四角 = (0,1)/(0,0)/(1,0)/(1,1)），
@@ -140,13 +136,8 @@ export default /* glsl */ `
             // 0..1。r44 之前用它采样会把整张 5×5 alpha 图集一次采进来，形成规则点阵并拖到
             // 粒子寿命末尾（rock_pulsing_wall t=4.4 Unity 已空帧、我方仍有点阵残留）。
             // ChannelPickerAdd 取掩码通道后乘进主体 alpha；_AlphaOverridePanning
-            // （HLSL L1034-1040）为 aoUV = uv0 + panning×时间。仅 ?legacyAlphaUv=1
-            // 时回退到旧的 vRawUv 语义（A/B 归因用，产品路径恒走正确的 vUv）。
-            #ifdef LEGACY_ALPHA_UV
-                vec2 aoUv = vRawUv;
-            #else
-                vec2 aoUv = vUv;
-            #endif
+            // （HLSL L1034-1040）为 aoUV = uv0 + panning×时间，uv0 即 vUv。
+            vec2 aoUv = vUv;
             // Unity _AlphaOverride 贴图槽 ST：uv = uv0 * ST + OF（材质里 1.2/0.8 + (-0.12,0.2)）。
             // 缺了它遮罩被按 1/1.2 缩小采样、四边裁不到，粒子会露出方形 quad 边。
             #ifdef UBERFX_AOST

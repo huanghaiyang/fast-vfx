@@ -58,36 +58,17 @@ const AO_ZOOM = ( () => {
 } )();
 
 // Unity HLSL L914-953 的 RGB 细节链（_DetailMultiplyChannel / _DetailAdditiveChannel）
-// 是在全库范围内生效的材质语义。`?legacyDetailColor=1` 回退到 r57 之前的渲染结果
-// （detail 只扰动 UV、不参与颜色），用于逐像素 A/B 归因。
-const LEGACY_DETAIL_COLOR =
-    typeof location !== 'undefined' && /(?:^|[?&])legacyDetailColor=1(?:[&#]|$)/.test(location.search);
-
-// r60：Unity `_USERAMP` 三色带（HLSL L871-901 权重 + L954-958 整段替换主体 RGB）。
-// 全库 142 材质 / 1302 系统命中该 keyword。默认开启，`?legacyUserRamp=1` 回退到 r59：
-// define 不注入 ⇒ 片元与 r59 逐位同源（主体 RGB 仍走通道拾取，ramp 不参与）。
-const LEGACY_USER_RAMP =
-    typeof location !== 'undefined' && /(?:^|[?&])legacyUserRamp=1(?:[&#]|$)/.test(location.search);
-
-// r61 缺口 36：非 ramp 材质的 `_Desaturate` 未消费。HLSL L866-870 的去饱和
-// 同一行作用于 ramp 分支的噪声权重和非 ramp 分支的主体基色。默认开启，
-// `?legacyDesat=1` 回退：不注入 UBERFX_DESAT define，片元与 r60 逐位同源。
-// ramp 材质在 UBERFX_RAMP 分支内已自行 desat，不受此 define 影响。
-const LEGACY_DESAT =
-    typeof location !== 'undefined' && /(?:^|[?&])legacyDesat=1(?:[&#]|$)/.test(location.search);
-const LEGACY_VERTEX_OFFSET =
-    typeof location !== 'undefined' && /(?:^|[?&])legacyVertexOffset=1(?:[&#]|$)/.test(location.search);
+// 在全库范围内生效；`vertexOffsetCh` 是同一 detail 链的顶点位移通道。
+// r60：Unity `_USERAMP` 三色带（HLSL L871-901 权重 + L954-958 整段替换主体 RGB），
+// 全库 142 材质 / 1302 系统命中。
+// r61 缺口 36：非 ramp 材质的 `_Desaturate`（HLSL L866-870）在通道拾取后 desat 一次；
+// ramp 材质在 UBERFX_RAMP 分支内已自行 desat。
 
 /** 材质级 alpha / clip / 通道掩码 / 扰动 / 抠形（不含软粒子，软粒子依赖渲染目标）。 */
 export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf: any): void {
     defines['UBERFX'] = '';
-    // r44 A/B 回退：?legacyAlphaUv=1 命中时让 _AlphaOverride 退回旧的「整图 vRawUv」
-    // 采样语义。产品路径默认硬编码正确语义（tile 裁切后的 vUv = Unity IN.uv0），
-    // 不依赖 define 是否编进 program —— 即使 define 注入失效也只是回退开关失效，
-    // 不会像 r43 那样静默退化成旧错误行为。SpriteBatch / TrailBatch 共用此装配层。
-    const legacyAlphaUv =
-        typeof location !== 'undefined' && /(?:^|[?&])legacyAlphaUv=1(?:[&#]|$)/.test(location.search);
-    if (legacyAlphaUv) defines['LEGACY_ALPHA_UV'] = '';
+    // r44：_AlphaOverride 采样用 tile 裁切后的 vUv（= Unity IN.uv0），不用整图 vRawUv。
+    // SpriteBatch / TrailBatch 共用此装配层。
     // r100 / 工具缺口 42：`?dbgConst` / `?dbgUv` 原来只在 SpriteBatch.ts 里注入，uberfx 材质
     // （Stretch / Trail / 大部分层）走不到那条装配路径，之前对 idx4 用这两个开关是**静默无效**的
     // （出图与普通 alpha 版逐像素相同）。这里补同一套注入，用于量「quad 完整投影足迹」：
@@ -148,12 +129,9 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         const o = uf.alphaOv;
         uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(o[0], o[1], o[2], o[3]));
     }
-    // Unity _AlphaOverride 贴图槽 Tiling/Offset（uv0 * ST + OF）。默认按真值启用；
-    // `?legacyAlphaOvST=1` 回退到 r57 之前「忽略 ST、直接按 uv0 采样」的旧行为（A/B 归因用）。
-    const legacyAlphaOvST =
-        typeof location !== 'undefined' && /(?:^|[?&])legacyAlphaOvST=1(?:[&#]|$)/.test(location.search);
+    // Unity _AlphaOverride 贴图槽 Tiling/Offset（uv0 * ST + OF），按真值启用。
     const aoST = uf.alphaOvST;
-    if (!legacyAlphaOvST && Array.isArray(aoST) && aoST.length >= 2) {
+    if (Array.isArray(aoST) && aoST.length >= 2) {
         const of = Array.isArray(uf.alphaOvOff) ? uf.alphaOvOff : [0, 0];
         const nonIdentity =
             Math.abs(Number(aoST[0]) - 1) > 1e-6 || Math.abs(Number(aoST[1]) - 1) > 1e-6 ||
@@ -249,8 +227,8 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         (dm && Math.abs(chSum(dm)) > 1e-6) || (da && Math.abs(chSum(da)) > 1e-6);
     const voc = Array.isArray(uf.vertexOffsetCh) ? uf.vertexOffsetCh : null;
     const hasVertexOffset =
-        !LEGACY_VERTEX_OFFSET && voc && voc.some((v: number) => Math.abs(Number(v) || 0) > 0.001);
-    if (!LEGACY_DETAIL_COLOR && uf.detailColor !== false && uf.detailMap && (hasDetail || hasVertexOffset)) {
+        voc && voc.some((v: number) => Math.abs(Number(v) || 0) > 0.001);
+    if (uf.detailColor !== false && uf.detailMap && (hasDetail || hasVertexOffset)) {
         defines['UBERFX_DETAIL'] = '';
         uniforms['uDetailMap'] = new Uniform(uberfxTexGet(uf.detailMap));
         const dmv = dm || [0, 0, 0, 0];
@@ -290,7 +268,7 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     // Unity HLSL L871-901 / L954-958：`_USERAMP` 三色带整段替换主体 RGB。
     // 三个色带常量在 Gamma 工程里先按 LinearToSRGB 转换（L806/L807/L897），
     // 转换在片元侧做（uGammaSpace 门控），这里只下发原值。
-    if (!LEGACY_USER_RAMP && uf.rampOn && Array.isArray(uf.rampLast) && Array.isArray(uf.rampMid) && Array.isArray(uf.rampWhite)) {
+    if (uf.rampOn && Array.isArray(uf.rampLast) && Array.isArray(uf.rampMid) && Array.isArray(uf.rampWhite)) {
         defines['UBERFX_RAMP'] = '';
         const l = uf.rampLast;
         const md = uf.rampMid;
@@ -305,7 +283,7 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     // 缺口 36：非 ramp 材质的 `_Desaturate`（HLSL L866-870）。
     // ramp 材质在上面 UBERFX_RAMP 分支内已自行 desat ⇒ 跳过；
     // 非 ramp 且 desat > 0 的材质：加 UBERFX_DESAT define，shader 在通道拾取后 desat 一次。
-    if (!LEGACY_DESAT && !uf.rampOn && Number(uf.desat) > 0.001) {
+    if (!uf.rampOn && Number(uf.desat) > 0.001) {
         defines['UBERFX_DESAT'] = '';
         uniforms['uDesat'] = new Uniform(Number(uf.desat));
     }

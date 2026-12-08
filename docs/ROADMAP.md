@@ -3180,3 +3180,70 @@ r111.4 结论与下一步：
 - `[QUADW]` 给出的逐层静态偏移量（idx4 13.49 = 0.663L、idx5 3.03 ≈ 0.15L）**是逐层数据**，不能当常数。缺口 44 因此从"量纲未定"升级为"**必须逐层求锚点**"。
 - 真正的判据应来自 Unity 侧：对每个 stretch 层，用 `-vfxMatTex 1` 量 quad 足迹、用内容帧量内容足迹，直接得该层的 `anchor = offset/L` 与 `uvFootprint = content/quad`，然后逐层落表（数据驱动，不是拟合系数）。
 - idx4 目前 A/B 指标已贴 Unity（cover 0.0062 vs 0.0058、bbox 0.082×0.107 vs 0.081×0.095），但几何上我方 quad 仍是 213×248（anchor 0.663）而 Unity 真 quad 317×345 ⇒ 内容被我们的 quad 裁掉一角，指标"对"但形态仍不完整（质心偏 (18,17)px 就是这个后果）。P2-8 因此**仍为 🟡**，只是把残余从"uv 半格偏移"改成"逐层锚点 + 逐层采样足迹"。
+
+## 8.r112（清理：删掉全部 legacy/A-B 兼容开关）
+
+用户口径：**不允许 location.search 里的 legacy 类模棱两可兼容代码，确定了就直接实现，不许打补丁。**
+本轮把全库 `?legacy*=1` 与同类的语义 A/B 开关（共 20 个）全部删除，只保留已确定的语义；判据是
+「开关不命中时的行为」——删掉的就是这条已经在上跑的分支，因此默认画面必须逐像素不变。
+
+r112.1 删除清单（文件：开关 → 保留的确定语义）：
+
+| 文件 | 开关 | 保留语义 |
+|---|---|---|
+| core/curves.ts | legacyZeroCurveMultiplier | 倍率 0 就是 0（不再改 1） |
+| core/curves.ts | legacyCurveWeightMode | WeightedMode.None 的权重不参与求值 |
+| core/engine.ts | legacyRngStream | 逐帧 switchStream（不重置流） |
+| core/engine.ts | legacyDepthPrepass | depth prepass 恒隐藏 root/grid |
+| core/engine.ts | legacyMaxParticles | emission.maxParticles 恒作为活跃上限下发 |
+| core/quarksBridge.ts | legacyObjectHandedness | HAND_X = -1 恒定 |
+| core/quarksBridge.ts | legacyCustom1Linear | Custom1 一律 Hermite（切线 0 退线性） |
+| core/quarksBridge.ts | legacySize | 反序区间按取值域归正；长轴倍率取 rendererLengthScale |
+| core/quarksBridge.ts | legacyLinearCurve | sizeOL 带 inT/outT 走 Hermite |
+| core/quarksBridge.ts | legacyEmitCeil | rate-over-time 用 floor |
+| core/quarksBridge.ts | legacyTrailShape | 逐点 width/colorOverTrail（Two* 模式除外） |
+| core/quarksBridge.ts | legacyColorOLGrad | TwoGradients 走 track 双渐变 |
+| core/quarksBridge.ts | legacyLocalDecal | 无网格 Local/World 走 HorizontalBillBoard |
+| core/quarksBridge.ts | legacyMeshDecal | Mesh+Velocity 挂 CameraAlign；原生 Mesh 不套 lengthScale |
+| core/quarksBridge.ts | legacySoftSize | Stretch+size3D 走 StretchedBillBoard |
+| core/quarksBridge.ts | legacyMeshLocalBounds | pivot.z≠0 用 Unity meshBounds 对齐 |
+| core/quarksBridge.ts | legacyZeroSpeedStretch | speedFactor 恒 1 |
+| core/quarksBridge.ts | legacyNamedRenderMode | 字符串 horizontal/vertical 参与分流 |
+| core/quarksBridge.ts | legacyStartRotation3D | startRotation3D 走 EulerGenerator |
+| core/quarksBridge.ts | legacyEulerCurveAxes | Curve→PiecewiseBezier、TwoCurves→LerpCurvesGenerator |
+| vendor/ParticleSystem.ts | emitUseCeil | floor（字段整块删除） |
+| core/unityLibrary.ts | legacyEffects | 只走 api raw + 内存转换 |
+| core/unityLibrary.ts | legacyCustomData | 恒合并离线 CustomData 侧表 |
+| core/unityLibrary.ts | legacyCustomPair | 恒按侧表 idx 精确配对（无 idx 才按 goPath\|name 出现序，且不 clamp） |
+| core/unityLibrary.ts | legacyCameraHandedness | 相机 X 恒取反 |
+| core/textures.ts | legacyBitmapPremul | createImageBitmap 恒 premultiplyAlpha:'none' |
+| core/textures.ts | legacyAlphaFromGray | A 恒定 + RGB 有形状恒派生灰度为 A |
+| vendor/SpriteBatch.ts | legacyTileAtlas | tileCount 恒为真实分块（shader 内 LEGACY_TILE_ATLAS 分支一并删除） |
+| vendor/SpriteBatch.ts | legacyZeroSpeedStretch | 恒注入 ZERO_SPEED_STRETCH define |
+| vendor/SpriteBatch.ts | legacyStretchVelocity | uStretchZeroSpeed 只看 stretchZeroSpeed |
+| vendor/SpriteBatch.ts | legacyColorMask | uMaskNoColor 只按 isMaskLikeTexture 判定 |
+| vendor/uberfxMaterial.ts | legacyDetailColor / legacyUserRamp / legacyDesat / legacyVertexOffset | detail 链、ramp、desat、vertexOffset 恒启用 |
+| vendor/uberfxMaterial.ts | legacyAlphaUv / legacyAlphaOvST | _AlphaOverride 恒用 vUv（tile 后 uv0）；ST 恒按真值应用 |
+| core/unityDocFromApi.ts | legacyCubemap | Uber Cubemap 恒取 _Cubemap + 恒绑 _AlphaOverride |
+| core/store.ts | seek=legacy | exactSeek 恒 true |
+
+r112.2 同时清掉的两个同类（语义 A/B，非 legacy 命名，但同样是「模棱两可」）：
+- `?stretchedUberfx=1`：StretchedBillBoard 装配 UberFXSG。r57 实测会把 alpha 压到 idx19 0.52×、
+  idx21 0.34×，**确定为「暂不装配」**，开关与分支删除，理由留在注释（缺口 46 待标定后一次接上）。
+- `?blendOne=1`：`(1,10)`/`(5,10)` 按真 One 因子跑。r86 实测 idx18 平均亮度冲到 (253,255,255)
+  （Unity (53,62,90)），**确定为否决**，两条分支删除。
+- `?spriteSizeCal=<f>`：r83 全幅抽样定案 1.0，startSize 三轴不再乘任何系数，常量与开关删除。
+
+r112.3 验收（零行为变化）：
+- idx4 t=0.3 默认帧 `cover 0.0062 / bbox 0.082×0.107 / peak 0.1624 / maskMean 0.0792`，
+  SHA256 前缀 `DF30925FA917`，与清理前 r111 默认帧**逐位相同**（`.qa-p28/r112-def4`、`r112b-def4`）。
+- idx5 默认帧仍 `cover 0.0015 / bbox 0.044×0.045`（`.qa-p28/r112-def5`）。
+- 冒烟（非 holy）：silver_shootingstar idx12 `peak 0.8143 / bbox 0.229×0.292`、
+  rock_pulsing_wall idx21 `peak 0.1944 / bbox 0.398×0.130`，均正常出图无异常。
+- 门禁：`vue-tsc` exit 0；`qa-trace` `diffs=0 / 一致 1779 / 派生 104 / 无出处 22`；`vite build` 通过，
+  打包体积 1525.98 kB → 1519.80 kB（死分支删除的直接证据）。
+
+r112.4 保留的诊断开关（不是兼容分支，只做单变量取证，缺失即零改动）：
+`?bg= ?seed= ?dbgConst= ?dbgUv= ?dbgTexA= ?dbgAoTex= ?dbgAoCell= ?dbgTileIdx= ?dbgStage= ?dbgNoAo= ?dbgNoDissolve= ?dbgAlpha= ?aoMips= ?aoZoom= ?erosionW= ?alphaGate/=Hi/=Pow= ?noC1Gain= ?linVertCol= ?noColorMask= ?noAlphaOv= ?softOff= ?maxParts= ?subSteps= ?stretchAnchor= ?uvScaleU/V= ?uvOffsetU/V= ?nobloom ?raw ?calib ?nowarmup ?backend=native`。
+其中 `?stretchAnchor` / `?uvScaleU/V` 是 P2-8 逐层标定需要的手工覆盖：默认值已定（0.663 / 0），
+仅用于给某层单独复现 Unity 足迹。

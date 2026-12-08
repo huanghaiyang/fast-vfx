@@ -123,10 +123,7 @@ export class SpriteBatch extends BaseSpriteBatch {
         const uTileCount = this.settings.uTileCount;
         const vTileCount = this.settings.vTileCount;
 
-        // 缺口 23 A/B 开关：?legacyTileAtlas=1 命中时恢复 r42 旧行为（整张图集、不裁切）。
-        // 默认走【新修复】。只在本文件读 location.search，不触碰 quarksBridge.ts。
-        const legacyTileAtlas =
-            typeof location !== 'undefined' && /(?:^|[?&])legacyTileAtlas=1(?:[&#]|$)/.test(location.search);
+        // 缺口 23：图集裁切恒按真实 tileCount 生效（整张图集是 r42 的 bug，不再保留回退路径）。
 
         // UV_TILE 仍按原条件注入（particle_frag 的 fragment tileCount 声明、运行时探针
         // 都还引用它），但已不再是裁切门控：裁切改由下面恒装配的 tileCount uniform 值驱动。
@@ -137,16 +134,12 @@ export class SpriteBatch extends BaseSpriteBatch {
         // 是否真正编进 program（r42 根因：define / tileCount / uvTile 三者齐备却仍整张图集）：
         //   - 图集层：quarksBridge 下发 (cols,rows)，如 (3,3) → 缩到单格；
         //   - 非图集层 / Trail：uTile=vTile=1（quarksBridge.ts:1644-1645）→ (1,1) → 单位阵，
-        //     vUv = uv，逐像素不变（embers / vortex / blood_cross_explosions 等）；
-        //   - legacy 命中：强制 (1,1)，配合下面 LEGACY_TILE_ATLAS define 双保险退回整张图集。
+        //     vUv = uv，逐像素不变（embers / vortex / blood_cross_explosions 等）。
         // 未装配 tileCount 的批次（TrailBatch 走自己的 rebuildMaterial）由 shader 内
         // max(tileCount, vec2(1.0)) 兜底成 (1,1)，同样逐像素不变。
-        const tcX = legacyTileAtlas ? 1 : Math.max(1, uTileCount || 1);
-        const tcY = legacyTileAtlas ? 1 : Math.max(1, vTileCount || 1);
+        const tcX = Math.max(1, uTileCount || 1);
+        const tcY = Math.max(1, vTileCount || 1);
         uniforms['tileCount'] = new Uniform(new Vector2(tcX, tcY));
-        if (legacyTileAtlas) {
-            defines['LEGACY_TILE_ATLAS'] = '';
-        }
 
         // Unity m_Pivot（0..1，0.5 为居中）：把四边形相对粒子中心的锚点挪一挪。
         // 只在真的非居中时下发 define，避免给全库 819 套特效多编译一个分支。
@@ -309,41 +302,21 @@ export class SpriteBatch extends BaseSpriteBatch {
             }
         } else if (this.settings.renderMode === RenderMode.StretchedBillBoard) {
             uniforms['speedFactor'] = new Uniform(1.0);
-            // Unity 的材质语义与渲染模式无关：StretchedBillBoard 同样要装配 UberFXSG
-            // （通道掩码 / _AlphaOverride / _DetailNoise / Custom1）。此前本分支漏调 applyUberfx，
-            // 导致 RenderMode=Stretch 的层（rock_pulsing_wall idx07/09/10/19/21/22）alpha 遮罩
-            // 从未参与合成 → 粒子露出方形 quad 边。
-            // r57 实测：开启后方形边消失、形状变有机，但 alpha 被压得偏低（idx19 0.52×、
-            // idx21 0.34×，Unity=1.0），说明遮罩/主贴图 alpha 链尚未标定；
-            // 因此**暂不默认开启**，用 `?stretchedUberfx=1` 显式打开做后续标定，
-            // 默认保持 r57 之前的渲染结果（零回归）。
-            const stretchedUberfx =
-                typeof location !== 'undefined' &&
-                /(?:^|[?&])stretchedUberfx=1(?:[&#]|$)/.test(location.search);
-            if (stretchedUberfx) {
-                applyUberfx(defines, uniforms, (this.settings.material as any).userData?.uberfx);
-            }
-            // 缺口 24 A/B：默认启用零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
-            // ZERO_SPEED_STRETCH 分支）；?legacyZeroSpeedStretch=1 不注入 define，shader 预处理
-            // 结果与 r42 逐字一致，全库逐像素回退。只在本分支注入，其它 RenderMode 的
-            // program 缓存键不受影响。与上面 legacyTileAtlas 同款读 location.search。
-            const legacyZeroSpeedStretch =
-                typeof location !== 'undefined' &&
-                /(?:^|[?&])legacyZeroSpeedStretch=1(?:[&#]|$)/.test(location.search);
-            if (!legacyZeroSpeedStretch) {
-                defines['ZERO_SPEED_STRETCH'] = '';
-            }
+            // Unity 的材质语义与渲染模式无关，StretchedBillBoard 本应同样装配 UberFXSG
+            // （通道掩码 / _AlphaOverride / _DetailNoise / Custom1）。当前**不装配**，因为 r57 实测
+            // 遮罩链会让 alpha 被压得偏低（rock_pulsing_wall idx19 0.52×、idx21 0.34×，Unity=1.0），
+            // 粒子露出方形 quad 边的问题虽消失但亮度不对。标定遮罩/主贴图 alpha 链后这里一次性接上，
+            // 不再保留开关（缺口 46）。
+            // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
+            // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
+            defines['ZERO_SPEED_STRETCH'] = ''
             // r79 / P2-8 本体：渲染判速只认「发射初速」。Unity StretchedBillBoard 的长轴不是拿
             // quarks 的积分速度（含 Velocity-over-Lifetime 叠加）算的 —— QuadProbe 实证 holy idx4
             // velocityOL 让速度到 0.011，Unity 仍画零速 quad（长轴本地 -Z、长 20.342）。若继续吃
             // 积分速度，长轴会翻成 +Z（朝相机）并把 20.34 长度怼到近裁面，整层炸成出画斜楔。
             // stretchZeroSpeed 由 quarksBridge 按 startSpeed 是否全 0 下发（见 ParticleSystem.ts）。
-            // 回退：?legacyStretchVelocity=1 一律按 0 装配，shader 退回「只看 vlength」的老行为。
-            const legacyStretchVelocity =
-                typeof location !== 'undefined' &&
-                /(?:^|[?&])legacyStretchVelocity=1(?:[&#]|$)/.test(location.search);
             uniforms['uStretchZeroSpeed'] = new Uniform(
-                !legacyStretchVelocity && (this.settings as any).stretchZeroSpeed ? 1 : 0
+                (this.settings as any).stretchZeroSpeed ? 1 : 0
             );
             // r109：拉伸 quad 的锚点偏移（单位＝长度倍数）。
             // r109 重定基准：Unity 真机绘制的 idx4 quad 是 317x345（`-vfxMatTex 1` 分区色块帧实测非黑
@@ -383,16 +356,13 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 把它同时乘进 rgb 与 a ⇒ 最终亮度 ∝ 遮罩²，而 Unity 真值是 ∝ 遮罩¹（径向剖面实测差 ≤7%）。
             // 但这条通用乘法对「彩色贴图」是对的（颜色本就来自贴图），所以按贴图内容判定：
             //   贴图近似灰度 且 alpha ≈ 亮度 ⇒ 判定为遮罩贴图 ⇒ 不乘 rgb（只乘 alpha）
-            // 回退：?legacyColorMask=1 强制 1（旧行为）；?noColorMask=1 强制 0。
+            // 回退：?noColorMask=1 强制 0（单变量诊断用）。
             {
-                const legacyColorMask =
-                    typeof location !== 'undefined' &&
-                    /(?:^|[?&])legacyColorMask=1(?:[&#]|$)/.test(location.search);
                 const forceNoColorMask =
                     typeof location !== 'undefined' &&
                     /(?:^|[?&])noColorMask=1(?:[&#]|$)/.test(location.search);
                 const mapTex = (this.settings.material as any)?.map;
-                const isMask = !legacyColorMask && !forceNoColorMask && isMaskLikeTexture(mapTex);
+                const isMask = !forceNoColorMask && isMaskLikeTexture(mapTex);
                 uniforms['uMaskNoColor'] = new Uniform(isMask ? 1 : 0);
             }
             // r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。依据 r100i：两侧 uv 域同为 0..1，

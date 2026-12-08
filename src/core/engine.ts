@@ -12,34 +12,12 @@ import { ParticleSystem } from './particles'
 import { getTexture, getWhiteTexture, forEachCachedTexture } from './textures'
 import { buildQuarksSystem, shouldRenderAsMesh, Quarks } from './quarksBridge'
 import { getMesh, onMeshReady } from './unityMeshes'
-import { setStream, switchStream } from './rng'
+import { switchStream } from './rng'
 
-// r45 缺口 27 A/B 回退：旧行为在【每个模拟帧】调 setStream，把该系统的 RNG 流
-// 重置回序列开头，导致逐粒子区间值（startLife / speed / size / color / tile）退化成
-// 少数几个固定值。默认走 switchStream（逐帧连续推进）；legacyRngStream=1 复现旧行为。
-// 按 r44 教训：正确语义硬编码为默认，不依赖开关是否生效。
-const LEGACY_RNG_STREAM =
-  typeof location !== 'undefined' &&
-  /(?:^|[?&])legacyRngStream=1(?:[&#]|$)/.test(location.search)
-
-// r48 缺口 29 A/B 回退：depth prepass 旧行为把 `this.root`（编辑器辅助/legacy 容器）
-// 也交给 scene.overrideMaterial = MeshDepthMaterial 渲染。`createRuntime()` 给每个系统建的
-// picker 球本来 opacity=0 / colorWrite=false / depthWrite=false，但 overrideMaterial 覆盖材质后
-// 会把这些不可见辅助球写进深度 → 软粒子 fade 在粒子中心被压到 ~0，形成中心黑椭圆洞。
-// Unity 批渲场景没有这些对象，无遮挡时 fade 应恒为 1。默认隐藏辅助容器；
-// legacyDepthPrepass=1 复现旧行为（A/B 归因用）。正确语义硬编码为默认。
-const LEGACY_DEPTH_PREPASS =
-  typeof location !== 'undefined' &&
-  /(?:^|[?&])legacyDepthPrepass=1(?:[&#]|$)/.test(location.search)
-
-// r55 缺口 35 A/B 回退：Unity `emission.maxParticles` = 活跃粒子数上限，达到上限后
-// 不再产生新粒子。quarks 原本无此语义（buffer 容量自动翻倍），rpw idx21 maxPS=20
-// 时 Web 模拟出 72~122 粒（Unity ≤20），idx21 cover 过冲 4× 的主因之一。
-// 默认把 doc 真值传给 buildQuarksSystem（→ rendererSettings.maxParticle →
-// ParticleSystem.spawn 截断）；legacyMaxParticles=1 不传，精确复现旧行为。
-const LEGACY_MAX_PARTICLES =
-  typeof location !== 'undefined' &&
-  /(?:^|[?&])legacyMaxParticles=1(?:[&#]|$)/.test(location.search)
+// r45 缺口 27：每个模拟帧只「切换」RNG 流（switchStream），不重置。旧实现每帧调 setStream
+// 会把流复位到序列开头，让逐粒子区间值（startLife / speed / size / color / tile）退化成少数固定值。
+// r48 缺口 29：depth prepass 不把编辑器辅助容器（root / grid）交给 depth 材质，避免软粒子中心黑洞。
+// r55 缺口 35：Unity emission.maxParticles 恒作为活跃粒子上限下发（quarks 原生无此语义）。
 
 // r57 / P2-1 残余定论专用（默认关闭，零语义改动）：`?noAlphaOv=1` 强制不绑定
 // _AlphaOverride 贴图（alphaTexture 传 null）。用于判定「逐像素 alpha 遮罩是否真生效」：
@@ -746,11 +724,10 @@ export class FXEngine {
     // r45：逐帧只「切换」流，不重置。setStream 会把流复位到序列开头，
     // 每帧调用等于让每一批新粒子都从同一批随机数取起 —— 逐粒子区间退化。
     // 重放起点由 seekQuarks 的 restart()（quarksBridge 包层 resetStream）统一复位。
-    const pickStream = LEGACY_RNG_STREAM ? setStream : switchStream
     for (const rt of this.runtimes.values()) {
       const qs = rt.qs
       if (!qs) continue
-      pickStream((qs as any).__streamKey || rt.id)
+      switchStream((qs as any).__streamKey || rt.id)
       ;(qs as any).update(dt)
     }
     for (const b of this.quarks.batches as any[]) b.update()
@@ -854,10 +831,11 @@ export class FXEngine {
         distortTexture,
         gammaSpace: this.unityPreset,
         // r55 缺口 35：Unity emission.maxParticles（活跃上限，真值来自 api dump）。
-        // ≤0 / 缺省不传（quarks 无上限历史行为）；legacyMaxParticles=1 恒不传（回退）。
-        maxParticles: LEGACY_MAX_PARTICLES
-          ? undefined
-          : (() => { const mp = Number(obj.emission?.maxParticles); return mp > 0 ? mp : undefined })()
+        // ≤0 / 缺省不传（quarks 无上限）。
+        maxParticles: (() => {
+          const mp = Number(obj.emission?.maxParticles)
+          return mp > 0 ? mp : undefined
+        })()
       })
       rt.qs = built.system
       rt.qs.__enabled = true
@@ -1042,10 +1020,8 @@ export class FXEngine {
     // 无遮挡时 depth 保持 clear=1.0 → fade=1，与 Unity 真值一致。
     // 注：全库 kind==='model' 对象数 0（HANDOFF 缺口 5）；将来真有遮挡模型语料时
     // 需在此按「不透明 model」白名单单独接回，而不是整体隐藏 root。
-    if (!LEGACY_DEPTH_PREPASS) {
-      this.root.visible = false
-      this.grid.visible = false
-    }
+    this.root.visible = false
+    this.grid.visible = false
     const prevOverride = this.scene.overrideMaterial
     const prevTarget = this.renderer.getRenderTarget()
     this.scene.overrideMaterial = this.depthOverride

@@ -1238,3 +1238,10 @@ npm run dev -- --port 5275
 ⓓ 新工具链（逐层求值的标准流程）：`-vfxSoloIndex N -vfxTimes 0.3 -vfxMatTex 1` → 量 quad 四角；同层再跑一次去掉 `-vfxMatTex` → 量内容 bbox；两者相除得该层 `uvFootprint`，`[QUADW]` 的 offset/L 得 `anchor`。
 ⓔ idx5 已入账（可复用）：`.qa-p28/r111-u5c/idx05_FuzzAdd_Soft/idx05_FuzzAdd_Soft_00.png`（内容）、`.qa-p28/r111-u5/idx05_*/idx05_*_00.png`（quad 足迹 L(388,486) R(512,482) T(426,419) B(474,550)），日志 `r111-u5.log` / `r111-u5c.log`。
 ⓕ P2-8 仍 🟡：idx4 指标贴合但 quad 213×248 ≠ Unity 317×345，内容被裁，质心偏 (18,17)px。
+
+【r112 当前指针】
+ⓐ 兼容开关已清空：全库不再有 `?legacy*`，同类语义 A/B（`stretchedUberfx` / `blendOne` / `spriteSizeCal`）一并删除，保留的是已确定的语义。
+ⓑ 零行为变化验收：idx4 t=0.3 默认帧 SHA `DF30925FA917` 与清理前逐位相同；idx5 `cover 0.0015 / bbox 0.044×0.045` 不变；silver idx12 / rpw idx21 冒烟正常。
+ⓒ 门禁：`vue-tsc` 0、`qa-trace` diffs=0、`vite build` 通过（1525.98 → 1519.80 kB）。
+ⓓ 若后续要 A/B 某个语义，做法是加回**有明确默认的**开关（缺失=当前语义），不要复活「默认关、新语义靠 URL 打开」的补丁形态。
+ⓔ P2-8 仍 🟡（idx4 quad 几何 213×248 vs Unity 317×345，逐层锚点未落表；idx5 缺 1.35× 尺寸未查）。

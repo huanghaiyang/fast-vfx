@@ -32,11 +32,6 @@ type ApiManifest = {
 const BASE = import.meta.env.BASE_URL || '/'
 const PRESET_BASE = `${BASE}unity-presets/`
 
-/** `?legacyEffects=1`：仅作同帧像素对照诊断，仍读 effects/*.vfx.json；默认关，默认路径不触碰 effects/。 */
-const LEGACY_EFFECTS =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyEffects=1\b/.test((globalThis as any).location.search || '')
 
 let manifestPromise: Promise<UnityLibraryManifest | null> | null = null
 let apiManifestPromise: Promise<ApiManifest | null> | null = null
@@ -89,40 +84,15 @@ function loadMeshesIndex(): Promise<ConverterIndexes['meshesIndex'] | null> {
 }
 
 /**
- * `?legacyCustomData=1`：关掉离线 CustomData 侧表合并，只保留 api dump 自带的真值。
- * 仅供 A/B 抓帧（对照「补 Custom1 语义之前」的画面），默认走侧表；不影响 RNG 流与 seed。
- */
-const LEGACY_CUSTOM_SIDE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyCustomData=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * `?legacyCustomPair=1`（r46 A/B 归因开关）：强制走旧的「goPath|name 同名桶出现序 +
- * Math.min clamp」对齐，不复现 r46 修复。默认产品路径按侧表全量下标 idx 精确配对。
- */
-const LEGACY_CUSTOM_PAIR =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyCustomPair=1\b/.test((globalThis as any).location.search || '')
-
-/**
- * r47 · Unity 左手系 → three 右手系的手性转换开关。
+ * r47 · Unity 左手系 → three 右手系的手性转换（恒开启）。
  *
  * Unity `Quaternion.LookRotation` 的 right = cross(up, forward)，three `Camera.lookAt` 的
  * right = cross(forward, up)：两者 X/Z 分量恰好反号、up 同向。把 Unity 导出的相机
  * position/target 原样搬进 three，画面会整体水平镜像（X 偏、Y 不变）。
  * 实证（holy_trail t=2.0, seed 1234, 1024²）：Unity 质心 cx=0.4512 / 修复前 0.5469 /
  * 相机 X 取反后 0.4545；diffPx 31810→15830、bboxIoU 0.2115→0.7378。
- *
- * 产品路径对 X 取反；`?legacyCameraHandedness=1` 关闭转换以精确复现修复前画面。
  * 见 `docs/unity-probe/pipeline-cutover.md` §14.26。
  */
-const LEGACY_CAMERA_HAND =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyCameraHandedness=1\b/.test((globalThis as any).location.search || '')
-
 /**
  * `_USERAMP` 三色带侧表（`public/unity-presets/ramp-mid.json`）。
  *
@@ -231,7 +201,6 @@ async function mergeNonRampDesat(apiRaw: any): Promise<void> {
 const customDataCache = new Map<string, { systems?: Array<{ idx?: number; name?: string; goPath?: string; customData?: any }> } | null>()
 
 async function mergeCustomData(apiRaw: any, apiFile: string): Promise<void> {
-  if (LEGACY_CUSTOM_SIDE) return
   const systems: any[] = Array.isArray(apiRaw?.systems) ? apiRaw.systems : []
   if (!systems.length) return
   // dump 自带真值（哪怕全是 enabled=false）时不掺侧表，避免两条来源打架
@@ -250,28 +219,6 @@ async function mergeCustomData(apiRaw: any, apiFile: string): Promise<void> {
   const entries = table?.systems
   if (!Array.isArray(entries) || !entries.length) return
 
-  // A/B 归因专用：新侧表已全量保留，同名桶不再被压缩，仅回退「对齐算法」无法复现
-  // 修复前的错配。?legacyCustomPair=1 时额外按 effective 过滤（模拟旧产表），再走旧
-  // 桶+clamp 对齐，完整复现 r46 修复前行为。产品路径零开销、零影响。
-  const legacyEffective = (cd: any): boolean => {
-    if (!cd || !cd.enabled) return false
-    const c1 = Array.isArray(cd.custom1) ? cd.custom1 : []
-    for (let i = 0; i < 2; i++) {
-      const c = c1[i]
-      if (!c) continue
-      if ([c.constant, c.constantMin, c.constantMax].some((v) => Math.abs(Number(v) || 0) > 1e-6)) return true
-      const mult = Number(c.curveMultiplier) || 1
-      for (const cu of [c.curve, c.curveMin, c.curveMax]) {
-        const keys = cu && Array.isArray(cu.keys) ? cu.keys : []
-        if (keys.some((k) => Math.abs((Number(k?.v) || 0) * mult) > 1e-6)) return true
-      }
-    }
-    return false
-  }
-  const pairEntries = LEGACY_CUSTOM_PAIR
-    ? entries.filter((e) => legacyEffective(e?.customData))
-    : entries
-
   // r46：侧表每条带 `idx` —— 它在**未过滤的 Unity 全量系统列表**中的 0-based 下标。
   // 产表脚本不再过滤非 effective 系统（19 条全保留），因此侧表与 api dump 的 systems
   // 同序同数，按 idx 直接精确配对即可，无需再靠 `goPath|name` 出现序猜同名层。
@@ -279,7 +226,7 @@ async function mergeCustomData(apiRaw: any, apiFile: string): Promise<void> {
   // Math.min(i, len-1) 把多余同名层 clamp 到桶内最后一条曲线 —— holy_trail 的
   // FuzzAdd_Soft 4 个系统里 idx7/idx17 被错误注入 x=250 的 Custom1（×(250+1) 把
   // 暗蓝放大 251 倍 → 灰白亮晕）。Unity 全量真值里这两层 effective=false、x=0。
-  const indexed = !LEGACY_CUSTOM_PAIR && entries.some((e) => Number.isInteger(e?.idx))
+  const indexed = entries.some((e) => Number.isInteger(e?.idx))
   if (indexed) {
     // 结构性可信判据：侧表全量保留 → 条数与 api dump 相等、idx 连续覆盖 0..n-1。
     // 此时 idx 就是权威下标（同一 prefab YAML 的 Unity 深度优先序，与 dump 同口径），
@@ -299,12 +246,11 @@ async function mergeCustomData(apiRaw: any, apiFile: string): Promise<void> {
     return
   }
 
-  // 旧格式侧表（无 idx）或 ?legacyCustomPair=1：按 goPath|name 出现序对齐。
-  // r46 修复：产品路径不再 Math.min clamp —— 同名层超出侧表条数时该层视为「无 Custom1」
+  // 旧格式侧表（无 idx）：按 goPath|name 出现序对齐。
+  // r46 修复：不再 Math.min clamp —— 同名层超出侧表条数时该层视为「无 Custom1」
   // （Unity 里这些层本来就是 effective=false），绝不复用桶内最后一条曲线。
-  // legacyCustomPair=1 时保留旧 clamp 行为，供 A/B 归因复现。
   const buckets = new Map<string, any[]>()
-  for (const e of pairEntries) {
+  for (const e of entries) {
     const k = `${e?.goPath || ''}|${e?.name || ''}`
     const arr = buckets.get(k)
     if (arr) arr.push(e)
@@ -318,9 +264,7 @@ async function mergeCustomData(apiRaw: any, apiFile: string): Promise<void> {
     if (!cand) continue
     const i = used.get(k) || 0
     used.set(k, i + 1)
-    if (LEGACY_CUSTOM_PAIR) {
-      s.customData = cand[Math.min(i, cand.length - 1)]?.customData
-    } else if (i < cand.length) {
+    if (i < cand.length) {
       s.customData = cand[i].customData
     }
     // i >= cand.length：跳过，保持「无 Custom1」（Unity 语义正确）
@@ -354,9 +298,9 @@ async function mergeLegacyCamera(doc: EffectDoc, effectId: string, manifest: Uni
       // r47 · 手性转换：legacy vfx 的 camera 是 Unity 参考相机（左手系 X 右 / Z 前），
       // three 是右手系（X 右 / Z 后）。相机 position 与 target 的 X 分量必须同步取反，
       // 否则 three 的 right 与 Unity 相反 → 画面水平镜像（X 偏 ~0.1、Y 完全对齐）。
-      // 数学与像素实证见 LEGACY_CAMERA_HAND 注释 / pipeline-cutover.md §14.26。
+      // 数学与像素实证见合并函数上方的手性注释 / pipeline-cutover.md §14.26。
       // 注意：这里只动「Unity 数据进入 three」的边界；presets.ts 里为 three 手写机位不经过此函数。
-      const hand = LEGACY_CAMERA_HAND ? 1 : -1
+      const hand = -1
       doc.camera = {
         position: [pos[0] * hand, pos[1], pos[2]],
         target: [tgt[0] * hand, tgt[1], tgt[2]],
@@ -379,7 +323,7 @@ function resolveApiFile(api: ApiManifest | null, effectId: string): string | nul
   return null
 }
 
-/** 载入 preset 文档：默认走 api raw + 内存转换；`?legacyEffects=1` 才读 effects vfx 对照。 */
+/** 载入 preset 文档：读 api raw + 内存转换。 */
 export function fetchUnityEffect(item: UnityLibraryEffect): Promise<EffectDoc | null> {
   const cached = docCache.get(item.id)
   if (cached) return Promise.resolve(cloneDoc(cached))
@@ -389,14 +333,6 @@ export function fetchUnityEffect(item: UnityLibraryEffect): Promise<EffectDoc | 
 
   const task = (async (): Promise<EffectDoc | null> => {
     try {
-      if (LEGACY_EFFECTS) {
-        const r = await fetch(`${PRESET_BASE}${item.file}`, { cache: 'no-store' })
-        if (!r.ok) return null
-        const doc = normalizeDoc((await r.json()) as EffectDoc)
-        docCache.set(item.id, doc)
-        return cloneDoc(doc)
-      }
-
       const [apiManifest, texturesIndex, meshesIndex, manifest] = await Promise.all([
         loadApiManifest(),
         loadTexturesIndex(),

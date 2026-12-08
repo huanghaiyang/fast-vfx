@@ -12,8 +12,8 @@ export default /* glsl */ `
 // 未变换原始 UV0（顶点端直通）。r44 之前 _AlphaOverride 用它采样，
 // 但 Unity HLSL 里 _MainTex / _DetailNoise / _AlphaOverride 全部共用同一个 IN.uv0
 // （Shuriken 的 TAS 已把 uv0 裁到图集单格），不存在「原始 uv」这一路。
-// r44 起 _AlphaOverride 默认改用 vUv（见 tile_fragment）；此 varying 只保留给
-// LEGACY_ALPHA_UV 回退与非图集层的羽化（非图集时 vUv==vRawUv，逐像素等价）。
+// r44 起 _AlphaOverride 一律用 vUv（见 tile_fragment）；此 varying 只保留给
+// 非图集层的羽化（非图集时 vUv==vRawUv，逐像素等价）。
 varying vec2 vRawUv;
 // Unity Custom1（uv0.zw）：x = 颜色亮度乘子，y = erosion 阈值驱动，见 tile_pars_vertex。
 varying vec2 vCustom1;

@@ -12,18 +12,6 @@
 import type { CurveTrack, CurveTrackAnim, CurveTrackGradient } from './types'
 import { rnd } from './rng'
 
-/** `?legacyZeroCurveMultiplier=1`：恢复旧版把合法 0 倍率改成 1 的行为。 */
-const LEGACY_ZERO_CURVE_MULTIPLIER =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyZeroCurveMultiplier=1\b/.test((globalThis as any).location.search || '')
-
-/** `?legacyCurveWeightMode=1`：忽略 weightedMode，恢复旧版始终消费切线权重。 */
-const LEGACY_CURVE_WEIGHT_MODE =
-  typeof globalThis !== 'undefined' &&
-  typeof (globalThis as any).location !== 'undefined' &&
-  /[?&]legacyCurveWeightMode=1\b/.test((globalThis as any).location.search || '')
-
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v)
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v)
 
@@ -79,8 +67,8 @@ export function evalAnimCurve(curve: CurveTrackAnim | null | undefined, t01: num
       if (dx < 1e-6) return b.v
       const u = (t - a.t) / dx
       // WeightedMode.None(0) 的权重值不参与求值；In/Out/Both 暂沿用原加权算法。
-      const weightedOut = LEGACY_CURVE_WEIGHT_MODE || (a.weightedMode ?? 0) !== 0
-      const weightedIn = LEGACY_CURVE_WEIGHT_MODE || (b.weightedMode ?? 0) !== 0
+      const weightedOut = (a.weightedMode ?? 0) !== 0
+      const weightedIn = (b.weightedMode ?? 0) !== 0
       const w0 = weightedOut && a.outW > 0 ? a.outW : 1 / 3
       const w1 = weightedIn && b.inW > 0 ? b.inW : 1 / 3
       const c1y = a.v + w0 * dx * a.outT
@@ -154,7 +142,7 @@ export function evalMinMax(track: CurveTrack | null | undefined, t01: number, sl
   const mode = track.mode ?? 'Constant'
   const rawMultiplier = track.multiplier == null ? 1 : Number(track.multiplier)
   const finiteMultiplier = Number.isFinite(rawMultiplier) ? rawMultiplier : 1
-  const mult = LEGACY_ZERO_CURVE_MULTIPLIER ? finiteMultiplier || 1 : finiteMultiplier
+  const mult = finiteMultiplier
   const s = slot ?? rnd()
   let v: number
   switch (mode) {
