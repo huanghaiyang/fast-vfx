@@ -2874,3 +2874,11 @@ r100g.7 **两条候选解释（都还没证据闭合，不许先改代码）**�
 r100g.8 **下一步（唯一主线）**：扩 `QuadProbe` 输出 `[PLOC]`——`ps.GetParticles()` 里前 4 个粒子的 `position`（模拟空间）与 `ps.LocalToWorldMatrix` 变换后的世界坐标，**与 `[QUADW]` 的 `rendPos` 分开打印**。拿到「粒子世界坐标 vs quad 起点世界坐标」的同帧对照，就能一眼判定 H1 还是 H2：
 - 若 粒子世界 z ≈ quad 起点 z ⇒ H1，改粒子位置；
 - 若 粒子世界 z ≈ `p0.z` 而 quad 起点 ≠ 粒子 ⇒ H2，改 quad 起点。
+
+r100g.9 **H1 已排除（代码级证据）**：`QuadProbe.cs:112-113` 里 `p0 = buf[0].position`，且 `if (simulationSpace != World) p0 = ps.transform.TransformPoint(p0)` ⇒ **`p0` 就是第 0 颗粒子的世界坐标**，不是渲染器根。所以「quad 起点 ≠ 粒子」是引擎侧事实，缺口 44 落在 **H2**：拉伸 quad 相对粒子有一个**每层各不相同的静态 z 偏移**。
+
+r100g.10 **偏移不像任何已测量量的函数**：把四个样本的偏移量（idx4 13.49 / idx5 3.03 / idx6 1.56 / idx9 −3.41）分别对 L（20.34 / 11.12 / 7.31 / 4.00）、对 `startXY` 的 x 分量（8 / 2.74 / 4.39 / 0.2）、对粒子 z（10.64 / 3.03 / 1.56 / −1.01）做比，**三个比值都无公共系数**。唯一自洽的读法是「quad 起点 = 粒子世界 z − 某个固定 z」，而该固定 z 恰好等于「发射器原点」的候选值（idx5/idx6 落在 0、idx9 落在 +2.40、idx4 落在 −2.845）——这仍待验证，不采纳。
+
+r100g.11 **UberFX 无 shader 源码可查**：`Assets` 下只有 `Assets/Debug/UvProbe.shader` 一个手写 shader，UberFX 全是 ShaderGraph 生成的 `.asset`，**读不到顶点代码** ⇒ 该语义只能靠探针反推，不能靠读源码。
+
+r100g.12 **处置与判据**：`stretchAnchor` 保持默认 0（产品路径不动）。缺口 44 定稿为「StretchedBillBoard 的 quad 相对粒子存在每层不同的静态 z 偏移，量纲不是长度比例」。下一步必须先回答「我方粒子世界坐标是否等于 Unity 的 p0」：用 `?dbgConst=1` 抓全 quad 足迹，把四角投影回世界 z 与 Unity `[QUADW]` 的 `w0..w3` 对照；粒子若同位，则纯属 quad 锚点问题（需按层建偏移表，不可当常数）；若粒子异位，则先修粒子。
