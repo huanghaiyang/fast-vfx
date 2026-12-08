@@ -20,6 +20,25 @@
         }
       ],
       "unmeasured": [6, 7, 9, 10, 11, 19, 21, 22]
+    },
+    "arpg_arcane_aura": {
+      "systems": [
+        {
+          "idx": 5,
+          "name": "Aura_Vertical",
+          "anchor": 0,
+          "evidence": "Unity `-vfxQuadDump 1` t=0.4：quadEdge=(2.586,1.434)，四角 v0=(443.2,657.8)/v1=(440.2,410.7)/v2=(583.8,410.7)/v3=(580.8,657.8) ⇒ 长轴世界 +Y（竖条）、宽 1.434、长 2.586=sizeY×lossy2.4；底边 y=657.8 与粒子投影 y≈655 重合 ⇒ 长轴起点在粒子（anchor 0，quad 向上长）",
+          "measured_at": "r114"
+        },
+        {
+          "idx": 6,
+          "name": "Aura_Vertical_Back",
+          "anchor": 0,
+          "evidence": "同上 t=0.4：quadEdge=(2.642,2.048)，四角 v0=(413.8,657.8)/v1=(409.4,405.1)/v2=(614.6,405.1)/v3=(610.2,657.8) ⇒ 竖直长条、底边贴粒子 ⇒ anchor 0",
+          "measured_at": "r114"
+        }
+      ],
+      "unmeasured": [2, 3, 7, 8, 9, 10]
     }
   }
 }

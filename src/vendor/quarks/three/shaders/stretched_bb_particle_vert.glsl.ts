@@ -51,6 +51,10 @@ uniform float uStretchZeroSpeed;
 // 这里把该偏移做成可调 uniform（默认 0 = 当前行为，只有 URL 带 stretchAnchor 参数时才非零），
 // 用于单变量验证「锚点」是否是 Unity 与我们的唯一几何差，不做默认改动。
 uniform float uStretchAnchor;
+// r114：长轴符号（1 = +velocity，-1 = -velocity）。Unity 把拉伸 quad 画在粒子身后，
+// 但只有「startSpeed=0 + velocityOL 提供速度」这类层能确证（arpg_arcane_aura idx5/6），
+// 逐层下发，参与并批签名比较。
+uniform float uStretchAxisSign;
 
 // Unity 方向（非零速）或本地 -Z 方向（零速）统一入口：
 //   - longAxis: 拉伸方向（屏幕空间视图方向）
@@ -82,9 +86,17 @@ void main() {
 #ifdef ZERO_SPEED_STRETCH
     // r56 Unity 语义：速度只定方向，长度 = size * lengthScale
     if (uStretchZeroSpeed > 0.5 || vlength < ZERO_SPEED_EPS) {
-        applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
+        // r114：零速分支只负责「长度不随速度缩放」，方向仍取速度反向（见下方注释）。
+        vec3 zeroAxis = vlength < ZERO_SPEED_EPS
+            ? vec3(0.0, 0.0, -1.0)
+            : normalize(velocity.xyz) * uStretchAxisSign;
+        applyUnityStretch(mvPosition, zeroAxis, lengthFactor);
     } else {
-        vec3 longAxisWorld = normalize(velocity.xyz);
+        // r114：Unity 的拉伸方向 = 粒子**当前速度的反向**（quad 画在粒子身后）。
+        // arpg_arcane_aura idx5/6 的 -vfxQuadDump 真值：粒子速度 (0,-0.011,0)，
+        // quad 是 1.434×2.586 的竖直条，底边贴粒子、向上长 ⇒ 长轴 +Y = -velocity。
+        // 取反而非同向的理由：holy idx4 速度 +Z、真值长轴 -Z；两者同时成立只能取反。
+        vec3 longAxisWorld = normalize(velocity.xyz) * uStretchAxisSign;
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);
     }
 #else
@@ -100,7 +112,11 @@ void main() {
     if (uStretchZeroSpeed > 0.5 || vlength < ZERO_SPEED_EPS) {
         applyUnityStretch(mvPosition, vec3(0.0, 0.0, -1.0), lengthFactor);
     } else {
-        vec3 longAxisWorld = normalize(velocity.xyz);
+        // r114：Unity 的拉伸方向 = 粒子**当前速度的反向**（quad 画在粒子身后）。
+        // arpg_arcane_aura idx5/6 的 -vfxQuadDump 真值：粒子速度 (0,-0.011,0)，
+        // quad 是 1.434×2.586 的竖直条，底边贴粒子、向上长 ⇒ 长轴 +Y = -velocity。
+        // 取反而非同向的理由：holy idx4 速度 +Z、真值长轴 -Z；两者同时成立只能取反。
+        vec3 longAxisWorld = normalize(velocity.xyz) * uStretchAxisSign;
         applyUnityStretch(mvPosition, longAxisWorld, lengthFactor);
     }
 #else

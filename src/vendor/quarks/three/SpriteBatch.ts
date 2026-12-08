@@ -318,6 +318,10 @@ export class SpriteBatch extends BaseSpriteBatch {
             uniforms['uStretchZeroSpeed'] = new Uniform(
                 (this.settings as any).stretchZeroSpeed ? 1 : 0
             );
+            // r114：长轴符号（1 = +velocity，-1 = -velocity）。见 BaseBatchedRenderer 注释。
+            uniforms['uStretchAxisSign'] = new Uniform(
+                Number((this.settings as any).stretchAxisSign) < 0 ? -1 : 1
+            );
             // r109：拉伸 quad 的锚点偏移（单位＝长度倍数）。
             // r109 重定基准：Unity 真机绘制的 idx4 quad 是 317x345（`-vfxMatTex 1` 分区色块帧实测非黑
             // bbox 331..648/348..693，与 UvProbe R=1 覆盖帧、r104 raster 四角三方一致）。r100d 依据的

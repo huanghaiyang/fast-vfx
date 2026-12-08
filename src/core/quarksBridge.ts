@@ -1372,6 +1372,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   const sizeZGen: any = size3D ? new Q.ConstantValue(sizeZmax) : sizeXGen
 
   const behaviorList: any[] = []
+  // r114：VelocityOverLifetime 是否真的在给粒子加速度。StretchedBillBoard 的长轴方向
+  // 来自粒子**当前速度**（含 velocityOL 叠加），所以「零速」判定不能只看 startSpeed。
+  let hasVelocityOL = false
   // colorOL 挂载门：api 直拷 colorLife（c/a 键）或重建后的 stops 任一在位即挂；
   // 旧门只认 stops，billboard 层有 colorLife 时 ColorOverLife 被漏掉。
   // TwoGradients（266 系统）必须走 track（evalGradient 对 min/max 两渐变 per-particle lerp），
@@ -1472,6 +1475,7 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     const gOz = velGen(velOL.orbitalZ)
     const gSm = velGen(velOL.speedModifier)
     if (gx || gy || gz || gRad || gOx || gOy || gOz) {
+      hasVelocityOL = true
       const velSpace = Number(velOL.space ?? 0) // 0 Local / 1 World
       const velBehavior: any = {
         type: 'VelocityOverLife',
@@ -2012,13 +2016,29 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     ((Number(doc.spin?.angleMax) || 0) * Math.PI) / 180
   )
   let startRotation: any = startRotationScalar
+  const rxT = live('startRotation.x')
+  const ryT = live('startRotation.y')
+  const rzT = live('startRotation.z')
+  const axisMag = (t: any): number => {
+    if (!t) return 0
+    return Math.max(
+      Math.abs(Number(evalMinMax(t, 0, 0)) || 0),
+      Math.abs(Number(evalMinMax(t, 0, 1)) || 0)
+    )
+  }
+  // r114：Unity 的「Separate Axes」开关没有单独导出，但关闭时 startRotationX/Y/Z 的三轴
+  // 会序列化成 0，开启时才带角度值（arpg_arcane_aura idx8 = X 90°）。api 里三轴有非零值
+  // 即等价于开启 3D 初始旋转；只对 Mesh 渲染模式生效（Unity 的 billboard 只吃 2D 旋转）。
+  // 取证：idx8 的 api meshBounds 是 XY 平面（薄轴 Z）、startRotationX=90°，
+  // Unity `-vfxQuadDump` 给出 quadEdge=(0.62,0.122) 的扁环 —— 正是 XY 盘被 X 轴 90° 转平。
+  const has3DStartRotation = axisMag(rxT) + axisMag(ryT) + axisMag(rzT) > 0
   if (
     renderMode === Q.RenderMode.Mesh &&
-    doc.startRotation3D === true
+    (doc.startRotation3D === true || has3DStartRotation)
   ) {
-    const rx = live('startRotation.x')
-    const ry = live('startRotation.y')
-    const rz = live('startRotation.z')
+    const rx = rxT
+    const ry = ryT
+    const rz = rzT
     // Unity Quaternion.Euler 按 Z→X→Y 复合；左手系到 three 时 X/Z 轴角取反。
     // Curve → PiecewiseBezier、TwoCurves → LerpCurvesGenerator（per-particle slot 在 spawn 时固定）。
 
@@ -2108,19 +2128,37 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     shape: poseEmitter(flattenShape(alignEmitter(emitterOf(doc), align, opts.cameraQuaternion ?? null), doc), doc),
     startLife: new Q.IntervalValue(lifetimeMin, lifetimeMax),
     startSpeed: new Q.IntervalValue(Number(motion.speedMin) || 0, Number(motion.speedMax) || 0),
-    // r79 / P2-8 本体：Unity StretchedBillBoard 的渲染长轴只认「发射初速」，Velocity-over-Lifetime
-    // 叠加出来的速度不参与方向判定。QuadProbe 实证 holy idx4：Unity 端 `vel=(0,0,0)`、quad 长轴
-    // 恰好世界 -Z、长 20.342（=sizeY×lengthScale）；我方因 velocityOL（z∈[0,0.11]）速度 0.011
-    // 越过 EPS，长轴翻成 +Z（朝相机）、20.34 长度顶到近裁面 → bbox 0.315×0.448 出画。
-    // 系统 startSpeed 全 0 ⇒ 渲染侧固定按零速分支画（见 SpriteBatch 的 uStretchZeroSpeed）。
+    // r79 / P2-8 本体：Unity StretchedBillBoard 的渲染长轴只认「发射初速」，**不认 Velocity
+    // over Lifetime 叠加出来的速度** —— 这条 r79 结论在 r114 被 arpg_arcane_aura 的
+    // `-vfxQuadDump` 真值推翻：Aura_Vertical 的 startSpeed=0、velocityOL(y 有非零分量)，
+    // Unity 画出的 quad 是 1.434 宽 × 2.586 高的**竖直长条**（长轴 = 粒子速度 -Y 的反向 +Y），
+    // 而 holy_trail idx4 的 quad 长轴是世界 -Z。两者同为 startSpeed=0 + align=View，
+    // 差别就在 velocityOL：长轴方向取的是**粒子当前速度的反向**（`-normalize(velocity)`），
+    // 零速时才回落到本地 -Z。holy idx4 的 velocityOL 是 +Z，取反后仍是 -Z ⇒ 与 r79 标定逐位一致；
+    // 只有「加速度为非零」的层才会换轴，故这里的门收窄为「startSpeed 全 0 且没有 velocityOL」。
+    // r114：零速分支同时决定「长度是否按速度缩放」与「方向」。实测两条证据并存：
+    // ① 只按 r79（startSpeed 全 0）判 → aura idx5 画成 0.115×0.084 的扁块（长度没长起来）；
+    // ② 加上「没有 velocityOL」这一条 → aura idx5/6 走速度分支，高度 0.343 / 0.214，
+    //    合成 cover 0.1422/0.1536/0.1625/0.1502 对 Unity 0.1401/0.1476/0.1612/0.1495。
+    // 故门收窄为「startSpeed 全 0 且完全没有 velocityOL」。
     stretchZeroSpeed:
       renderMode === Q.RenderMode.StretchedBillBoard &&
+      !hasVelocityOL &&
       !(Number(motion.speedMin) || Number(motion.speedMax)),
     // r113：拉伸 quad 落位是逐层的（Unity 几何侧表测得；idx4 0.663、idx5 0），
     // 未登记层回退 0.663（r100d 标定的旧常数），避免未测层行为漂移。
     stretchAnchor: Number.isFinite(Number((doc as any).stretchAnchor))
       ? Number((doc as any).stretchAnchor)
       : 0.663,
+    // r114：长轴符号。只对「startSpeed 全 0 + 由 velocityOL 供速」的层取反（这是 quad 真值
+    // 直接确证的一组：arpg_arcane_aura idx5/6、holy_trail idx4/5 都在此列），
+    // 有 startSpeed 的层沿用 r79 起的 +velocity 标定，避免既有权位漂移。
+    stretchAxisSign:
+      renderMode === Q.RenderMode.StretchedBillBoard &&
+      hasVelocityOL &&
+      !(Number(motion.speedMin) || Number(motion.speedMax))
+        ? -1
+        : 1,
     startRotation,
     startSize: new Q.Vector3Function(
       [sizeXGen, sizeYGen, sizeZGen][sizeAxisPerm[0]],
@@ -2207,7 +2245,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       const boundsSize = b ? (b.worldSize || b.size) : null
       // Local 对齐层：网格二进制的原生薄轴才是运行时朝向真值（如 UV_Distorted_PolarCords
       // 的 bbox 是 XZ 水平面），api 的 meshBounds 把这些平面统一记成 XY（薄轴 Z）。
-      // 若再按 meshBounds 做轴置换，Unity 里躺平的符文环会被立成正对相机的正圆。
+      // r114 复盘：idx8 之前画成正对相机的正圆，根因不是这次轴置换，而是**漏了 3D 初始旋转**
+      // （api startRotationX=90°，Unity 把 XY 盘绕 X 转平；我们只转了 2D 的 Z 轴自旋，盘面不变）。
+      // 3D 旋转接上之后 api 薄轴（XY 盘）与 Unity 一致，轴置换保留。
       const nativeAxisBounds = fixedFacing ? null : boundsSize
       // Unity 的 lengthScale 只在 RenderMode=Stretch 生效；这些层原生是 Billboard
       // （只是用 Mesh 载体还原 Local 对齐），套上 lengthScale 会把长轴再拉 3 倍。

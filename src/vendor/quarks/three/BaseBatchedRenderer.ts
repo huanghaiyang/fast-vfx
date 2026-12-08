@@ -75,6 +75,13 @@ export interface VFXBatchSettings {
      * 不同层绝不能并批，否则后者的 uStretchAnchor 会覆盖前者。
      */
     stretchAnchor?: number;
+    /**
+     * r114：拉伸长轴的符号（1 = 沿 normalize(velocity)，-1 = 沿 -normalize(velocity)）。
+     * Unity 把拉伸 quad 画在粒子**身后**（arpg_arcane_aura idx5/6 的 -vfxQuadDump 真值：
+     * 速度 -Y、quad 向上长），但历史上用 +velocity 标定过的层（有 startSpeed 的）保持原样，
+     * 所以符号逐层下发、参与并批签名比较。
+     */
+    stretchAxisSign?: number;
 }
 
 /**
@@ -157,6 +164,7 @@ export abstract class BaseBatchedRenderer extends Object3D {
             // 否则后一个系统的 uStretchZeroSpeed 会覆盖前一个（同 uberfx 签名那条注释）。
             (a.stretchZeroSpeed ?? false) === (b.stretchZeroSpeed ?? false) &&
             (a.stretchAnchor ?? 0.663) === (b.stretchAnchor ?? 0.663) &&
+        (a.stretchAxisSign ?? 1) === (b.stretchAxisSign ?? 1) &&
             a.instancingGeometry === b.instancingGeometry &&
             a.renderOrder === b.renderOrder &&
             a.layers.mask === b.layers.mask

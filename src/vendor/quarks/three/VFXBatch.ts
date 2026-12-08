@@ -19,6 +19,8 @@ export interface StoredBatchSettings {
     stretchZeroSpeed?: boolean;
     /** r113：拉伸 quad 的逐层落位（长度倍数，Unity 几何侧表测得；缺省 0.663）。 */
     stretchAnchor?: number;
+    /** r114：拉伸长轴符号（1 / -1） */
+    stretchAxisSign?: number;
 }
 /**
  * Enum representing the render modes for particles.
@@ -85,6 +87,7 @@ export abstract class VFXBatch extends Mesh {
             stretchZeroSpeed: settings.stretchZeroSpeed,
             // r113：逐层拉伸锚点同样必须随 settings 存下来（SpriteBatch 建材质时读 this.settings）。
             stretchAnchor: settings.stretchAnchor,
+        stretchAxisSign: settings.stretchAxisSign,
             layers: layers,
         };
         this.frustumCulled = false;

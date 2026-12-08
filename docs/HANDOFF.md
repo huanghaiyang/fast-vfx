@@ -1272,3 +1272,27 @@ idx5 `cover 0.0015 / bbox 0.044×0.045` → **`0.0026 / 0.060×0.055`**（Unity 
 
 ⓓ **别碰**：`uvScale`（r110 的 1.5）没进表——idx4 与 idx5 的内容/quad 比不同（26% vs 47%），
 套 1.5 会把 idx5 打回 0.0010。采样足迹要单独立 `uvFootprint` 字段后再等 A/B。
+
+## 【r114 当前指针】arpg_arcane_aura：真值 quad 直取 + 三处根因修复
+
+ⓐ **换了取证手段**：给 Unity 加 `-vfxQuadDump 1`，逐系统打出 quad 屏幕四角与 `quadEdge`（日志 `.qa-p28\logs\qd5-aaura.log`），
+不再只看 cover/bbox。合成帧只判整体。
+
+ⓑ **修了三处**（均已默认生效、无 URL 开关）：
+1. Stretch 长轴 = **粒子当前速度的反向**（`uStretchAxisSign` 逐层下发，只对「startSpeed 全 0 + velocityOL」组取 -1）；
+2. `stretchZeroSpeed` 门收窄为「startSpeed 全 0 **且没有** velocityOL」（r79 只看 startSpeed 是错的）；
+3. Mesh 层补 **3D 初始旋转**（`has3DStartRotation`，aura idx8 的 `startRotationX=90°` 让 XY 盘躺平）。
+
+ⓒ **验收**：合成 cover `0.1422/0.1536/0.1625/0.1502` vs Unity `0.1401/0.1476/0.1612/0.1495`；idx8 正圆→扁环
+`0.315×0.092`（Unity `0.254×0.082`）；idx3 与 Unity solo 完全一致（0.405×0.405 / maskMean 0.0717 vs 0.0718）；
+holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`qa-trace` diffs=0、`vite build` 1521.82 kB。
+
+ⓓ **下一步（按证据走）**：
+- idx5 长度偏高 1.4×（我方 3.49 世界单位 vs Unity quad 长 2.586）：用「同层只改 sizeY 再量 quad」的单变量实验定
+  `sizeY`/`lossyScale` 谁进长度；**不要**用系数压。
+- 合成整体暗 25% + idx5 偏暖黄：查材质 ramp（`_MidColor/_WhiteColor`）与 `colorOL` 的复利口径，用 Unity
+  `-vfxMatTex`/`[RTQ] col` 的顶点色已经拿到（idx5 `(255,244,181)`、idx6 `(23,4,166)`）作锚。
+- `stretchAxisSign` 需抽样复核其余 Stretch 层（2826 层），方法同本轮：quad 四角 + 粒子投影。
+
+ⓔ **别碰**：不要为了 cover 更接近而调 size/alpha 系数（§9.3）；不要再走「把 nativeAxisBounds 传 null」那条路
+（已实测无效，正圆根因是漏 3D 旋转）。

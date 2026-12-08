@@ -224,6 +224,8 @@ export interface ParticleSystemParameters {
      * Unity 几何侧表（`unity-presets/geometry/stretch.json`），未登记层回退 0.663。
      */
     stretchAnchor?: number;
+    /** r114：拉伸长轴符号（见 BaseBatchedRenderer 注释） */
+    stretchAxisSign?: number;
     /**
      * The render order of the particle system.
      */
@@ -767,6 +769,7 @@ export class ParticleSystem implements IParticleSystem {
             // 渲染侧固定按零速分支画（Unity 语义：velocityOL 不参与长轴）。
             stretchZeroSpeed: parameters.stretchZeroSpeed ?? false,
             stretchAnchor: parameters.stretchAnchor ?? 0.663,
+        stretchAxisSign: parameters.stretchAxisSign ?? 1,
             layers: parameters.layers ?? new Layers(),
         };
         this.neededToUpdateRender = true;

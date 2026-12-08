@@ -3290,3 +3290,40 @@ r112.4 保留的诊断开关（不是兼容分支，只做单变量取证，缺�
 2. 内容/quad 的采样足迹（r110 的 `uvScale 1.5`）**没有进表**：r111 已证 idx4 与 idx5 的比值不同，
    套 1.5 会让 idx5 变差，故本轮只做几何、不碰 uv，等锚点表铺开后单独立 `uvFootprint` 字段。
 3. idx4 仍是「quad 213×248 vs Unity 317×345」的裁切关系（锚点对、指标对、形态仍不完整），P2-8 维持 🟡。
+
+### 8.r114 — arpg_arcane_aura 换成真值 A/B 直取（Stretch 轴/零速门/Mesh 3D 初始旋转）
+
+**方法（换了打法）**：不再从指标反推，先给 Unity 加 `-vfxQuadDump 1`，把每个系统的 quad **屏幕四角 + quadEdge** 直接打出来（`[RTQ] t=.. sys=.. mode=.. quadEdge=(..) v0..v3`），
+再用我方 `?dbgConst=1` 出同口径纯几何白块，一对一量「朝向/长度/落位」。合成帧只用来判整体 cover/亮度。
+
+**三处根因（均已修）**：
+1. **Stretch 长轴方向**（`stretched_bb_particle_vert.glsl.ts`）：原来零速固定世界 `-Z`、非零速 `+normalize(velocity)`；
+   真值要求「长轴 = 粒子当前速度的**反向**」。aura idx5 速度 `(0,-0.0115,0)` ⇒ 轴 `+Y`（竖直条，`quadEdge 2.586×1.434`，
+   底边 y=657.8 与粒子投影 y≈655 重合 ⇒ 从粒子向上长）；holy idx4 速度 `+Z` ⇒ 轴 `-Z`（与 r79 标定同向）。
+2. **零速门**（`quarksBridge.stretchZeroSpeed`）：r79 只看 `startSpeed`，把「带 velocityOL 的层」也钉成零速→`-Z`，
+   aura 的竖直条因此被画成朝深度方向的扁片（0.097×0.062 vs Unity 0.107×0.232）。现收窄为
+   `Stretch && !hasVelocityOL && !(speedMin||speedMax)`；`hasVelocityOL` 在 velocityOL 挂载处置位。
+   长轴符号逐层下发（`stretchAxisSign`，新增 uniform `uStretchAxisSign`，参与并批签名）：只有这组确证过的层取 `-1`，
+   有 `startSpeed` 的层沿用 `+velocity` 标定（rpw idx21 因此不漂）。
+3. **Mesh 层漏 3D 初始旋转**（`quarksBridge`）：aura idx8（`UV_Distorted_PolarCords`、align=Local）api 里
+   `startRotationX=1.570796`、`meshBounds=XY 盘（薄轴 Z）`，Unity 把 XY 盘绕 X 转平 ⇒ `-vfxQuadDump` 是扁环 `0.62×0.122`；
+   我方只做绕 Z 的 2D 自旋，盘面不动 ⇒ 画成正圆 `0.312×0.271`。新增 `has3DStartRotation`
+   （三轴任一非零即判 3D，api 没导出 `separateAxes` 布尔），只对 `RenderMode.Mesh` 生效。
+
+**A/B（同机位 `0,4,12 → 0,1.5,0` fov46 1024 seed1234，t=0.4/1.2/2.4/3.6）**：
+- 合成 cover 我方 `0.1422 / 0.1536 / 0.1625 / 0.1502` vs Unity `0.1401 / 0.1476 / 0.1612 / 0.1495`（差 ≤3%）。
+- idx8 `0.312×0.271`（正圆）→ **`0.315×0.092`**（扁环），Unity `0.254×0.082`：朝向已对，宽度仍偏 24%。
+- idx5 `0.127×0.343` vs Unity `0.107×0.232`（高度偏高 ~1.4×，见残余①）；idx6 `0.165×0.214` vs Unity `0.200×0.262`。
+- idx3 `Fuzz_Dark` 0.405×0.405 / maskMean 0.0717 与 Unity solo **完全一致**（此前怀疑的「深色方卡缺失」是误判，撤销）。
+- 回归：holy idx4 `0.097×0.125`/cover 0.0085、idx5 `0.069×0.063`/0.0034；rpw idx21 `0.402×0.136`/cover 0.0185
+  （Unity 0.0221/0.430，比 r113 的 0.0154/0.398 **更**贴近真值）。
+- 门禁：`vue-tsc` 0、`qa-trace` `diffs=0`（一致 1779 / 派生 104 / 无出处 22）、`vite build` 通过（1521.82 kB）。
+
+**残余（如实登记）**：
+1. idx5 长度 1.4× 偏长：Unity `quadEdge` 长 2.586，我方按 `sizeY×lengthScale×批 scale` 得 3.49 世界单位；
+   `sizeY`（TwoConstants 1..1.6）与 `lossyScale 2.4` 是否都进长度、还是只取其中一个，缺一次「同层改 sizeY 再量 quad」的实验。
+2. 颜色/亮度：我方 idx5 偏暖黄（解算 color≈`[1,0.94,0.61]`），Unity 该层 quad 顶点色是暖白 `(255,244,181)`、
+   合成里的白热/品红来自材质 ramp 叠加；合成 maskMean 我方 `0.118/0.122/0.166/0.134` vs Unity
+   `0.146/0.193/0.211/0.198`（整体偏暗 ~25%），指向 ramp（`_MidColor/_WhiteColor`）与 `colorOL` 的复利口径，未动。
+3. `stretchAxisSign` 的判据是「startSpeed 全 0 且有 velocityOL」，属**有证据的窄门**（quad dump 直接确证的对象都在此列），
+   但全库未普查：其余 2826 个 Stretch 层是否同语义，需抽样后用同样方法（quad dump 四角 vs 粒子投影）复核。
