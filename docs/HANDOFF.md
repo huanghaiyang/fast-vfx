@@ -1152,3 +1152,10 @@ npm run dev -- --port 5275
 - **门禁**：`vue-tsc` 0 / `qa-trace` 1905 行 `diffs 0` / `vite build` ✓223 modules。
 - **复跑命令**（A/B）：`$env:TIMES="0.2,0.4,...,6"; $env:EXPECTED_OBJECTS="14"; $env:BASE_URL="http://127.0.0.1:5273/"; $env:SOLO_INDEX="12"; node docs/unity-probe/regression-capture.mjs silver_shootingstar tmp-r58/silver/product_idx12`；
   `EXTRA_QUERY="legacyDetailColor=1"` 跑 legacy；再 `py -3 tools/qa-grid200-compare.py --unity docs/unity-ref/silver_shootingstar_solo_grid200/idx12_Clair_Coaster_Offset --ours <dir> --times docs/unity-ref/silver_shootingstar_solo_grid200/times.json --out <cmp>`。
+> **【r101 当前指针 · 必读（最新）】** P2-8 的残余**机制已定量闭合、但未采纳**：不是 uv 域、不是几何、不是颜色，而是「主贴图沿长轴/横向的采样尺度」。
+> ⓐ **uv 域两侧一致**：Unity `[UV0] idx=4` 四角 uv = 0..1，我方 `?dbgUv=1` 实测也是 0..1；内容在 uv 空间是 `(0.5,0.5)` 半径≈0.27 的圆盘（`.qa-p29\uvmap.py`）。
+> ⓑ **新开关（默认关）** `?uvScaleU=<f>` / `?uvScaleV=<f>`（`tile_fragment` 在 `texture2D(map,mapUv)` 前绕 0.5 缩放；`uniform float uUvScaleU/uUvScaleV` 在 pars 声明；装配在 `SpriteBatch.ts` Stretch 分支 `uMaskNoColor` 之后）。缺失该 uniform 的 billboard/trail 路取 0 ⇒ 逐位旧行为。
+> ⓒ **轴向归属已验**：`uvScaleV` 动高度（长轴）、`uvScaleU` 动宽度（横向）；`uvScaleV=1.475` ⇒ `0.071×0.076`、`uvScaleU=1.475` ⇒ `0.069×0.104`（baseline `0.082×0.107`）。
+> ⓓ **最佳拟合对** `uvScaleV=1.227&uvScaleU=0.906` ⇒ `bbox 0.080×0.091 / cover 0.0056 / maskMean 0.0791 / peak 0.1622`（Unity `0.081×0.095 / 0.0058 / 0.0750 / 0.1622`），长轴 `0.350`(U 0.364)/短轴 `0.570`(U 0.554) ⇒ **四项差 ≤4.5%**。
+> ⓔ **不采纳的理由**：这对系数推不出闭式（对比 `4.94`/`2.54`/`0.514` 都不符），按 §9.3 只登记为机制证据。默认仍 `uv 0..1 双轴等尺度 + stretchAnchor=0`，默认帧与 r100i 基准 **SHA256 相同**。门禁 `vue-tsc` 0、`npm run build` ✓。
+> ⓕ **下一步**：给这对系数找闭式（候选：`size3D` 保形铺 uv、UberFXSG 第四组 uv 变换、`lengthScale` 与 `size` 的 uv 增量差）。推得出才采纳，推不出就保持现状。

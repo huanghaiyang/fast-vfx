@@ -124,4 +124,9 @@ uniform float uDetailTime;
 // 但程序没有被重编译，块不执行（缺口 47）；改成运行时 uniform 就绕开这条装配路径。
 uniform float uDbgTexA;
 uniform float uNoColorMask;
-uniform float uMaskNoColor;`;
+uniform float uMaskNoColor;
+
+// r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。只在 SpriteBatch 的 Stretch 分支装配，
+// 其它路径缺失该 uniform ⇒ GL 取 0 ⇒ 行为与改动前逐位一致（刻意选的极性）。
+uniform float uUvScaleU;
+uniform float uUvScaleV;`;

@@ -381,6 +381,19 @@ export class SpriteBatch extends BaseSpriteBatch {
                 const isMask = !legacyColorMask && !forceNoColorMask && isMaskLikeTexture(mapTex);
                 uniforms['uMaskNoColor'] = new Uniform(isMask ? 1 : 0);
             }
+            // r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。依据 r100i：两侧 uv 域同为 0..1，
+            // 但沿长轴 Unity 的 alpha 占用 0.364、我方 0.537 ⇒ 差在沿长轴的采样尺度，
+            // 用单参数开关量化，结论落定前不进产品路径。
+            {
+                const num = (key: string) => {
+                    if (typeof location === 'undefined') return 0;
+                    const m = new RegExp(`(?:^|[?&])${key}=(-?[0-9.]+)(?:[&#]|$)`).exec(location.search);
+                    const v = m ? parseFloat(m[1]) : 0;
+                    return v > 0 ? v : 0;
+                };
+                uniforms['uUvScaleU'] = new Uniform(num('uvScaleU'));
+                uniforms['uUvScaleV'] = new Uniform(num('uvScaleV'));
+            }
             this.material = new ShaderMaterial({
                 uniforms: uniforms,
                 defines: defines,

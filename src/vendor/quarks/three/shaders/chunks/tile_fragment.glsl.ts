@@ -46,6 +46,16 @@ export default /* glsl */ `
                 mapUv = vUv + uAlphaOvPan * uAlphaOvTime;
             #endif
         #endif
+        // r101 单变量：主贴图 uv 沿单轴做「绕中心缩放」（0 = 关闭，缺省即关闭）。
+        // 依据 r100i：两侧 uv 域同为 0..1（Unity [UV0] 四角 = (0,1)/(0,0)/(1,0)/(1,1)），
+        // 但沿长轴 Unity 的 alpha 占用 0.364、我方 0.537 ⇒ 差异不在 uv 域，在沿长轴的采样尺度。
+        // 该开关只用于把「尺度差」量化成单参数，结论落定前不进产品路径。
+        if ( uUvScaleU > 0.0 ) {
+            mapUv.x = 0.5 + ( mapUv.x - 0.5 ) * uUvScaleU;
+        }
+        if ( uUvScaleV > 0.0 ) {
+            mapUv.y = 0.5 + ( mapUv.y - 0.5 ) * uUvScaleV;
+        }
         texelColor = texture2D( map, mapUv );
         #ifdef TILE_BLEND
             texelColor = mix( texelColor, texture2D( map, vUvNext ), vUvBlend );
