@@ -3033,3 +3033,19 @@ r105.7 **下一步**（都在 `[RTQ]` 上扩，不需要新探针、不需要 Bl
 ① 在同一处把 `mesh.uv2`、`mesh.colors32`、`mesh.tangents` 也打出来 —— 若 u 半格偏移来自第二套 uv 或顶点色/切线打包，这里能直接看见；
 ② 若 ① 干净，则偏移只能来自 UberFXSG 的片元侧（`_MainTextureChannel`/图集 cell/`_MainScreenNoise` 之类），届时用**单参数**实验：把 `mapUv.u` 乘/加某个只与"层"相关的常量、且用 `repeat` 而不是 `fract` 一次性做成开关（`?uvShiftU=<f>`，语义 = `mapUv.u += shift`，采样器本身已 repeat），只用 `shift=0.5` 一个值验 RMS/峰值位置，形态不对就当场否掉；
 ③ 判据固定为**峰值像素位置**（Unity `(448,474)`）与 `bbox 76×89`，不再用 quad 覆盖面积这类会被伪影污染的指标。
+
+
+### 8.r106 顶点流全部干净：u 半格偏移不在顶点侧
+
+r106.1 把 `[RTQ]` 扩成"全顶点属性 dump"（`m.uv / m.uv2 / m.colors32 / m.tangents`）。idx4 solo t=0.3：
+`v0=(380.9,587.3) uv0=(0,1) col0=(49,85,176,126) v1=(294,487.7) uv1=(1,1) col1=(49,85,176,126) v2=(378.2,338.2) uv2=(1,0) col2=(49,85,176,126) v3=(508.4,360.9) uv3=(0,0) col3=(49,85,176,126)`。
+`uv2_*` 与 `tan*` **没有打出来** ⇒ 该 mesh 没有 uv2、没有切线；`colors32` 四角完全相同（`49,85,176,126` = COLOROL 的常量色）。
+⇒ **顶点侧完全不携带任何能造成 u 半格平移的量**（不是第二套 uv、不是顶点色打包、不是切线）。
+
+r106.2 于是残余只能落在 UberFXSG 的**片元侧**。最可疑的是侵蚀/溶解：
+`[MATF]` 里 `_DISABLEEROSION=0`、`_DetailDisolveChannel=(0,0,1,0)`、`_Disolve_Fade_Range=(-0.25,1,0,0)`、`_USESOFTALPHA=1` —— 一个由 dissolve 通道驱动的非对称削减，完全可以把居中的高斯**只留一侧**，让可见质心从 quad 中心 `(390,443)` 挪到 `(450,475)`（实测质心 `(451.5,475.1)`，顺着 +u/+v 方向偏）。
+
+r106.3 **下一步（一次一个变量，判据仍是峰值位置）**：
+① Unity 侧用 `-vfxMatProp "_DISABLEEROSION=1"` 渲同一帧（`-vfxSoloIndex 4 -vfxTimes 0.3`）；若质心回到 quad 中心附近 ⇒ 侵蚀是主因，我方 `erosionW`/溶解实现的对齐口径错了；
+② 若 Unity 关侵蚀后仍偏 ⇒ 才是采样 uv 变换，届时才做 `?uvShiftU`，且必须 `repeat` 而不是 `fract`；
+③ 我方对照帧同时消费 `?dbgNoDissolve=1`（先确认这个开关在 idx4 上是不是活的——缺口 46 说它对"无通道层"无效，得先证活）。

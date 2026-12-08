@@ -1188,3 +1188,10 @@ npm run dev -- --port 5275
 > ⓓ **偏心不在贴图**：`.qa-p29\unitex.py`（.meta guid 链路，不进 Unity）解析出 idx4 用的 `FuzzAdd_Soft.mat` 其 `_MainTexture` guid `0000000000000000f000000000000000` = **Unity 内置 64×64 径向图**；同工程外部贴图 alpha 质心全是 `(0.500,0.500)` 级。⇒ 偏移发生在采样映射，不在资产。
 > ⓔ **坑**：`[RTQ]` 里加 `Graphics.Blit` 导贴图会让 Unity 在 batchmode 卡死（log 停 87658 字节），已强杀清 lockfile。batchmode 禁 Blit/ReadPixels。
 > ⓕ **下一步**：① `[RTQ]` 再打 `mesh.uv2 / colors32 / tangents`，看半格偏移是否来自第二套 uv 或顶点打包；② 干净则做单参数 `?uvShiftU`（`mapUv.u += shift`，采样器本身就是 repeat，**不要 fract**）只验 `0.5` 一个值；③ 判据固定为峰值位置 `(448,474)` 与 `bbox 76×89`，不再用 quad 覆盖面积（会被伪影污染）。
+
+
+> **【r106 当前指针 · 顶点流干净，嫌疑转到侵蚀/溶解】**
+> ⓐ `[RTQ]` 已扩成全属性：idx4 的 `uv0` 就是 `0..1`、**无 uv2、无切线**、`colors32` 四角同为 `(49,85,176,126)` ⇒ 顶点侧不可能造成 u 半格平移。
+> ⓑ 嫌疑落到片元侧侵蚀：`_DISABLEEROSION=0`、`_DetailDisolveChannel=(0,0,1,0)`、`_Disolve_Fade_Range=(-0.25,1,0,0)`。它能把居中高斯只留一侧，把质心从 quad 中心 `(390,443)` 推到实测 `(451,475)`。
+> ⓒ **下一步**：Unity 加 `-vfxMatProp "_DISABLEEROSION=1"` 渲同一帧看质心是否回中；回了 ⇒ 侵蚀口径问题；没回 ⇒ 才动采样 uv（且用 `repeat`，别用 `fract`）。我方对照先证 `?dbgNoDissolve=1` 在 idx4 上是不是活的（缺口 46）。
+> ⓓ 已提交台账：`cc80a2b`（r105）、本轮 r106。
