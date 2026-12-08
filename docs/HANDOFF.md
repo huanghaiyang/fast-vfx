@@ -1216,3 +1216,11 @@ npm run dev -- --port 5275
 ⓖ `_USESOFTALPHA=0` + `-_USESOFTALPHA` 实测：log 报"已覆盖"，但单层帧 SHA 与默认帧**逐字节相同** ⇒ 与 r107.1 的 `_DISABLEEROSION=1` 同一种现象。**r107.1 侵蚀否证降级为"无证据"**，不要再当结论用。
 ⓗ 活性判据（下一步先做这个，一次一个属性）：`-vfxMatProp "_Alpha_Clip_Threshold=0.999"` 应把 quad 裁空。若 SHA 仍相同 ⇒ 覆盖路径打错材质实例，必须先修 batcher（找真正被绘制的那个 Material），否则所有 MatProp 实验全部作废。
 ⓘ 用法坑：`-vfxMatProp` **不接受逗号多值**（塞多个会什么都不渲，只落 index.json/times.json）。一次一个属性、多次跑。
+
+【r109 当前指针 · 先读这段再动手】
+ⓐ 基准换了：**Unity 真 quad = 317x345，四角 (432,348)/(648,385)/(474,693)/(331,528)**。出处 `.qa-p28/r109-quadtex`（`-vfxMatTex 1` 分区色块帧）非黑 bbox `331..648 / 348..693`。r103 的 UvProbe R=1 与 r104 的 raster 四角都是同一组数 ⇒ 三方一致，不要再怀疑。
+ⓑ `[RTQ]`/`[QUADW]` 的 214x249 **作废**：它与我方 `anchor=0.663` 的 213x248 重合，是循环标定。缺口 56 重开，几何基准只能用光栅尺寸（分区色块帧 / UvProbe 覆盖帧）。
+ⓒ 内容落点真相：用真 quad homography 反演 —— Unity `(0.504,0.491)`（正中）、我方 `(1.034,0.499)`（大 quad 的 u=1 边）。两边都在各自 quad 正中 ⇒ **uv/采样链路完全正确，别再加 offset/scale**。`uvScaleU/V`、`uvOffsetU/V`、`uMaskNoColor` 之后的任何 uv 改动都不采纳。
+ⓓ MatProp 覆盖已证明是活的：`-vfxMatProp "_MainTextureChannel=0:0:0:0"` ⇒ 整帧黑（SHA `2736C1B4...`）。向量写法必须 `k=r:g:b:a`，一次一个，别用逗号。
+ⓔ H9 作废（软边压不掉第二瓣）；r107.1 侵蚀否证恢复有效。
+ⓕ 下一步：拿我方 `?dbgConst=1&bg=0` + `?stretchAnchor=` 扫（0.0/0.1/0.235 的面积为 74754/61897/49166，真值 57686），**匹配四角而不是只配面积**，然后一次性改默认几何。
