@@ -1224,3 +1224,9 @@ npm run dev -- --port 5275
 ⓓ MatProp 覆盖已证明是活的：`-vfxMatProp "_MainTextureChannel=0:0:0:0"` ⇒ 整帧黑（SHA `2736C1B4...`）。向量写法必须 `k=r:g:b:a`，一次一个，别用逗号。
 ⓔ H9 作废（软边压不掉第二瓣）；r107.1 侵蚀否证恢复有效。
 ⓕ 下一步：拿我方 `?dbgConst=1&bg=0` + `?stretchAnchor=` 扫（0.0/0.1/0.235 的面积为 74754/61897/49166，真值 57686），**匹配四角而不是只配面积**，然后一次性改默认几何。
+
+【r110 当前指针】
+ⓐ P2-8 尾项 idx4 已采纳：`uStretchAnchor` 零速默认 **0.15**、`uUvScaleU/V` 掩码贴图默认 **1.5**，回退 `?legacyStretchAnchor=1` / `?legacyUvScale=1`。默认帧 SHA `C921E48B82BC2952060114ACFE6F6A9735CAA642804651A7FAD4E1A5AF672139`，与 `?stretchAnchor=0.15&uvScaleU=1.50&uvScaleV=1.50` 逐字节相同。
+ⓑ 验收表见 §8.r110.4：cover 0.0056（U 0.0058）、bbox 0.079×0.093（U 0.081×0.095）、peak/meanLum 逐位相同、峰值 (444,476) vs (448,473)。残余只有 maskMean 高 6%。
+ⓒ **未验证项**：idx5/idx6 同族层被一并收窄（idx5 bbox 0.060×0.055→0.037×0.035），但 `byIndex/idx05` 没有 t=0.3 真值，没做同刻 A/B。下一步若要确认，先抓 idx5/idx6 的同刻 Unity solo 帧（`-vfxSoloIndex 5/6 -vfxTimes 0.3`）。
+ⓓ 几何基准永远用光栅尺寸（分区色块 `-vfxMatTex 1` 或 UvProbe 覆盖帧），`[RTQ]`/`[QUADW]` 作废（缺口 56 结案）。

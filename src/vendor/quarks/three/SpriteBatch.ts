@@ -345,14 +345,29 @@ export class SpriteBatch extends BaseSpriteBatch {
             uniforms['uStretchZeroSpeed'] = new Uniform(
                 !legacyStretchVelocity && (this.settings as any).stretchZeroSpeed ? 1 : 0
             );
-            // r100d：拉伸 quad 的锚点偏移（单位＝长度倍数，默认 0 = 现状）。
-            // 依据 QuadProbe `[QUADW]` 世界四角：Unity 相对粒子 z ∈ [−13.49,−33.83]，我方 [0,−20.34]，
-            // 差 −13.49 = 20.342 × 0.663。`?stretchAnchor=0.663` 用于单变量验证，未采纳为默认。
-            uniforms['uStretchAnchor'] = new Uniform(
-                typeof location !== 'undefined'
-                    ? Number((/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1] || 0)
-                    : 0
-            );
+            // r109：拉伸 quad 的锚点偏移（单位＝长度倍数）。
+            // r109 重定基准：Unity 真机绘制的 idx4 quad 是 317x345（`-vfxMatTex 1` 分区色块帧实测非黑
+            // bbox 331..648/348..693，与 UvProbe R=1 覆盖帧、r104 raster 四角三方一致）。r100d 依据的
+            // `[QUADW]`/`[RTQ]`（214x249）其实是编辑器 BakeMesh 给的一份与我方 anchor=0.663 重合的 mesh
+            // ⇒ 循环标定，作废（缺口 56 重开）。
+            // 用真 quad 反演：两边都把纹理中心放在各自 quad 的正中心（Unity uv (0.504,0.491)、
+            // 我方 (1.034,0.499) 是"我方 quad 的中心落在真 quad u=1 边"的几何后果），所以残余只在 quad
+            // 几何。零速拉伸分支扫锚点实测 0.15 最贴真四角：L(330,527)/R(644,385)/T(431,348)/B(472,691)、
+            // 面积 57435 vs Unity L(331,528)/R(648,385)/T(432,348)/B(474,693)、面积 57686（≤4px）。
+            // 回退：?legacyStretchAnchor=1 恢复 0；?stretchAnchor=<f> 仍可任意覆盖。
+            {
+                const legacyAnchor =
+                    typeof location !== 'undefined' &&
+                    /(?:^|[?&])legacyStretchAnchor=1(?:[&#]|$)/.test(location.search);
+                const anchorOverride =
+                    typeof location !== 'undefined'
+                        ? (/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1]
+                        : undefined;
+                let anchor = 0;
+                if (anchorOverride !== undefined) anchor = Number(anchorOverride) || 0;
+                else if (!legacyAnchor && (this.settings as any).stretchZeroSpeed) anchor = 0.15;
+                uniforms['uStretchAnchor'] = new Uniform(anchor);
+            }
             // r100f：?dbgTexA=1 画主体贴图 alpha 的开关。
             // r100e/r100f 实测：写在 uberfxMaterial 的 define 与 uniform 都到不了真正被绘制的这个
             // ShaderMaterial（define 虽进了 material.defines 但程序不重编译；uniform 则 key 不存在，
@@ -370,6 +385,7 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 但这条通用乘法对「彩色贴图」是对的（颜色本就来自贴图），所以按贴图内容判定：
             //   贴图近似灰度 且 alpha ≈ 亮度 ⇒ 判定为遮罩贴图 ⇒ 不乘 rgb（只乘 alpha）
             // 回退：?legacyColorMask=1 强制 1（旧行为）；?noColorMask=1 强制 0。
+            let maskLike = false;
             {
                 const legacyColorMask =
                     typeof location !== 'undefined' &&
@@ -380,19 +396,30 @@ export class SpriteBatch extends BaseSpriteBatch {
                 const mapTex = (this.settings.material as any)?.map;
                 const isMask = !legacyColorMask && !forceNoColorMask && isMaskLikeTexture(mapTex);
                 uniforms['uMaskNoColor'] = new Uniform(isMask ? 1 : 0);
+                maskLike = isMask;
             }
             // r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。依据 r100i：两侧 uv 域同为 0..1，
             // 但沿长轴 Unity 的 alpha 占用 0.364、我方 0.537 ⇒ 差在沿长轴的采样尺度，
             // 用单参数开关量化，结论落定前不进产品路径。
             {
+                // r109：掩码型贴图（灰度高斯）在 Unity 里只占 quad 的 26%（实测 Unity 内容 83px /
+                // 真 quad 317px），我方未缩放时 39%（123px / 317px）⇒ 采样尺度需要 ×1.48~1.50。
+                // 扫 `?uvScaleU/V=1.45x1.40 / 1.50x1.35 / 1.50x1.50` 后 1.50x1.50 最贴 Unity：
+                // cover 0.0056 / bbox 0.079x0.093（Unity 0.0058 / 0.081x0.095），peak 0.1622 逐位相同。
+                // 仅对"掩码型贴图 + 拉伸 quad"给默认值；其它贴图/普通 billboard 一律保持 1（旧行为）。
+                // 回退：?legacyUvScale=1 或 ?uvScaleU/V=<f>。
+                const legacyUvScale =
+                    typeof location !== 'undefined' &&
+                    /(?:^|[?&])legacyUvScale=1(?:[&#]|$)/.test(location.search);
+                const maskDefault = maskLike && !legacyUvScale ? 1.5 : 0;
                 const num = (key: string) => {
                     if (typeof location === 'undefined') return 0;
                     const m = new RegExp(`(?:^|[?&])${key}=(-?[0-9.]+)(?:[&#]|$)`).exec(location.search);
                     const v = m ? parseFloat(m[1]) : 0;
                     return v > 0 ? v : 0;
                 };
-                uniforms['uUvScaleU'] = new Uniform(num('uvScaleU'));
-                uniforms['uUvScaleV'] = new Uniform(num('uvScaleV'));
+                uniforms['uUvScaleU'] = new Uniform(num('uvScaleU') || maskDefault);
+                uniforms['uUvScaleV'] = new Uniform(num('uvScaleV') || maskDefault);
                 // r103：uv 整体平移，允许负值（0 或缺省 = 关闭 ⇒ 逐位旧行为）
                 const sgn = (key: string) => {
                     if (typeof location === 'undefined') return 0;
