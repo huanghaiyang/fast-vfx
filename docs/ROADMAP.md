@@ -3008,3 +3008,28 @@ r104.6 **不采纳的理由与下一步（别混着改）**：`0.10 / 0.96 / 1.4
 ② 用 ① 的四角对 4 个 anchor 做**二元最小二乘**（anchor, 尺寸系数）解出闭式，而不是手挑；
 ③ 质心 `(-16,-6)` px 单独归因（是 quad 平移，还是 uv 落点），归因清楚前不动采样器。
 **在 ①② 完成前，`stretchAnchor` 默认保持 0.663 不动**（改了就是拿没解耦的拟合数换指标）。
+
+
+### 8.r105 RT 口径钉死 + r104.3–.5 撤回：几何与 uv 域都对，残余只在 u 方向半格
+
+r105.1 **尺子钉死了**：在 `BatchRenderVFX.cs` 里加了 `-vfxQuadDump 1`，用 `cam.projectionMatrix * cam.worldToCameraMatrix` 自己换算到 RT 像素（y 朝下与 PNG 行号一致），同时把 `BakeMesh` 的逐顶点 `uv0` 一起打出来。idx4 solo t=0.3 的输出：
+`[RTQ] sys=FuzzAdd_Soft mode=Stretch verts=4 quadEdge=(20.342,8) v0=(380.9,587.3) uv0=(0,1) v1=(294.0,487.7) uv1=(1,1) v2=(378.2,338.2) uv2=(1,0) v3=(508.4,360.9) uv3=(0,0)`。
+**这四角与 `proj-quad2.py` 的方形投影逐位相同、与我方 `anchor=0.663` 实心 quad 对齐到 ≤1.5 px** ⇒ Unity 真机渲的 idx4 quad 就是 `214×249`。
+
+r105.2 **r104.3–r104.5 撤回**：探针帧 R=1 的 `317×345`（面积 57686）**不是** idx4 的 quad —— 该 solo 帧 `[CNT] enabledSystems=1 particleSum=1`，但覆盖比 quad 大 1.5×，是 UvProbe 换材质后的光栅伪影。所以"Unity ≈ anchor 0.10 再缩 0.96""默认 0.663 是误标定"**全部作废**，`stretchAnchor` 默认 0.663 是对的，不动。
+
+r105.3 **缺口 55 结案**：Unity 的 uv0 四角就是干净的 `(0,0)/(1,0)/(1,1)/(0,1)`，不存在"≥4 的越界域"；0.5/0.25 倍量程仍读满 255 是 `UvProbe.shader` 自己的问题。
+
+r105.4 **残余定性（缺口 54 收窄）**：两帧峰值位置 —— Unity `(448,474)`、我方 `(378,436)`。把 Unity 峰值折到 quad uv：`pos = v3 + u*(v2-v3) + v*(v0-v3)` 解得 `uv ≈ (0.00, 0.50)`，而 `v0–v3` 边中点 `(444,474)` 正落在这里；我方峰值 `≈(0.5,0.5)` 即 quad 中心。⇒ **贴图中心被 Unity 采到了 quad 的 u≈0、v=0.5 处**，与 r103 拟合的 `unity_u = ours_u + 0.523`（斜率 1.000）同源，v 方向无偏。即"半张图宽的 u 平移"，不是几何、不是尺度。
+
+r105.5 **贴图侧反证：偏心不在贴图**。新写 `.qa-p29\unitex.py`，走 `.meta` 的 guid 链路（不用进 Unity）把 prefab 12 个材质解析到真实贴图资产：
+- `FuzzAdd_Soft.mat`（idx4 用的那个）的 `_MainTexture` guid = `0000000000000000f000000000000000` ⇒ **Unity 内置资源**（64×64 径向图），不是 `Assets` 里的 PNG；
+- 同工程里外部贴图的 alpha 质心全部居中：`Flare_Glowdot 256×256 (0.500,0.500)`、`RainbowSided 512×512 (0.500,0.500)`、`RainbowRound 512×512 (0.505,0.488)`、`IceNoise 256×256 (0.500,0.500)`。
+⇒ 我方 dump 的 `map_02_64x64` 质心 (0.508,0.508) 与"内置图本来就居中"一致；**偏心发生在采样映射环节**（UberFXSG 的 uv 处理），不在贴图资产。
+
+r105.6 **新坑（别再踩）**：想在 `[RTQ]` 里顺手把 `_MainTexture` 用 `Graphics.Blit`+`ReadPixels` 导出，会把 Unity 卡死在 batchmode（log 停在 `87658` 字节不动，进程不退出）；已强杀 + 清 `TuanjieLockfile`。**batchmode 里不要做 Blit/ReadPixels**，贴图一律用 r105.5 的 `.meta` guid 路线或现成的 `TexExport.DumpAll`（后者也是 Blit，慎用）。
+
+r105.7 **下一步**（都在 `[RTQ]` 上扩，不需要新探针、不需要 Blit）：
+① 在同一处把 `mesh.uv2`、`mesh.colors32`、`mesh.tangents` 也打出来 —— 若 u 半格偏移来自第二套 uv 或顶点色/切线打包，这里能直接看见；
+② 若 ① 干净，则偏移只能来自 UberFXSG 的片元侧（`_MainTextureChannel`/图集 cell/`_MainScreenNoise` 之类），届时用**单参数**实验：把 `mapUv.u` 乘/加某个只与"层"相关的常量、且用 `repeat` 而不是 `fract` 一次性做成开关（`?uvShiftU=<f>`，语义 = `mapUv.u += shift`，采样器本身已 repeat），只用 `shift=0.5` 一个值验 RMS/峰值位置，形态不对就当场否掉；
+③ 判据固定为**峰值像素位置**（Unity `(448,474)`）与 `bbox 76×89`，不再用 quad 覆盖面积这类会被伪影污染的指标。
