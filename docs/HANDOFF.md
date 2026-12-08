@@ -1211,3 +1211,8 @@ npm run dev -- --port 5275
 ⓓ 贴图定案：`Default-Particle 64x64 RGBA32 wrap=Repeat off=(0,0) scale=(1,1)` ⇒ 位移不出在贴图 transform、也不出在资产偏心。
 ⓔ `?uvOffsetU=-0.5` 实测 `peak (574,544) / cover 0.0159 / bbox 0.244x0.229`：fract 切两瓣，产品路径否。
 ⓕ 下一步唯一实验（决定性）：Unity `-vfxMatProp "_USESOFTALPHA=0"` 渲 idx4 t=0.3，看是否出现第二瓣 ⇒ 验 H9（`u'=fract(u+0.5)` 被软边压掉一半）。命令模板仍按 r105 那条，只多一个 `-vfxMatProp`，输出到 `.qa-p28/r108-softoff`、日志 `.qa-p28/logs/r108-softoff.log`；`_composite` 与 `idx04_*/` 都要看。
+
+【r108 追加 · 开工前先读】
+ⓖ `_USESOFTALPHA=0` + `-_USESOFTALPHA` 实测：log 报"已覆盖"，但单层帧 SHA 与默认帧**逐字节相同** ⇒ 与 r107.1 的 `_DISABLEEROSION=1` 同一种现象。**r107.1 侵蚀否证降级为"无证据"**，不要再当结论用。
+ⓗ 活性判据（下一步先做这个，一次一个属性）：`-vfxMatProp "_Alpha_Clip_Threshold=0.999"` 应把 quad 裁空。若 SHA 仍相同 ⇒ 覆盖路径打错材质实例，必须先修 batcher（找真正被绘制的那个 Material），否则所有 MatProp 实验全部作废。
+ⓘ 用法坑：`-vfxMatProp` **不接受逗号多值**（塞多个会什么都不渲，只落 index.json/times.json）。一次一个属性、多次跑。

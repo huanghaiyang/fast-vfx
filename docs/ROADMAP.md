@@ -3096,3 +3096,15 @@ r108.7 形态读数（阈值 30，同口径）：Unity `bbox x409..494 (w85) / y
 r108.8 H9（新假设，登记为机制证据未采纳）：Unity 的采样是 `u' = fract(u + 0.5)`（wrap=Repeat 已确认），本应出现两瓣；实测只有一瓣，另一半必须被别的东西压掉。唯一在飞的候选是 `_USESOFTALPHA=1` 沿 u 的软边渐变（我方缺这条渐变，所以 `?uvOffsetU=0.5` 两瓣都亮）。判据：Unity 加 `-vfxMatProp "_USESOFTALPHA=0"` 再渲 idx4 t=0.3，若出现第二瓣则 H9 成立；若仍只有一瓣，H9 作废、退回"quad 可见 u 量程只有一半"。
 
 r108.9 本轮不改任何产品代码：`uvOffset` 是 fract 实现、已被 r108.5 证死；真正需要的是"Repeat 采样 + 软边沿 u 衰减"，在 H9 未验证前按 §9.3 不实现。默认帧不受影响（`uvOffsetU/V` 默认 0）。
+
+### 8.r108 追加（开关活性疑云）
+
+r108.10 H9 判定实验失败，但失败本身暴露了更大的问题。`-vfxMatProp "_USESOFTALPHA=0" -vfxMatKw "-_USESOFTALPHA"` 渲 idx4 t=0.3：
+log 明确打印 `[VFXRef] 已覆盖材质属性 _USESOFTALPHA=0` 与 `[VFXRef] 已覆盖关键字 -_USESOFTALPHA`，**产出的单层帧与默认帧 SHA256 完全相同**（两边都是 `7B13BA966041D9FAD20AC68DF2C1F4EBBAAD6AF01A815F952AE8C1AF862D2B8B`），`peak (448,473)`、bbox `85x101`、`n=6643`、质心 `(451.4,475.2)` 逐项一致（`.qa-p28/r108-softoff`，日志 `.qa-p28/logs/r108-softoff.log`）。
+
+r108.11 与 r107.1 合并判断：`_DISABLEEROSION=1` 当时也是"声明已覆盖 + SHA 相同"。两个不同的属性都给零字节差分，只有两种可能——
+(a) 两个属性对这条输出都真的无效（侵蚀与软边在本层都不起作用）；
+(b) **覆盖打到了另一个材质实例，渲染用的那个没变**（`SpriteBatch.ts` 有两条材质装配路径的历史坑，Unity 侧同构）。
+按纪律"新开关必须先证明自己是活的"，**在 (b) 被排除前，r107.1 的侵蚀否证降级为"无证据"，不得作为结论引用**。
+
+r108.12 活性判据实验（待做）：单属性、必然改变画面的量 —— `-vfxMatProp "_Alpha_Clip_Threshold=0.999"`（应当把整颗 quad 裁空）。本轮试跑把两个属性用逗号塞进一个字符串（`"_WhiteColor=(1,0,0,0),_Alpha_Clip_Threshold=0.999"`），结果只写出 `index.json/times.json`、没有单层帧（`.qa-p28/r108-live` 空、日志 `.qa-p28/logs/r108-live.log` 无 `已覆盖` 行）⇒ **`-vfxMatProp` 不接受逗号多值，一次只能一个**。这条记为 Unity 侧用法坑（新增缺口 57）。
