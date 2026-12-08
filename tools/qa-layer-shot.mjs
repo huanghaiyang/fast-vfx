@@ -129,12 +129,23 @@ await evalJs(`(()=>{ const {S}=window.__fastvfx_store;
   document.querySelectorAll('.topbar,.timeline,.panel.left,.panel.right,.toast,.vp-overlay').forEach((el)=>{ el.style.display='none' });
   document.querySelectorAll('vite-error-overlay').forEach((el)=>el.remove()); return 1 })()`)
 await sleep(300)
-const rect = await evalJs(`(()=>{ const e=window.__fastvfx_engine; const c=e.canvas||document.querySelector('canvas');
-  const holder=c.parentElement; holder.style.cssText='position:fixed;left:0;top:0;width:${size}px;height:${size}px;z-index:99999;background:#000';
-  e.resize && e.resize(); window.dispatchEvent(new Event('resize'));
-  const r=c.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height} })()`)
+// r103：__fastvfx_engine 可能是过期引用（preset 载入后视口会重建），必须每次走 getEngine()。
+const eng = 'window.__fastvfx_getEngine ? window.__fastvfx_getEngine() : window.__fastvfx_engine'
+// r103：不再依赖 DOM 布局，直接把引擎的 resize 目标钉成 size×size：
+// 覆盖 parent/canvas 的 clientWidth/clientHeight，让 engine.resize() 自己算到方形，
+// 之后从画布缓冲（renderFrame 后同一调用栈 toDataURL）取帧，完全不经过页面截图。
+const engFn = '((window.__fastvfx_getEngine&&window.__fastvfx_getEngine())||window.__fastvfx_engine)'
+await evalJs(`(()=>{ const e=${engFn}; const c=e.canvas||document.querySelector('canvas');
+  const h=c.parentElement;
+  for (const [o,dim,val] of [[h,'clientWidth',${size}],[h,'clientHeight',${size}],[c,'clientWidth',${size}],[c,'clientHeight',${size}]]) {
+    if (!o) continue
+    try { Object.defineProperty(o, dim, { get(){ return val }, configurable: true }) } catch (err) {}
+  }
+  e.resize(); return 1 })()`)
+await sleep(300)
+let rect = await evalJs(`(()=>{ const e=${engFn}; const c=e.canvas; return {x:0,y:0,w:c.width,h:c.height} })()`)
 console.log('画布', JSON.stringify(rect))
-await sleep(400)
+await sleep(200)
 
 // 列 batch：按「对象 → 系统 → batch」的顺序编号
 const listing = await evalJs(`(()=>{
@@ -190,14 +201,15 @@ if (batchArg !== null) {
 }
 
 const shotOne = async (t, tag) => {
-  await evalJs(`(()=>{ const {S}=window.__fastvfx_store; const e=window.__fastvfx_getEngine();
-    S.playing=false; S.time=${t}; e.renderFrame(${t}); return 1 })()`)
-  await sleep(280)
-  const opts = { format: 'png', captureBeyondViewport: false }
-  if (rect && rect.w > 100) opts.clip = { x: rect.x, y: rect.y, width: rect.w, height: rect.h, scale: 1 }
-  const shot = await send('Page.captureScreenshot', opts)
+  // r103：同一调用栈里 renderFrame() 之后立刻 toDataURL，绕过页面合成/截图（不做缩放、不受布局影响）。
+  const dataUrl = await evalJs(`(()=>{ const {S}=window.__fastvfx_store; const e=${engFn};
+    S.playing=false; S.time=${t}; e.renderFrame(${t});
+    return e.canvas.toDataURL('image/png') })()`)
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/png')) {
+    console.error('抓帧失败：toDataURL 返回', String(dataUrl).slice(0, 80)); return
+  }
   const f = path.join(outDir, `${presetId}_${tag}.png`)
-  fs.writeFileSync(f, Buffer.from(shot.data, 'base64'))
+  fs.writeFileSync(f, Buffer.from(dataUrl.split(',')[1], 'base64'))
   console.log('saved', path.basename(f))
 }
 

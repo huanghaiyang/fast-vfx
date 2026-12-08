@@ -56,6 +56,13 @@ export default /* glsl */ `
         if ( uUvScaleV > 0.0 ) {
             mapUv.y = 0.5 + ( mapUv.y - 0.5 ) * uUvScaleV;
         }
+        // r103 单变量：主贴图 uv 整体平移（0 = 关闭，缺省即关闭）。
+        // 依据 r102 顶点实测（UvProbe ch2/ch3）：Unity uv0.x = 我方 uv.x + 0.523，斜率 1.000；
+        // uv0.y 两侧斜率为 1.000、截距 0 ⇒ 差异是纯平移，不是采样尺度。
+        // 平移后按 fract 折回，避免采样越界被 clamp 成拉丝。
+        if ( uUvOffsetU != 0.0 || uUvOffsetV != 0.0 ) {
+            mapUv = fract( mapUv + vec2( uUvOffsetU, uUvOffsetV ) );
+        }
         texelColor = texture2D( map, mapUv );
         #ifdef TILE_BLEND
             texelColor = mix( texelColor, texture2D( map, vUvNext ), vUvBlend );

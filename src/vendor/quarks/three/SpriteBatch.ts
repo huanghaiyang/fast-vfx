@@ -393,6 +393,14 @@ export class SpriteBatch extends BaseSpriteBatch {
                 };
                 uniforms['uUvScaleU'] = new Uniform(num('uvScaleU'));
                 uniforms['uUvScaleV'] = new Uniform(num('uvScaleV'));
+                // r103：uv 整体平移，允许负值（0 或缺省 = 关闭 ⇒ 逐位旧行为）
+                const sgn = (key: string) => {
+                    if (typeof location === 'undefined') return 0;
+                    const m = new RegExp(`(?:^|[?&])${key}=(-?[0-9.]+)(?:[&#]|$)`).exec(location.search);
+                    return m ? parseFloat(m[1]) : 0;
+                };
+                uniforms['uUvOffsetU'] = new Uniform(sgn('uvOffsetU'));
+                uniforms['uUvOffsetV'] = new Uniform(sgn('uvOffsetV'));
             }
             this.material = new ShaderMaterial({
                 uniforms: uniforms,

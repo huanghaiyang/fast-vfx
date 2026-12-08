@@ -2936,3 +2936,26 @@ r101.5 **但这是拟合对，不是规则（按 §9.3 不采纳为默认）**�
 r101.6 **零回归与门禁**：默认（不带 uv 参数）帧与 r100i 基准 `r100i-ctn-bg0/holy_trail_00.png` **SHA256 完全相同**（`F1950FE5…`），读数仍是 `0.0062/0.0792/0.1624/0.082×0.107`；`vue-tsc` exit 0；`npm run build` ✓（`dist/assets/index-4JHJoQ_S.js` 1,524.93 kB / gzip 427.73 kB）。
 
 r101.7 **下一步（唯一主线）**：给这对系数找闭式。候选：(a) 该层 `size3D=True` 的「方形贴片保形」语义，uv 补偿量 = 贴片世界边长 / quad 各轴长度；(b) UberFXSG 的 `_MainTexture_ST`/`_MainTexturePanning` 之外的第四组变换；(c) Unity StretchedBillBoard 的 `lengthScale` 是"世界长度"而贴片按 `size` 铺 uv ⇒ 长轴 uv 增量 = `length/size`，与横向 `1` 不同。三条都要能推出 `1.227 / 0.906` 才算闭合；推不出就保持现状并如实登记。
+
+## 8.r103 uv 顶点域实测：Unity uv0.x = 我方 + 0.523（机制成立，实现被否）+ 抓帧工具修正
+
+r103.1 **抓帧工具缺口 53（先把尺子修准）**：`.qa-p28` 里那两轮 758×482 / 全灰的帧是本轮工具误用，不是渲染问题。
+① `timesJson` 必须传**真实 .json 文件路径**；直接把 `{"times":[0.3]}` 内联传进去，`tools/qa-layer-shot.mjs` 会把它当 `size` 解，`Number(...)` 得 NaN ⇒ 窗口 `-window-size=NaN` 被 Chrome 忽略（回落到 800×600）、`engine.resize()` 把画布尺寸算成 0 ⇒ 全灰帧、时间还悄悄退回默认 0.8。
+② 预设载入后视口会重建，`window.__fastvfx_engine` 变成**过期引用**（canvas 已脱离 DOM，`parent.clientWidth = 0`），必须用 `window.__fastvfx_getEngine()`。
+③ 修法：不再依赖页面布局与截图——覆盖 parent/canvas 的 `clientWidth/clientHeight` 让 `engine.resize()` 自己算到方形，抓帧改成 `S.playing=false; e.renderFrame(t); e.canvas.toDataURL()` 同一调用栈取画布缓冲。
+④ 校验：新路径抓的默认帧读数与 r100i 基准**完全一致**（`peak 0.1624 / cover 0.0062 / maskMean 0.0792 / bbox 0.082×0.107`），尺寸 1024×1024 ⇒ 尺子换法不改读数。
+
+r103.2 **Unity uv 顶点域拿到真值（缺口 51 撤销）**：`UvProbe` 的通道参数是 `-vfxUvCh` / `-vfxUvScale`（`-vfxMatProp` 对探针材质无效是**用法错**，不是工具缺陷；`Assets/Debug/UvProbe.shader` 明确写 `_ProbeCh: 0=w 1=z 2=x 3=y`）。按 `ch=2`（uv0.x）/`ch=3`（uv0.y）、`scale=1` 各渲一帧（`.qa-p28\r102-uvU-unity` / `r102-uvV-unity`），alpha 出现 256 级、覆盖 58424 px ⇒ 探针真正生效。
+
+r103.3 **逐像素线性拟合（剔除 alpha 饱和区，n=15521）**：
+- `u`：`unity = 0.9996 * ours + 0.5230`（斜率 1.000）⇒ Unity 的 uv0.x 区间是 `0.523..1.523`，我方 `0..1`；
+- `v`：`unity = 1.0000 * ours + 0.0000` ⇒ **v 两侧逐位同一**。
+⇒ 差异只在 u，且是**纯平移**、不是缩放（这也直接判死 r101 的"双轴采样尺度"当量纲：尺度差斜率不会是 1.000）。
+
+r103.4 **把平移做成采样开关 ⇒ 实测变差，实现被否**：新增 `?uvOffsetU=<f>` / `?uvOffsetV=<f>`（`tile_fragment` 在 `texture2D` 前 `fract(mapUv + offset)`；`uniform float uUvOffsetU/uUvOffsetV` 在 pars 声明；装配在 `SpriteBatch.ts` Stretch 分支 `uUvScale` 之后，允许负值）。`?uvOffsetU=0.523`：
+`peak 0.1624 → 0.1276`、`cover 0.0062 → 0.0053`、`maskMean 0.0792 → 0.0672`、`bbox 78×102 → 138×140`（明显被 `fract` 折成两半后再糊在一起）。
+⇒ Unity 的 uv0.x 越界值**不是靠 wrap 采样实现的**；把顶点域平移硬搬进采样器，只会把圆盘切开。该开关保留为诊断件，默认 0（缺省帧读数与 r103.1 基准一致）。
+
+r103.5 **quad 落位其实是对的，残余在"quad 内部的 uv 落点"**：我方 `?dbgUv=1` 帧的整片覆盖是 `x 294..504 / y 338..586`，Unity 权威 quad 是 `x 294..508 / y 338..587` ⇒ 几何仍对齐（≤4 px）。但内容质心：Unity `(450.2,474.7)`、我方 `(379.9,439.3)`。按 quad 的 uv 场线性折算，Unity 的圆盘落在 quad uv ≈ `(0.74,0.55)`，我方落在 `(0.41,0.41)` ⇒ 差 `(+0.33,+0.14)`。峰值两侧相同（`0.1622 / 0.1624`）说明两边**都采到了高斯峰**，所以这既不是亮度也不是尺寸问题，而是**同一张 64×64 中心高斯被摆在了 quad 的不同 uv 位置**（新缺口 54：quad 内 uv 落点无探针，只能靠像素反推）。
+
+r103.6 **下一步（收口方向）**：缺口 54 的合法闭合路径只有一条——去 Unity 侧看**主贴图这一格在图集里是不是偏心**（`_MainTexture` 是否走 TAS 图集格子、格子内圆盘中心是否 (0.74,0.55)）。我方 `qa-tex` dump 出来的是 512×512、质心 (0.508,0.508) 的居中图，如果 Unity 原始格子是偏心的，那就是我方在桥接里做了一次**居中归一**，问题定位到 `quarksBridge` 的 uvTile 裁切（缺口 40 同族）。在拿到这个证据之前不再改采样器。

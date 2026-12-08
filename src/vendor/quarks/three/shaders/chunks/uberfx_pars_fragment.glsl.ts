@@ -129,4 +129,9 @@ uniform float uMaskNoColor;
 // r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。只在 SpriteBatch 的 Stretch 分支装配，
 // 其它路径缺失该 uniform ⇒ GL 取 0 ⇒ 行为与改动前逐位一致（刻意选的极性）。
 uniform float uUvScaleU;
-uniform float uUvScaleV;`;
+uniform float uUvScaleV;
+
+// r103：主贴图 uv 整体平移（0 = 关闭）。依据 r102 的 UvProbe 顶点实测：
+// Unity 的 uv0.x = 我方 uv.x + 0.523（斜率 1.000），uv0.y 两侧逐位一致 ⇒ 只差一个平移。
+uniform float uUvOffsetU;
+uniform float uUvOffsetV;`;
