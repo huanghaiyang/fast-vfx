@@ -323,20 +323,19 @@ export class SpriteBatch extends BaseSpriteBatch {
             // bbox 331..648/348..693，与 UvProbe R=1 覆盖帧、r104 raster 四角三方一致）。r100d 依据的
             // `[QUADW]`/`[RTQ]`（214x249）其实是编辑器 BakeMesh 给的一份与我方 anchor=0.663 重合的 mesh
             // ⇒ 循环标定，作废（缺口 56 重开）。
-            // 用真 quad 反演：两边都把纹理中心放在各自 quad 的正中心（Unity uv (0.504,0.491)、
-            // 我方 (1.034,0.499) 是"我方 quad 的中心落在真 quad u=1 边"的几何后果），所以残余只在 quad
-            // 几何。零速拉伸分支扫锚点实测 0.15 最贴真四角：L(330,527)/R(644,385)/T(431,348)/B(472,691)、
-            // 面积 57435 vs Unity L(331,528)/R(648,385)/T(432,348)/B(474,693)、面积 57686（≤4px）。
-            // r111：r110 把锚点 0.15 翻成零速默认，被 idx5 同刻真值否掉（见下方 uv 段注释）。
-            // 默认恢复成 r110 之前实际在跑的 0.663（r100d/r100e 那轮标定的值，A/B 基线
-            // cover 0.0062 / bbox 0.082x0.107 就是它），0.15 只保留给 idx4 单层诊断。
+            // r111：锚点与内容/quad 比例是**逐层**的（idx4 需要 0.663、idx5 需要 0），全局常数必在
+            // 一侧变差。r113 起改成数据驱动：Unity 几何侧表 `unity-presets/geometry/stretch.json`
+            // 按 `<presetId>#<idx>` 给每层的 `anchor`（quad 沿长轴相对粒子的落位，单位＝长度倍数），
+            // 由 unityLibrary 在转换后挂到系统文档上；文档缺条目时回退 0.663（r100d/r100e 标定的
+            // 旧常数，A/B 基线 cover 0.0062 / bbox 0.082x0.107），避免未测层行为漂移。
             // 诊断：?stretchAnchor=<f> 任意覆盖。
             {
                 const anchorOverride =
                     typeof location !== 'undefined'
                         ? (/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1]
                         : undefined;
-                let anchor = 0.663;
+                const perLayer = Number((this.settings as any).stretchAnchor);
+                let anchor = Number.isFinite(perLayer) ? perLayer : 0.663;
                 if (anchorOverride !== undefined) anchor = Number(anchorOverride) || 0;
                 uniforms['uStretchAnchor'] = new Uniform(anchor);
             }

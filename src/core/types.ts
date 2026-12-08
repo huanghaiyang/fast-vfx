@@ -384,6 +384,8 @@ export interface ParticleDoc {
   sizeZ?: number
   /** size3D 局部轴置换表：sizeAxis[localSlot] = unityAxis；缺省恒等 [0,1,2]（mesh-axis.json 真值） */
   sizeAxis?: number[]
+  /** r113：StretchedBillBoard 的 quad 逐层落位（单位＝长轴长度倍数），来自 Unity 几何侧表 */
+  stretchAnchor?: number
   /** mesh-axis.json 留痕：最薄轴 / 三轴 extent / 建议映射 */
   meshAxis?: { thinnest?: string | null; extent?: number[] | null; mapping?: string | null }
   /** 簇数量：一次喷射拆成几个火头，1 = 单簇 */

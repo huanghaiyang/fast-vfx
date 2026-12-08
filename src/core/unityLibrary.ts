@@ -312,6 +312,41 @@ async function mergeLegacyCamera(doc: EffectDoc, effectId: string, manifest: Uni
   }
 }
 
+/**
+ * 拉伸几何侧表（`public/unity-presets/stretch-geometry.json`）。
+ *
+ * Unity 的 StretchedBillBoard quad 沿长轴相对粒子的落位是**逐层**的：holy_trail idx4 量出
+ * 0.663、idx5 量出 0（同一材质、同一 renderMode，差别来自 prefab 的 pivot/几何），所以任何
+ * 全局锚点常数都必然在一侧变差（r110 全局 0.15 被 idx5 否掉、r111 已回退）。本函数按
+ * `preset slug` + 系统 idx 把已量过的锚点挂到 api dump 上，转换器再带进系统文档。
+ * 未登记层不加字段 ⇒ 渲染侧回退 0.663，未测层行为不漂移。
+ */
+const stretchGeomPromise: { p: Promise<any> | null } = { p: null }
+
+async function mergeStretchGeometry(apiRaw: any, apiFile: string): Promise<void> {
+  const systems: any[] = Array.isArray(apiRaw?.systems) ? apiRaw.systems : []
+  if (!systems.length) return
+  if (!stretchGeomPromise.p) {
+    stretchGeomPromise.p = fetch(`${PRESET_BASE}stretch-geometry.json`, { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+  }
+  const table = await stretchGeomPromise.p
+  if (!table) return
+  const slug = apiFile.replace(/\.json$/i, '')
+  const entries = table?.presets?.[slug]?.systems
+  if (!Array.isArray(entries) || !entries.length) return
+  for (const e of entries) {
+    if (!Number.isInteger(e?.idx) || !Number.isFinite(Number(e?.anchor))) continue
+    const s = systems[e.idx as number]
+    if (!s) continue
+    // 同一 prefab 内同名层很多（holy_trail 有 4 个 FuzzAdd_Soft），idx 才是权威下标：
+    // 名字对不上就跳过，绝不按名字找替代（同名错配会静默改掉别层几何）。
+    if (e.name && s.name && e.name !== s.name) continue
+    s.stretchAnchor = Number(e.anchor)
+  }
+}
+
 function resolveApiFile(api: ApiManifest | null, effectId: string): string | null {
   const entries = api?.entries || {}
   const direct = entries[effectId]?.canonical?.file
@@ -347,6 +382,8 @@ export function fetchUnityEffect(item: UnityLibraryEffect): Promise<EffectDoc | 
       // 缺 customData 的 preset（全库 676/679）用离线 YAML 侧表补 Custom1 语义；
       // 自带真值的 8 个文件不动。见 mergeCustomData 注释与缺口 15 / 缺口 18。
       await mergeCustomData(apiRaw, apiFile)
+      // r113：拉伸 quad 逐层落位（Unity 几何侧表，只补已量过的层）。
+      await mergeStretchGeometry(apiRaw, apiFile)
       // _USERAMP 三色带：dump 缺两个中点与去饱和，按材质名从 ramp-mid.json 侧表补。
       await mergeRampMid(apiRaw)
       // r61 缺口 36：materials.json 里的 _Desaturate 真值按材质名 merge，只补 ramp-mid 没覆盖的非 ramp 材质。

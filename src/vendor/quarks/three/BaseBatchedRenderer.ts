@@ -70,6 +70,11 @@ export interface VFXBatchSettings {
      * （Unity QuadProbe 实证：holy idx4 velocityOL 使速度 0.011，Unity 仍画零速 quad）。
      */
     stretchZeroSpeed?: boolean;
+    /**
+     * r113：拉伸 quad 的逐层落位（单位＝长轴长度倍数）。Unity 几何侧表给每层一个值，
+     * 不同层绝不能并批，否则后者的 uStretchAnchor 会覆盖前者。
+     */
+    stretchAnchor?: number;
 }
 
 /**
@@ -151,6 +156,7 @@ export abstract class BaseBatchedRenderer extends Object3D {
             // r79 / P2-8：判速口径是每个系统各自的 uniform，口径不同的系统绝不能并批，
             // 否则后一个系统的 uStretchZeroSpeed 会覆盖前一个（同 uberfx 签名那条注释）。
             (a.stretchZeroSpeed ?? false) === (b.stretchZeroSpeed ?? false) &&
+            (a.stretchAnchor ?? 0.663) === (b.stretchAnchor ?? 0.663) &&
             a.instancingGeometry === b.instancingGeometry &&
             a.renderOrder === b.renderOrder &&
             a.layers.mask === b.layers.mask

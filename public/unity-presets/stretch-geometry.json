@@ -1,0 +1,25 @@
+{
+  "_doc": "StretchedBillBoard 的 quad 落位侧表（r113）。Unity 的拉伸 quad 沿长轴相对粒子的偏移是逐层的，不存在全局锚点；本表只收录已用真值帧量过的层。量法：`-vfxMatTex 1` 分区色块探针出 Unity 真 quad 四角（见 .qa-p28/r109-quadtex、r111-u5），再用我方 `?dbgConst=1&bg=0` 扫 `?stretchAnchor=` 让四角/内容 bbox 与真值贴合，取贴合的锚点值。未登记的层由渲染侧回退 0.663（r100d 旧常数），不得就地猜值。",
+  "_unit": "anchor 以长轴长度（sizeY×lengthScale）为 1，0 = quad 起点在粒子处，1 = quad 终点在粒子处",
+  "presets": {
+    "holy_trail": {
+      "systems": [
+        {
+          "idx": 4,
+          "name": "FuzzAdd_Soft",
+          "anchor": 0.663,
+          "evidence": "Unity 真 quad 317x345（四角 L(331,528)/R(648,385)/T(432,348)/B(474,693)、面积 57686）；anchor 0.663 下我方帧 cover 0.0062 / bbox 0.082x0.107 / peak 0.1624 vs Unity 0.0058 / 0.081x0.095 / 0.1622",
+          "measured_at": "r100d / r100e / r111"
+        },
+        {
+          "idx": 5,
+          "name": "FuzzAdd_Soft",
+          "anchor": 0,
+          "evidence": "Unity 真 quad 124x131（四角 L(388,486)/R(512,482)/T(426,419)/B(474,550)、面积 8964）；anchor 0 下我方帧 cover 0.0026 / bbox 0.060x0.056 / 质心 (448.1,476.6) vs Unity 0.0024 / 0.058x0.053 / (448.6,475.3)；anchor 0.663 只有 0.0015 / 0.044x0.045",
+          "measured_at": "r111"
+        }
+      ],
+      "unmeasured": [6, 7, 9, 10, 11, 19, 21, 22]
+    }
+  }
+}

@@ -220,6 +220,11 @@ export interface ParticleSystemParameters {
      */
     stretchZeroSpeed?: boolean;
     /**
+     * r113 / P2-8：拉伸 quad 沿长轴相对粒子的落位（单位＝长轴长度倍数）。逐层数据来自
+     * Unity 几何侧表（`unity-presets/geometry/stretch.json`），未登记层回退 0.663。
+     */
+    stretchAnchor?: number;
+    /**
      * The render order of the particle system.
      */
     renderOrder?: number;
@@ -761,6 +766,7 @@ export class ParticleSystem implements IParticleSystem {
             // r79 / P2-8：StretchedBillBoard 的渲染判速口径。true = 该系统发射初速全 0，
             // 渲染侧固定按零速分支画（Unity 语义：velocityOL 不参与长轴）。
             stretchZeroSpeed: parameters.stretchZeroSpeed ?? false,
+            stretchAnchor: parameters.stretchAnchor ?? 0.663,
             layers: parameters.layers ?? new Layers(),
         };
         this.neededToUpdateRender = true;

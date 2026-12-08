@@ -1245,3 +1245,30 @@ npm run dev -- --port 5275
 ⓒ 门禁：`vue-tsc` 0、`qa-trace` diffs=0、`vite build` 通过（1525.98 → 1519.80 kB）。
 ⓓ 若后续要 A/B 某个语义，做法是加回**有明确默认的**开关（缺失=当前语义），不要复活「默认关、新语义靠 URL 打开」的补丁形态。
 ⓔ P2-8 仍 🟡（idx4 quad 几何 213×248 vs Unity 317×345，逐层锚点未落表；idx5 缺 1.35× 尺寸未查）。
+
+## 【r113 当前指针】
+
+ⓐ **本轮做了什么**：把 StretchedBillBoard 的 quad 锚点从「全局常数 0.663」改成「逐层几何侧表」。
+锚点不是全局参数（r111 已证 idx4 需 0.663、idx5 需 0），所以删掉唯一分支、直接实现数据驱动语义：
+
+- 侧表 `public/unity-presets/stretch-geometry.json`：`presets.<slug>.systems[{idx,name,anchor,evidence}]`，
+  只登记**已量过**的层，另列 `unmeasured` 清单。
+- `unityLibrary.mergeStretchGeometry(apiRaw, apiFile)`：一次 fetch + 缓存，按 **idx 精确配对**，
+  名字不符跳过（holy_trail 有 4 个同名 `FuzzAdd_Soft`）；未登记层不加字段。
+- 透传链：`unityDocFromApi.convertSystem` → `ParticleDoc.stretchAnchor`（`types.ts`）→ `quarksBridge`
+  → `ParticleSystem.rendererSettings` → `VFXBatch.StoredBatchSettings` → `SpriteBatch`
+  （`this.settings` 才是建材质读的那份，漏 `VFXBatch` 那一行就恒回退）。
+- `BaseBatchedRenderer` 的批合并签名加了 `stretchAnchor`（不同锚点不能并批，否则后者 uniform 覆盖前者）。
+- `SpriteBatch`：`anchor = settings.stretchAnchor ?? 0.663`；`?stretchAnchor=` 保留为诊断覆盖。
+
+ⓑ **验收（已跑）**：idx4 帧 RGB SHA1 `4DDA7BE17857` 与 `r112-def4`/`r112b-def4` **逐位相同**；
+idx5 `cover 0.0015 / bbox 0.044×0.045` → **`0.0026 / 0.060×0.055`**（Unity `0.0024 / 0.058×0.053`，
+`peak 0.1519`/`maskMean 0.0709` 不变 = 只动几何）；未登记层 rpw idx21 SHA1 `76DB481D33AF` 与基线逐位相同；
+`vue-tsc` 0、`qa-trace` `diffs=0`、`vite build` 通过（1519.95 kB）。
+
+ⓒ **怎么续**：表还缺 8 层（holy idx6/7/9/10/11/19/21/22 全在 `unmeasured`）。下一轮按「每层一张
+`-vfxMatTex 1` 分区色块帧 → 量 Unity 真 quad 四角 → 投影该粒子世界位到屏幕 → `anchor = (quad中心−粒子投影)/L`
+反解」逐层落表，再扩到 rpw / silver 的 stretch 层。**不许**用 A/B 指标反推锚点（那是拟合），只能拿几何量。
+
+ⓓ **别碰**：`uvScale`（r110 的 1.5）没进表——idx4 与 idx5 的内容/quad 比不同（26% vs 47%），
+套 1.5 会把 idx5 打回 0.0010。采样足迹要单独立 `uvFootprint` 字段后再等 A/B。

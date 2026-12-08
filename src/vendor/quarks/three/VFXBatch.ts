@@ -17,6 +17,8 @@ export interface StoredBatchSettings {
     layers: Layers;
     /** r79 / P2-8：StretchedBillBoard 渲染判速口径（true = 发射初速全 0，固定零速分支）。 */
     stretchZeroSpeed?: boolean;
+    /** r113：拉伸 quad 的逐层落位（长度倍数，Unity 几何侧表测得；缺省 0.663）。 */
+    stretchAnchor?: number;
 }
 /**
  * Enum representing the render modes for particles.
@@ -81,6 +83,8 @@ export abstract class VFXBatch extends Mesh {
             // r79 / P2-8：判速口径必须随 settings 一起存下来 —— SpriteBatch 建材质时读的是
             // this.settings（StoredBatchSettings），漏这一行会让 uStretchZeroSpeed 恒 0。
             stretchZeroSpeed: settings.stretchZeroSpeed,
+            // r113：逐层拉伸锚点同样必须随 settings 存下来（SpriteBatch 建材质时读 this.settings）。
+            stretchAnchor: settings.stretchAnchor,
             layers: layers,
         };
         this.frustumCulled = false;

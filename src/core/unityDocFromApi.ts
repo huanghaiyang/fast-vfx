@@ -1134,6 +1134,12 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
   // ---- tracks 全量重建 ----
   base.tracks = buildTracks(s)
 
+  // r113：拉伸 quad 逐层落位由 Unity 几何侧表注入（unityLibrary.mergeStretchGeometry），
+  // 只有 StretchedBillBoard 层有意义；缺条目时留 undefined，渲染侧回退 0.663。
+  if (Number.isFinite(Number(s.stretchAnchor))) {
+    base.stretchAnchor = Number(s.stretchAnchor)
+  }
+
   return base as ParticleDoc
 }
 

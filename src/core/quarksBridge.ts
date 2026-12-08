@@ -2116,6 +2116,11 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     stretchZeroSpeed:
       renderMode === Q.RenderMode.StretchedBillBoard &&
       !(Number(motion.speedMin) || Number(motion.speedMax)),
+    // r113：拉伸 quad 落位是逐层的（Unity 几何侧表测得；idx4 0.663、idx5 0），
+    // 未登记层回退 0.663（r100d 标定的旧常数），避免未测层行为漂移。
+    stretchAnchor: Number.isFinite(Number((doc as any).stretchAnchor))
+      ? Number((doc as any).stretchAnchor)
+      : 0.663,
     startRotation,
     startSize: new Q.Vector3Function(
       [sizeXGen, sizeYGen, sizeZGen][sizeAxisPerm[0]],
