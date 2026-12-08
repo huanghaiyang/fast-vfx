@@ -2882,3 +2882,17 @@ r100g.10 **偏移不像任何已测量量的函数**：把四个样本的偏移�
 r100g.11 **UberFX 无 shader 源码可查**：`Assets` 下只有 `Assets/Debug/UvProbe.shader` 一个手写 shader，UberFX 全是 ShaderGraph 生成的 `.asset`，**读不到顶点代码** ⇒ 该语义只能靠探针反推，不能靠读源码。
 
 r100g.12 **处置与判据**：`stretchAnchor` 保持默认 0（产品路径不动）。缺口 44 定稿为「StretchedBillBoard 的 quad 相对粒子存在每层不同的静态 z 偏移，量纲不是长度比例」。下一步必须先回答「我方粒子世界坐标是否等于 Unity 的 p0」：用 `?dbgConst=1` 抓全 quad 足迹，把四角投影回世界 z 与 Unity `[QUADW]` 的 `w0..w3` 对照；粒子若同位，则纯属 quad 锚点问题（需按层建偏移表，不可当常数）；若粒子异位，则先修粒子。
+
+## 8.r100h `idx12` 探针定性 + 缺口 44 再收窄
+
+r100h.1 **`idx12 Clair_Coaster_Offset` 是 `mode=Mesh` 层，且 `GetParticles()` 恒空**：对 `Silver_ShootingStar -vfxSoloIndex 12` 跑两次 `QuadProbe.Run`，采样点 `t = 0,1,2,3,4,5,6`（第一次被 PowerShell 区间步进 1 变成整数）与 `t = 0.2,0.4,…,2.0`（第二次显式格式化）两轮，**每一条 `[QUAD]` 都是 `particles=0 verts=0 curSize=0 boundsSize=(0,0,0)`**。⇒ 该层的可见内容**不是粒子 quad**产生的，粒子路径的探针在它身上结构性测不到东西；P1-5/P1-7 的 cover 3.5× / 亮度 1.65× / bw 小 25.6% 不能再用 `[QUAD]` 口径解读。日志：`.qa-p28\logs\qp-silver-count.log`、`qp-silver-count2.log`。
+
+r100h.2 **新缺口 48**：缺少「非 quad 渲染（Mesh / Trail / Ribbon）层」的几何探针。现有 `QuadProbe` 只覆盖 `ParticleSystemRenderer` 的粒子缓冲，`mode=Mesh` 且缓冲为空时无从取几何。修它之前，idx12 的任何改动都没有 A/B 依据，**P1-5/P1-7 在缺口 48 修好前冻结**（不再盲调）。
+
+r100h.3 **缺口 44 假设再收窄（否证）**：把 `Holy_Trail.prefab` 的变换表拉出来（`m_LocalPosition` 全表：`0` 为主，另有 `z=2.57 / -1.01 / 4.04 / -11.88 / 11.65`），并对 18 个 ParticleSystem 的 `m_Position`（Shape/Initial 偏移）做全量检索，**全部为 `{0,0,0}`**。⇒ 「quad 起点 = 发射器原点 + 形状偏移」不成立：`idx4` 的 `-2.845`、`idx9` 的 `+2.40` 在 prefab 里找不到任何对应常量；`idx5/idx6` 的 `0` 只是恰好等于「全零」这个默认值，不构成证据。
+
+r100h.4 **目前唯一未被否证的读法**：`quad 起点 = 粒子世界 z − k`，且 `k` 与 `L` 无关、与 `p0` 无关、与 prefab 几何无关（四样本 `13.49 / 3.03 / 1.56 / -3.41`）。证据面已覆盖代码（`QuadProbe.cs:112-113`）、时间（`idx5` t=0.1/0.3/0.6）、场景图（本轮 prefab 全表）三条线，**仍无闭式**。
+
+r100h.5 **处置不变**：`stretchAnchor` 保持默认 0（产品路径不动）。缺口 44 从「H2 每层静态偏移」进一步定为「**每层静态偏移，且不是发射器几何量**」。剩下可试的最后一条：`k` 是否等于 `速度积分(0→t)` 的**位移量**（即 `p0 − 出生位置`）。该判据需要一次能改变位移的对照——Unity 侧改 `startSpeed` 或 `velocityOL` 后重测 `[QUADW]`，若 `k` 随位移同步变化即可确认；不能改 prefab 时，此路为止。
+
+r100h.6 **台账状态**：看板仍 **25 ✅ / 3 🟡**（P1-5、P1-7、P2-8）。本轮无代码改动、无采纳，仅新增缺口 48 与上述否证，`HEAD` 之后只提交文档。
