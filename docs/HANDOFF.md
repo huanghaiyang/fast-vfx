@@ -1230,3 +1230,11 @@ npm run dev -- --port 5275
 ⓑ 验收表见 §8.r110.4：cover 0.0056（U 0.0058）、bbox 0.079×0.093（U 0.081×0.095）、peak/meanLum 逐位相同、峰值 (444,476) vs (448,473)。残余只有 maskMean 高 6%。
 ⓒ **未验证项**：idx5/idx6 同族层被一并收窄（idx5 bbox 0.060×0.055→0.037×0.035），但 `byIndex/idx05` 没有 t=0.3 真值，没做同刻 A/B。下一步若要确认，先抓 idx5/idx6 的同刻 Unity solo 帧（`-vfxSoloIndex 5/6 -vfxTimes 0.3`）。
 ⓓ 几何基准永远用光栅尺寸（分区色块 `-vfxMatTex 1` 或 UvProbe 覆盖帧），`[RTQ]`/`[QUADW]` 作废（缺口 56 结案）。
+
+【r111 当前指针】
+ⓐ r110 的"全局翻默认"（anchor 0.15 + uv 1.5）**已撤销**：idx5 同刻真值 cover 0.0024 / bbox 0.058×0.053，我方 uv=1 时 0.0026 / 0.060×0.056（近乎全等），翻默认后缩成 0.0010 / 0.037×0.034。
+ⓑ 现状默认：`uStretchAnchor` = **0.663**、`uUvScaleU/V` = **0**（关闭）。idx4 默认帧 cover 0.0062 / bbox 0.082×0.107 / peak 0.1624；`vue-tsc` 绿。
+ⓒ 关键新事实：**锚点与 uv 足迹逐层不同**。idx4（content/quad 26%）要 0.663 + 1.5；idx5（47%）要 0 + 1.0。任何单一常数必在一侧变差。
+ⓓ 新工具链（逐层求值的标准流程）：`-vfxSoloIndex N -vfxTimes 0.3 -vfxMatTex 1` → 量 quad 四角；同层再跑一次去掉 `-vfxMatTex` → 量内容 bbox；两者相除得该层 `uvFootprint`，`[QUADW]` 的 offset/L 得 `anchor`。
+ⓔ idx5 已入账（可复用）：`.qa-p28/r111-u5c/idx05_FuzzAdd_Soft/idx05_FuzzAdd_Soft_00.png`（内容）、`.qa-p28/r111-u5/idx05_*/idx05_*_00.png`（quad 足迹 L(388,486) R(512,482) T(426,419) B(474,550)），日志 `r111-u5.log` / `r111-u5c.log`。
+ⓕ P2-8 仍 🟡：idx4 指标贴合但 quad 213×248 ≠ Unity 317×345，内容被裁，质心偏 (18,17)px。

@@ -354,18 +354,17 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 我方 (1.034,0.499) 是"我方 quad 的中心落在真 quad u=1 边"的几何后果），所以残余只在 quad
             // 几何。零速拉伸分支扫锚点实测 0.15 最贴真四角：L(330,527)/R(644,385)/T(431,348)/B(472,691)、
             // 面积 57435 vs Unity L(331,528)/R(648,385)/T(432,348)/B(474,693)、面积 57686（≤4px）。
-            // 回退：?legacyStretchAnchor=1 恢复 0；?stretchAnchor=<f> 仍可任意覆盖。
+            // r111：r110 把锚点 0.15 翻成零速默认，被 idx5 同刻真值否掉（见下方 uv 段注释）。
+            // 默认恢复成 r110 之前实际在跑的 0.663（r100d/r100e 那轮标定的值，A/B 基线
+            // cover 0.0062 / bbox 0.082x0.107 就是它），0.15 只保留给 idx4 单层诊断。
+            // 诊断：?stretchAnchor=<f> 任意覆盖。
             {
-                const legacyAnchor =
-                    typeof location !== 'undefined' &&
-                    /(?:^|[?&])legacyStretchAnchor=1(?:[&#]|$)/.test(location.search);
                 const anchorOverride =
                     typeof location !== 'undefined'
                         ? (/(?:^|[?&])stretchAnchor=(-?[0-9.]+)(?:[&#]|$)/.exec(location.search) || [])[1]
                         : undefined;
-                let anchor = 0;
+                let anchor = 0.663;
                 if (anchorOverride !== undefined) anchor = Number(anchorOverride) || 0;
-                else if (!legacyAnchor && (this.settings as any).stretchZeroSpeed) anchor = 0.15;
                 uniforms['uStretchAnchor'] = new Uniform(anchor);
             }
             // r100f：?dbgTexA=1 画主体贴图 alpha 的开关。
@@ -385,7 +384,6 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 但这条通用乘法对「彩色贴图」是对的（颜色本就来自贴图），所以按贴图内容判定：
             //   贴图近似灰度 且 alpha ≈ 亮度 ⇒ 判定为遮罩贴图 ⇒ 不乘 rgb（只乘 alpha）
             // 回退：?legacyColorMask=1 强制 1（旧行为）；?noColorMask=1 强制 0。
-            let maskLike = false;
             {
                 const legacyColorMask =
                     typeof location !== 'undefined' &&
@@ -396,30 +394,25 @@ export class SpriteBatch extends BaseSpriteBatch {
                 const mapTex = (this.settings.material as any)?.map;
                 const isMask = !legacyColorMask && !forceNoColorMask && isMaskLikeTexture(mapTex);
                 uniforms['uMaskNoColor'] = new Uniform(isMask ? 1 : 0);
-                maskLike = isMask;
             }
             // r101：主贴图 uv 单轴绕中心缩放（0 = 关闭）。依据 r100i：两侧 uv 域同为 0..1，
             // 但沿长轴 Unity 的 alpha 占用 0.364、我方 0.537 ⇒ 差在沿长轴的采样尺度，
             // 用单参数开关量化，结论落定前不进产品路径。
             {
-                // r109：掩码型贴图（灰度高斯）在 Unity 里只占 quad 的 26%（实测 Unity 内容 83px /
-                // 真 quad 317px），我方未缩放时 39%（123px / 317px）⇒ 采样尺度需要 ×1.48~1.50。
-                // 扫 `?uvScaleU/V=1.45x1.40 / 1.50x1.35 / 1.50x1.50` 后 1.50x1.50 最贴 Unity：
-                // cover 0.0056 / bbox 0.079x0.093（Unity 0.0058 / 0.081x0.095），peak 0.1622 逐位相同。
-                // 仅对"掩码型贴图 + 拉伸 quad"给默认值；其它贴图/普通 billboard 一律保持 1（旧行为）。
-                // 回退：?legacyUvScale=1 或 ?uvScaleU/V=<f>。
-                const legacyUvScale =
-                    typeof location !== 'undefined' &&
-                    /(?:^|[?&])legacyUvScale=1(?:[&#]|$)/.test(location.search);
-                const maskDefault = maskLike && !legacyUvScale ? 1.5 : 0;
+                // r111：r110 曾把"掩码贴图 uv 尺度 1.5"翻成默认，被 idx5 的同刻真值否掉：
+                // idx5（同为 FuzzAdd_Soft 材质）Unity cover 0.0024 / bbox 0.058x0.053，
+                // 我方 uv=1 时 0.0026 / 0.060x0.056（几乎全等），uv=1.5 后缩成 0.0010 / 0.037x0.034。
+                // ⇒ 内容/quad 的比例是**逐层**的（idx4 39%、idx5 49%），不是贴图级约定，不能全局翻。
+                // 故默认回到 0（关闭）。idx4 需要的组合仍可用 URL 复现：
+                //   `?stretchAnchor=0.15&uvScaleU=1.5&uvScaleV=1.5`
                 const num = (key: string) => {
                     if (typeof location === 'undefined') return 0;
                     const m = new RegExp(`(?:^|[?&])${key}=(-?[0-9.]+)(?:[&#]|$)`).exec(location.search);
                     const v = m ? parseFloat(m[1]) : 0;
                     return v > 0 ? v : 0;
                 };
-                uniforms['uUvScaleU'] = new Uniform(num('uvScaleU') || maskDefault);
-                uniforms['uUvScaleV'] = new Uniform(num('uvScaleV') || maskDefault);
+                uniforms['uUvScaleU'] = new Uniform(num('uvScaleU'));
+                uniforms['uUvScaleV'] = new Uniform(num('uvScaleV'));
                 // r103：uv 整体平移，允许负值（0 或缺省 = 关闭 ⇒ 逐位旧行为）
                 const sgn = (key: string) => {
                     if (typeof location === 'undefined') return 0;
