@@ -3696,3 +3696,47 @@ TL/BL/TR/BR mean = 35.8/51.2/65.4/43.4、max 225~242（四块都亮），`ST=[0.
 以及 `pan=(-0.5,0)` 滚动的是哪条轴；`ST` 只是把这条差异放大了。下一轮先用 `UvProbe` 量拖尾 uv0 真值再改公式。
 
 **门禁**：`npx vue-tsc --noEmit` 通过（r121 代码在 stash 中，工作区为 r120 状态）。
+
+### 8.r122 拖尾 uv 真值：Unity 的 uv.x 不是均匀 0→1（两种变体都只赢一半）
+
+**新增仪器**（`BatchRenderVFX.cs`，不在本仓库）：`-vfxUvProbe 1` 现在同时换 `ParticleSystemRenderer.trailMaterial`
+（此前只换 `sharedMaterials`，拖尾材质是独立槽 ⇒ 探针图里根本没有拖尾）；并打 `[TRAILPROBE]`。
+
+`[TRAILPROBE] Trails trailMat=UvProbeMat ratio=1.00 minVertexDist=0.000 textureMode=Stretch worldSpace=False
+alignment=View sizeAffectsWidth=True renderMode=None`
+
+**探针解码**（`.qa-p28\_uvprobe_decode2.py`，用 R>128 当覆盖标记，A/255 = uv0.x，scale=1）：
+
+| 量 | 值 |
+|---|---|
+| 覆盖像素 | 31782 |
+| bbox（1024 画布） | x 394~617、y 470~679（≈0.218×0.204，与 Unity 合成 bbox 0.199×0.195 同量级） |
+| uv0.x min/max/mean | **0.043 / 1.0 / 0.801** |
+| 按半径分箱的 u 极差 | 0.401（13 个有效箱） |
+| 按角度分箱的 u 极差 | 0.525（36 个有效箱） |
+
+⇒ 关键结论：**Unity 拖尾的 uv.x 不是「沿长度均匀铺 0→1」**，可见区域的均值 0.80、几乎贴 1.0，
+只有起头一小段到 0.04。我方 `u = i/trailLength`（均匀）与它对不上 —— 这不是「翻转一下」能解决的，
+而是**参数化的分布不同**（Unity 侧更像按点龄/寿命累计，`minVertexDistance=0 + ratio=1` 下点密度也随速度变）。
+
+**两个变体的 A/B（对照 Unity 合成真值 t=0.4 / 2.4 与 idx4 t=2.4）**
+
+| 指标 | Unity | r120 | r121（仅 ST/pan） | r122（ST/pan + 拖尾 u 翻转 head=0） |
+|---|---|---|---|---|
+| 合成 t=0.4 bright60 | 0.0233 | 0.0173 | **0.0233** | 0.0149 |
+| 合成 t=0.4 maskMean | 0.1462 | 0.1060 | **0.1231** | 0.1056 |
+| 合成 t=2.4 maskMean | 0.2105 | 0.1447 | 0.1292 | **0.1637** |
+| 合成 t=2.4 meanLum | 0.0512 | 0.0407 | 0.0383 | **0.0440** |
+| 合成 t=2.4 bright60 | 0.0384 | 0.0365 | 0.0285 | 0.0467（过冲） |
+| idx4 maskMean | 0.5783 | 0.0697 | 0.0601 | **0.1715** |
+| idx4 peak | 1.0 | 0.4631 | 0.2101 | **1.0000**（首次对齐） |
+| idx4 cover | 0.0200 | 0.0098 | 0.0095 | 0.0341 |
+| idx4 bbox | 0.199×0.195 | 0.413×0.270 | 0.481×0.303 | 0.458×0.254 |
+
+⇒ 翻转把 idx4 的 **peak 首次打到 Unity 的 1.0**、maskMean 翻到 0.17（仍差 3.4×），t=2.4 合成也明显回升；
+但代价是 t=0.4 的 bright60 从「精确相等」掉到 0.0149。**两边都只赢一半 ⇒ 不是方向问题，是分布问题**，
+按纪律两个变体都不提交：`stash@{1}` = r121（仅 ST/pan）、`stash@{0}` = r122（ST/pan + u 翻转）。
+
+**下一步（唯一主线）**：让拖尾 uv0.x 与 Unity 的「非均匀分布」同构 —— 用 `-vfxUvProbe -vfxUvCh 3` 再取 uv0.y
+（确认宽度方向的值域是 0~1 还是也非均匀），并按 `[TRAILPROBE]` 的 `ratio/minVertexDistance/textureMode=Stretch`
+重算点采样密度；改完再把 ST/pan 一起打开做 A/B。
