@@ -1426,7 +1426,27 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
           return p
         })
     : []
-  if (modOn('sizeOL') && sizeOLPts.length) {
+  // r119：Unity SizeOL `separateAxes=true` 时三轴各乘自己的曲线，标量 sizeOL 不参与。
+  // 真值（arpg_arcane_aura idx5 `[RTP] t=0.4 s3=0.598,1.076,1`，t=1.2 七粒 s3 的 y
+  // 0.95~1.20）：X 曲线 1→0.812、Y 曲线 0.596→0.852→1、Z 恒 1，X/Y 形状完全不同。
+  // vendor SizeOverLife 支持 Vector3Generator（update 里逐轴曲线 × startSize），
+  // 与 Unity「startSize3D 逐轴 + SizeOL 逐轴」同构；用 TrackCurveGen 保证 TwoCurves/
+  // 两常数轨的每粒子随机槽语义与标量路径一致（spawn 抽一次，不按帧重抽）。
+  const soX = live('sizeOLAxes.x')
+  const soY = live('sizeOLAxes.y')
+  const soZ = live('sizeOLAxes.z')
+  const sizeOLSep = !!(doc.sizeOL as any)?.separateAxes
+  if (modOn('sizeOL') && sizeOLSep && (soX || soY || soZ)) {
+    behaviorList.push(
+      new Q.SizeOverLife(
+        new Q.Vector3Function(
+          new TrackCurveGen(soX, 1) as any,
+          new TrackCurveGen(soY, 1) as any,
+          new TrackCurveGen(soZ, 1) as any
+        ) as any
+      )
+    )
+  } else if (modOn('sizeOL') && sizeOLPts.length) {
     behaviorList.push(new Q.SizeOverLife(new CurveFn(sizeOLPts)))
   } else if (modOn('sizeOL') && doc.sizeCurve?.points?.length) {
     behaviorList.push(new Q.SizeOverLife(new CurveFn(doc.sizeCurve.points)))

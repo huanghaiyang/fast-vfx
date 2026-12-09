@@ -1416,3 +1416,39 @@ holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`q
 - idx7 maskMean 仍高 34%（0.2313 vs 0.1730），mp 真值化后未收敛，待查 `_DetailMultiplyChannel=[0,0,0,0]` 下 HLSL L926-936 的 Branch 落到 `float3(1,1,1)` 再乘 Saturation 的语义。
 
 **HEAD**：`94b3bf7`(r117)。本轮只改文档，未改代码；门禁沿用 r117 结果（vue-tsc 通过 / qa-trace diffs 0 / vite build 1522.64 kB）。
+
+## 【r119 当前指针】
+
+**本轮做了什么（代码 2 文件）**
+- `src/core/unityDocFromApi.ts`：`s.sizeOLAxes` 存在时把 `separateAxes` 带进 `base.sizeOL`（原来只带标量 `keys`）。
+- `src/core/quarksBridge.ts`：`separateAxes` 为真且三轴有 live 轨时，改挂 `Q.SizeOverLife(Q.Vector3Function(三轴 TrackCurveGen))`；
+  其余层仍走标量路径，行为不变。
+- Unity 侧 `BatchRenderVFX.cs`（不在本仓库）：`[RTP]` 行新增 `s3=`（`GetCurrentSize3D`），否则 size3D 系统的标量 `size` 只是 X 轴，判不出竖直羽长。
+
+**为什么改（真值）**
+`[RTP] t=0.4 Aura_Vertical p0 s3=0.598,1.076,1 / p1 s3=0.757,0.993,1`；`t=1.2` 五粒 y = 1.138/1.05/1.043/1.202/0.952。
+Unity 逐轴独立 + 逐轴 SizeOL（X 1→0.812、Y 0.596→0.852→1、Z 1）。我方此前用 X 曲线同乘三轴：
+Y 拿 0.96（应 0.88）、Z 拿 0.975（应 1.0），且 Y 的「短→长」被换成「长→短」。
+
+**验收（同机位）**
+- idx5 solo bbox 高 0.350→**0.290**（Unity 0.232）；合成 t=0.4 cover 0.1770→**0.1409**（Unity **0.1401**，−0.6%）。
+- 代价：合成 t=0.4 meanLum 0.0389→0.0338（Unity 0.0383）、maskMean 0.1232→0.1142（Unity 0.1462）。
+  面积对齐了，亮度/白热度还差 ⇒ 残余能量不在几何侧。
+- 库级 A/B（stash 前后，`1_common_white` / `1_lightning_nova` 合成 t=0.4/1.5）：meanLum −2.5%~+0.6%、cover ≤1%，无系统性劣化。
+  注意影响面：全库 `sizeOLAxes.separateAxes=true` 共 **2015 层**（1861 层 X≠Y）。
+
+**门禁**：`npx vue-tsc --noEmit` 通过 / `node tools/qa-trace.mjs` diffs 0（1905 行，一致 1779 派生 104 无出处 22）/ `npx vite build` 通过（1,522.93 kB）。
+
+**未闭合（按证据，不臆断）**
+1. 合成 maskMean 低 22%（t=0.4 0.1142 vs 0.1462；t=2.4 0.1330 vs 0.2105）＋ meanLum 低 12%/24%：cover 已对齐，
+   说明我方「铺得一样大但更暗」。首要嫌疑是缺口 46：`c_MainTextureChannel` / `c_MainAlphaChannel`
+   0.5 权重到底是「选通道」还是「乘权重」；其次是 ramp 的 S（贴图饱和度）分布与 `White/Mid/Last` 端点。
+2. idx5 solo maskMean 仍高 18%（0.1330 vs 0.1130）、bbox 宽 0.155 vs 0.107：宽度差属贴图 alpha 覆盖宽度，
+   不是 quad 宽度（quad 1.21~1.55 vs Unity 1.434）。
+3. idx7 maskMean 高 34%（0.2313 vs 0.1730）未收敛，待查 `_DetailMultiplyChannel=[0,0,0,0]` 下 HLSL L926-936 的 Branch。
+
+**抓帧工具现状（重要）**：`tools/qa-layer-shot.mjs` 在本机当前布局下 `画布 {w:0,h:0}`、`toDataURL` 返回 `data:,`。
+本轮用 `.qa-p28\_shot.mjs` 代替：覆盖 canvas/父节点 clientWidth+Height → `e.resize()`（composer/bloom/depthTarget 一起改）
+→ 同栈 `renderFrame(t)` + `toDataURL`。后续抓帧直接用它（`node .qa-p28/_shot.mjs <url> <presetId> <idx|-1> "<t1,t2>" <outDir>`）。
+
+**HEAD**：`a144b7a`(r118) → 本轮提交（r119，代码 2 文件 + 台账 2 文件）。

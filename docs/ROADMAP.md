@@ -3503,3 +3503,67 @@ Unity 的 idx8 只有 1 个粒子，`size=start=2.2`、`pos=(0,0,0)`、无速度
 **下一步**：idx8 的能量密度 +2.2%、半径略内收，说明我方主贴图采样比 Unity「稍软稍亮」——
 下轮查 `Tx_Noise_29` 的 mip/各向异性过滤与 `_USEUVOFFSET` 下 `5,3` 平铺 + `of=[0,1.3]` 的 wrap 方式（Unity `GetTransformedUV` 后再由 sampler 重复，我方 `fract` 折回），
 以及 `_DistortionIntensity=0.2` 的 `Noise_TilingSoftWebbing` 扰动幅度。合成层的 cover 差主要在 idx5（竖直羽 1.5× 高，属 `sizeY` TwoConstants 逐粒抽样，r115 已定「不动 size 乘数」）。
+
+### 8.r119 —— `sizeOLAxes.separateAxes` 逐轴曲线（idx5/6 竖直羽高的真因）+ `[RTP]` 补 `s3`
+
+**真值（先补仪器再判）**：`-vfxPartDump 1` 原来只打 `GetCurrentSize`（size3D 系统的标量值其实只是 X 轴），
+判不出竖直羽长度。本轮在 `BatchRenderVFX.cs:1688` 后再打一行 `s3=`（`Particle.GetCurrentSize3D`），
+`-vfxSoloIndex 5 -vfxTimes 0.4,1.2` 得到：
+
+```
+[RTP] t=0.4 sys=Aura_Vertical mode=Stretch n=2 | p0 ... size=0.598 s3=0.598,1.076,1 | p1 ... size=0.757 s3=0.757,0.993,1
+[RTP] t=1.2 sys=Aura_Vertical mode=Stretch n=5 | y: 1.138 1.05 1.043 1.202 0.952   (x: 0.567 0.717 0.739 0.538 0.644)
+```
+
+即 Unity 的 idx5 是 **size3D 逐轴独立**：X 走 `sizeX` TwoConstants [0.5,0.8]、Y 走 `sizeY` [1,1.6]、Z 恒 1，
+再各自乘 **自己的 SizeOL 轴曲线**（`sizeOLAxes.x` 1→0.812、`y` 0.596→0.852→1、`z` 恒 1）。
+
+**我方错在哪**：`unityDocFromApi` 只把标量 `sizeOL.keys`（= X 曲线）带进文档，`quarksBridge` 又用这一个
+标量曲线同时乘三轴 ⇒ Y 拿到 0.96 而不是 0.88、Z 拿到 0.975 而不是 1.0，且 Y 的「短→长」形状被换成「长→短」。
+运行期实例缓冲实测（`size` 属性 ÷2.4 = Unity 单位）：
+
+| | p0 (x,y,z) | p1 (x,y,z) | 竖直羽长（max y×2.4） |
+|---|---|---|---|
+| r117（标量曲线） | 0.515, **1.232**, 0.975 | 0.686, **1.557**, 0.975 | 3.737 |
+| 本轮（逐轴曲线） | 0.502, **1.359**, 1.000 | 0.648, **1.157**, 1.000 | 3.263 |
+| Unity 真值 | 0.598, 1.076, 1 | 0.757, 0.993, 1 | 2.586~2.885 |
+
+**改法**（两处，都是 Unity 语义而非系数）：
+1. `unityDocFromApi.ts:889` 起：`s.sizeOLAxes` 存在时把 `separateAxes` 带进 `base.sizeOL`。
+2. `quarksBridge.ts:1429` 起：`separateAxes && (sizeOLAxes.x|y|z 任一 live 轨)` 时改挂
+   `Q.SizeOverLife(new Q.Vector3Function(TrackCurveGen(x), TrackCurveGen(y), TrackCurveGen(z)))` —— vendor 的
+   `SizeOverLife` 本就有 Vector3 分支（`size.genValue(...).multiply(startSize)`），与「startSize3D 逐轴 ×
+   SizeOL 逐轴」同构；`TrackCurveGen` 保证每粒子随机槽在 spawn 抽一次（与标量路径同一套 `rnd()`）。
+   不满足 `separateAxes` 的层仍走原标量路径，`rock_pulsing_wall` idx19 这类「sep=false 但 x/y 曲线不同」的层不受影响。
+
+**验收（arpg_arcane_aura，同机位 0,4,12 / target 0,1.5,0 / fov46 / 1024）**
+
+| 指标 | Unity | r117 | r119 |
+|---|---|---|---|
+| idx5 solo bbox | 0.107×**0.232** | 0.154×**0.350** | 0.155×**0.290** |
+| idx5 solo maskMean | 0.1130 | 0.1336 | 0.1330 |
+| 合成 t=0.4 cover | **0.1401** | 0.1770 (+26%) | **0.1409** (−0.6%) |
+| 合成 t=0.4 meanLum | 0.0383 | 0.0389 | 0.0338 (−12%) |
+| 合成 t=0.4 maskMean | 0.1462 | 0.1232 | 0.1142 (−22%) |
+| 合成 t=2.4 meanLum | 0.0512 | 0.0523 | 0.0388 (−24%) |
+
+**库级影响面（必须记住）**：全库 `sizeOLAxes.separateAxes=true` 的层 **2015 个**，其中 **1861 个 X 曲线≠Y 曲线**，
+所以这不是 arpg 专属改动。已抽两个回归 preset 做 stash 前后 A/B（`1_common_white`、`1_lightning_nova` 合成，t=0.4/1.5）：
+meanLum 偏差 −2.5%~+0.6%、cover 偏差 ≤1%，无一侧系统性变差。
+
+**顺带修的工具坑**：`tools/qa-layer-shot.mjs` 在本机当前布局下 `画布 {w:0,h:0}`（容器 clientWidth 覆盖未生效，
+canvas 0×0 ⇒ `toDataURL` 返回 `data:,`）。本轮改用 `.qa-p28\_shot.mjs`：先 `Object.defineProperty` 覆盖 canvas 与
+父节点的 clientWidth/Height 再调 `e.resize()`（连带 composer/bloom/depthTarget 一起改），同栈 `renderFrame` + `toDataURL`。
+
+**结论边界**：本轮只闭合「竖直羽长度」这条几何语义；合成层仍有三处未对齐——cover 已对齐但 maskMean 低 22%、
+Unity 的白热等离子核与大面积白色地面辉光我方仍偏蓝偏暗，指向缺口 46（`c_MainTextureChannel`/`c_MainAlphaChannel`
+的通道选择语义）与 ramp 的 S 分布，不在几何侧。
+
+**补记：缺口 46 的通道语义已由源码定案（无需再猜）**
+- `SG_ChannelPicker`（`docs/uberfxsg.hlsl:536-561`）＝ texel 与 `_MainTextureChannel` **逐分量相乘**后 Combine 回 RGBA，
+  **不求和不点乘**；`SG_ChannelPickerClamped`（L482-503）才是 `saturate(sum(texel*mask))` 并广播到 `.xxxx`，
+  但 ramp 链用的是**非 Clamped 版**（L863-870），所以 ramp 的输入 `S` 是**逐通道**的 `Saturation(mul, 1-_Desaturate)`（L568-572 也是逐通道）。
+  ⇒ 我方 `chRGB = texelColor.rgb * uChannel.rgb` + 逐通道 `rampS` **本来就是对的**，缺口 46 里「0.5 权重是选通道还是乘权重」这半条可以关掉。
+- Alpha 链用 `SG_ChannelPickerAdd`（L702 起）＝ `saturate(dot(texel.rgba, mask))` 标量广播，我方 `saturate(dot(texelColor.rgba, uAlphaCh))` 一致。
+- 所以 rpw19/holy4「一装 UberFX 就变暗」不能归给通道语义；idx7 peak 1.00 vs Unity 0.583 的差在 **UV 变换后采到的 texel 亮度/S**
+  （`st=[1,1.5] / of=[0,-0.25]` 的 `GetTransformedUV` + sampler wrap 与我方 `uUvScale/uUvOffset + fract` 的差异），下轮查这里。

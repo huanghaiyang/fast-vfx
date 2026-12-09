@@ -887,6 +887,13 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
       keys: s.sizeOL.keys.map((k: any[]) => k.map(Number))
     }
   }
+  // r119：`sizeOLAxes.separateAxes` 必须带进文档 —— 为 true 时 Unity 只按 X/Y/Z 三条独立曲线
+  // 缩放对应轴（标量 sizeOL.keys 被忽略）。arpg_arcane_aura idx5/6 命中该分支：
+  // 真值 s3=0.598,1.076,1（t=0.4），Y 曲线 0.596→1 与 X 曲线 1→0.812 形状完全不同，
+  // 若继续拿标量曲线三轴同乘，竖直羽长会把 0.88 的 Y 系数换成 0.96 的标量系数。
+  if (s.sizeOLAxes && typeof s.sizeOLAxes === 'object') {
+    base.sizeOL = { ...(base.sizeOL || {}), separateAxes: !!s.sizeOLAxes.separateAxes }
+  }
   if (s.rotOL) {
     base.overLife = {
       ...(base.overLife || {}),
