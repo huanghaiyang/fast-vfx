@@ -1390,3 +1390,29 @@ holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`q
 - 统计：`py tools\qa-perframe.py <dir>`；Unity 真值：`.qa-p28\r116-aura-all`、`.qa-p28\r117-solo7`、`.qa-p28\r117-solo2`、`.qa-p28\r114-aaura-solo\idx08_Radial_Noise`。
 - 改 vendor/GLSL 后必跑：`npx vue-tsc --noEmit`、`node tools/qa-trace.mjs`、`npx vite build`。
 - 老坑：GLSL 模板串注释里**不许出现反引号**（本轮踩了两次，报 TS1005 且截断模板）。
+
+## 【r118 当前指针】
+
+**本轮结论（重要更正）**：r117 记下的「Mesh 层几何放大 1.24×」是**错的**，已用 Unity 逐粒子真值推翻。
+
+- 真值来源：`Tuanjie.exe -executeMethod VFXBatchRenderer.RenderAll -vfxOnly ARPG_Arcane_Aura
+  -vfxSoloIndex 8 -vfxPartDump 1 -vfxTimes 0.4 ...`，输出打在 log 的 `[RTP]` 行：
+  `[RTP] t=0.4 sys=Radial_Noise mode=Mesh n=1 | p0 age=0.38/3 size=2.2 start=2.2 vel=0,0,0 pos=0,0,0`
+- 我方世界尺寸 = 归一化 span 1 × meshBoundsMaxAxis 2 × size 2.2 = 4.4；Unity = 原生 span 2 × size 2.2 = 4.4，**逐项相等**。
+- 之前看到的 bboxW `0.315 vs 0.254` 是**阈值型指标的假象**：bbox/cover 对边缘微光敏感，会随边缘软硬漂 ±30%。
+- 换用累积半径后（`.qa-p28\_radprof8.py`，40 环能量剖面）：质心 (510.7,518.9) vs (511.0,516.0)、
+  **r90 完全相同 0.7875**、r50 我方 0.5375 vs 0.5625、能量密度 19.0 vs 18.6（+2.2%）。形状/尺度/亮度全部对上。
+
+**判据纪律（新增，务必遵守）**
+1. 判断尺度只能用累积半径（r50/r90）或 Unity `[RTP]` 的 `size/start`，**不要再用 bboxW/bboxH 比尺度**。
+2. Unity 逐粒子真值入口是 `-vfxPartDump 1`（log 里 `[RTP]` 行）；`-vfxMatTex 1` 对 idx8 只吐 66×25px debug 块，不可用。
+3. `?dbgConst=1` 的全 quad 足迹含双面/透视，不能直接和可见环 bbox 比。
+
+**未闭合**
+- idx8 我方比 Unity 稍软稍亮（能量密度 +2.2%、r50 内收 4.7%）：查 `Tx_Noise_29` 的 mip/各向异性 +
+  `_USEUVOFFSET` 下 `st=[5,3] / of=[0,1.3]` 的 wrap 方式（Unity `GetTransformedUV` 交给 sampler 重复，我方 `fract` 折回），
+  以及 `_DistortionIntensity=0.2`。
+- 合成 cover 偏大 26% 的主因是 idx5 竖直羽高 1.5×（`sizeY` TwoConstants 逐粒抽样，r115 明令不动 size 乘数）与边缘软硬，不是尺度。
+- idx7 maskMean 仍高 34%（0.2313 vs 0.1730），mp 真值化后未收敛，待查 `_DetailMultiplyChannel=[0,0,0,0]` 下 HLSL L926-936 的 Branch 落到 `float3(1,1,1)` 再乘 Saturation 的语义。
+
+**HEAD**：`94b3bf7`(r117)。本轮只改文档，未改代码；门禁沿用 r117 结果（vue-tsc 通过 / qa-trace diffs 0 / vite build 1522.64 kB）。

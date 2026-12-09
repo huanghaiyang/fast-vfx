@@ -3466,3 +3466,40 @@ r116 结案时指向「色带在寿命轴上插值位置错」，本轮先证伪
 
 **门禁**：`npx vue-tsc --noEmit` 通过；`node tools/qa-trace.mjs` → 一致 1779 / 派生 104 / 无出处 22 / diffs 0；
 `npx vite build` → 1522.64 kB。
+
+### 8.r118 —— 用 `-vfxPartDump` 硬真值推翻「Mesh 层几何放大 1.24×」的假设
+
+r117 结尾把 idx7/idx8 的残余记成「Mesh 几何尺度 1.24×」，本轮用 Unity 逐粒子真值把这条否掉。
+
+**硬真值（`.qa-p28\logs\rut-118-part8.log`，`-vfxSoloIndex 8 -vfxPartDump 1 -vfxTimes 0.4`）**
+
+```
+[RTP] t=0.4 sys=Radial_Noise mode=Mesh n=1 | p0 age=0.38/3 size=2.2 start=2.2 vel=0,0,0 pos=0,0,0
+```
+
+Unity 的 idx8 只有 1 个粒子，`size=start=2.2`、`pos=(0,0,0)`、无速度。我方同层用 `doc.size=2.2` 广播到三轴
+（`size3D=false` ⇒ `sizeYGen/sizeZGen` 回落到 `sizeXGen`，`quarksBridge.ts:1386-1387`），
+世界尺寸 = 归一化网格 span 1 × `meshBoundsMaxAxis`(=[2,2,0] 的 2) × size 2.2 = 4.4，与 Unity「原生 span 2 × 2.2 = 4.4」逐项相等。
+⇒ **几何链是对的，1.24× 不存在**。
+
+**那 bbox 为什么大 1.24×？** 该指标是「任一像素亮度超过极小阈值即计入」的包围盒，对边缘微光极其敏感，不能当尺度量。
+改用**径向能量剖面**（`.qa-p28\_radprof8.py`：以能量质心为中心，按 40 个半径环统计能量，找 50%/90% 累积半径）：
+
+| 指标 | 我方 r117 | Unity | 结论 |
+|---|---|---|---|
+| 质心 | (510.7, 518.9) | (511.0, 516.0) | 对齐 |
+| r50 | 0.5375 | 0.5625 | 我方能量更靠内 4.7% |
+| r90 | 0.7875 | 0.7875 | **完全相同** |
+| 平均能量密度 | 19.0 | 18.6 | +2.2% |
+| 逐环能量 | 与 Unity 逐环几乎重合（差异只在 5~12 环，`+6%/-10%`） | — | 形状一致 |
+
+⇒ idx8 的形状、尺度、亮度全都对上了；bboxW `0.315 vs 0.254`、cover `0.0093 vs 0.0057` 的差是**边缘厚度**差，
+不是几何差。r117 里「Mesh 层 1.24×」这条结论**作废**（已在本节更正，别再据此改 `meshBoundsMaxAxis`）。
+
+**顺带清理的两条错误判据（写进 HANDOFF）**
+- `bbox` / `cover` 是阈值型指标，会随边缘软硬漂移 ±30%；判断尺度必须用累积半径（r50/r90）或 Unity 的 `[RTP]` 逐粒子 `size/start`。
+- `-vfxMatTex 1` 对 idx8 不可用（只吐 66×25px debug 块）；`-vfxPartDump 1` 才是逐粒子真值入口，输出打在 log 里的 `[RTP]` 行。
+
+**下一步**：idx8 的能量密度 +2.2%、半径略内收，说明我方主贴图采样比 Unity「稍软稍亮」——
+下轮查 `Tx_Noise_29` 的 mip/各向异性过滤与 `_USEUVOFFSET` 下 `5,3` 平铺 + `of=[0,1.3]` 的 wrap 方式（Unity `GetTransformedUV` 后再由 sampler 重复，我方 `fract` 折回），
+以及 `_DistortionIntensity=0.2` 的 `Noise_TilingSoftWebbing` 扰动幅度。合成层的 cover 差主要在 idx5（竖直羽 1.5× 高，属 `sizeY` TwoConstants 逐粒抽样，r115 已定「不动 size 乘数」）。
