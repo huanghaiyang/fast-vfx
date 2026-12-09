@@ -3355,3 +3355,53 @@ idx5 的 `sizeY` 是 `TwoConstants [1,1.6]`，Unity 逐粒随机 ⇒ 同一时�
 **残余**：合成 `maskMean 0.1211/0.1280/0.1682/0.1411` vs Unity `0.1464/0.1930/0.2106/0.1967`（整体仍偏暗 ~20%）。
 已核对 **颜色不是原因**：`[RTQ] col` 与我们的粒子色逐点对齐（t=0.4 两侧 `(255,244,181)` / `[1,0.957,0.710]`，
 t=1.2 `(255,240,157)` / `[1,0.941,0.616]`），`colorOL` 的 t=age/life 口径正确；差的量在 alpha/贴图填充率链，下一步单独查。
+
+### 8.r116 —— Stretch 层接 UberFXSG 色带（`_USERAMP` 门控）+ `UBERFX` define 归位
+
+**背景**：r115 收尾时合成 cover 已与 Unity 差 ≤4%，残余是「整体偏暗 ~20%」且我方合成里没有 Unity 那颗白热/品红核心。
+本轮把残余定位到材质链：`arpg_arcane_aura` 的材质不在系统级 `material`（为 null），而在 `systems[N].mats[0]`，
+idx5 = `ARPG_Arcane_Trail_02_M`、shader `Piloto Studio/UberFXSG`、kw 含 `_USERAMP`、
+`c_WhiteColor [5.207547,0.56497,5.170516]`、`c_MidColor [2.996078,0,1.57831]`；
+而 `SpriteBatch.ts` 的 `RenderMode.StretchedBillBoard` 分支**从不调用 `applyUberfx`**（缺口 46，r57 试过又退回）。
+
+**改动**：`SpriteBatch.ts` Stretch 分支按 `userData.uberfx?.rampOn === true` 装配 `applyUberfx(defines, uniforms, uf)`；
+`rampOn` 由 `unityDocFromApi.ts` 用 `/_USERAMP/` 判 kw 得到，是「这层的三色带在 Unity 侧真生效」。
+
+**为什么只按 `_USERAMP` 门控（本轮实测，不是折中）**：同机位同参数（cam `0,4,12` / target `0,1.5,0` / fov 46 / t=0.3）A/B：
+
+| 层 | 不装配 | 无条件装配 | 现在（ramp 门控） |
+|---|---|---|---|
+| aura idx5 | cover 0.0109 / peak **0.537** / 深蓝 | 0.0363 / peak 1.0 / **品红** | 0.0363 / peak 1.0 / 品红 |
+| rpw idx19 | 0.4549 / 橙火 | **0.3123** / **黄绿** | 0.4549（逐位回到基线） |
+| rpw idx21 | 0.0458 | **0.0210**（−54%） | 0.0458 |
+| holy idx4 | 0.0216 | **0.0100**（−54%） | 0.0216 |
+| holy idx5 | 0.0203 | 0.0165 | 0.0203 |
+
+无条件装配会把非 ramp 层压暗兼变色的原因：`c_MainTextureChannel` / `c_MainAlphaChannel` 在我方被当成**权重整体相乘**
+（rpw19 `channel=[0.5,0.5,0.5]`、`mainAlpha=[1,0,0,0]`），而 Unity 同层真值是 1.0 ⇒ swizzle 语义未标定，缺口 46 仍开着。
+这也解释了 r57 当年观测到的「alpha 被压到 0.34×」——同一处通道语义。
+
+**顺带的语义修正**：`uberfxMaterial.ts` 的 `defines['UBERFX'] = ''` 原来无条件置位（连 `uf` 为 undefined 的材质也置），
+它把 alpha 从「贴图原样 a」切到「`c_MainAlphaChannel` 通道选择」。改为 `if (!uf) return;` 之后再置位。
+实测对 5 个对照层**零差分**（说明这些层都带 `uf`），但消除了「无材质数据也走通道掩码」的错误状态。
+
+**验收（同机位，`.qa-p28\r116-k-full` vs `.qa-p28\r116-aura-all`）**：
+
+| t | cover 我方/Unity | maskMean 我方/Unity | 结论 |
+|---|---|---|---|
+| 0.4 | 0.1436 / 0.1401 | 0.1278 / 0.1462（−12.6%） | r115 时 0.1210 |
+| 1.2 | 0.1548 / 0.1476 | 0.1360 / 0.1930 | r115 时 0.1256 |
+| 2.4 | 0.1618 / 0.1612 | 0.1717 / 0.2105（−18.4%） | r115 时 0.1657 |
+| 3.6 | 0.1500 / 0.1494 | 0.1489 / 0.1967 | r115 时 0.1339 |
+
+cover 四项仍在 ±5% 内，maskMean 相对 r115 提升 5~11%，四层回归逐位回到基线。
+
+**残余（下一轮入口）**：8×8 网格差分显示剩余亮度差**不是整体变暗**，而是集中在竖羽区域——
+顶部两格我方 **+6.6/+7.9**（更亮），中部一格 **−26.1**（Unity 更亮）。即「亮区高度/位置」差，不是强度差。
+证据：idx5 全 quad 足迹 `?dbgConst=1` 我方 0.182×0.356（t=0.4），Unity `-vfxMatTex 1` 分区帧 176×244 px（0.172×0.238）
+⇒ 宽一致、高度 1.5×，仍属 `sizeY`（TwoConstants 1~1.6）逐粒随机抽样（r115 已证 t=3.6 两侧收敛 0.341 vs 0.329），
+**不要动 size 乘数**。下一步应查 `c_WhiteColor` 三色带在**寿命轴**上的插值位置（`rampMidPos`）与竖羽内部的能量分布，
+而不是继续改 alpha。
+
+**门禁**：`npx vue-tsc --noEmit` 通过；`node tools/qa-trace.mjs` → 一致 1779 / 派生 104 / 无出处 22 / diffs 0；
+`npx vite build` → 1522.27 kB。

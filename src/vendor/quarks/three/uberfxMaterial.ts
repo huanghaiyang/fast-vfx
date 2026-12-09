@@ -66,7 +66,11 @@ const AO_ZOOM = ( () => {
 
 /** 材质级 alpha / clip / 通道掩码 / 扰动 / 抠形（不含软粒子，软粒子依赖渲染目标）。 */
 export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf: any): void {
-    defines['UBERFX'] = '';
+    // r116：`UBERFX` 不是"本引擎的默认片元路径"，而是"这层确实用的是 UberFXSG"的开关 ——
+    // 它把 alpha 从贴图原样 a 切成 c_MainAlphaChannel / c_AlphaOverrideChannel 通道选择。
+    // 之前无条件置位，导致非 UberFXSG 材质（rock_pulsing_wall idx19 `FX_Paladin_Hit_Magic_M`
+    // -31%、idx21 `FuzzAdd_Soft` -54%、holy idx4 -54%）的 alpha 被通道掩码压掉；
+    // 同机位同参数 A/B 实测（.qa-p28\r116-base-* vs \r116-with-*）。改为只有拿到材质数据才置位。
     // r44：_AlphaOverride 采样用 tile 裁切后的 vUv（= Unity IN.uv0），不用整图 vRawUv。
     // SpriteBatch / TrailBatch 共用此装配层。
     // r100 / 工具缺口 42：`?dbgConst` / `?dbgUv` 原来只在 SpriteBatch.ts 里注入，uberfx 材质
@@ -94,6 +98,7 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     uniforms['uFresnelPower'] = new Uniform(uf?.fresnelPower ?? 1);
     uniforms['uFresnelScale'] = new Uniform(uf?.fresnelScale ?? 0);
     if (!uf) return;
+    defines['UBERFX'] = '';
 
     if ((globalThis as any).__vfxDebugMat) {
         console.log(

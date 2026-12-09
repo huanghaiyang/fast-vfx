@@ -302,11 +302,19 @@ export class SpriteBatch extends BaseSpriteBatch {
             }
         } else if (this.settings.renderMode === RenderMode.StretchedBillBoard) {
             uniforms['speedFactor'] = new Uniform(1.0);
-            // Unity 的材质语义与渲染模式无关，StretchedBillBoard 本应同样装配 UberFXSG
-            // （通道掩码 / _AlphaOverride / _DetailNoise / Custom1）。当前**不装配**，因为 r57 实测
-            // 遮罩链会让 alpha 被压得偏低（rock_pulsing_wall idx19 0.52×、idx21 0.34×，Unity=1.0），
-            // 粒子露出方形 quad 边的问题虽消失但亮度不对。标定遮罩/主贴图 alpha 链后这里一次性接上，
-            // 不再保留开关（缺口 46）。
+            // r116：只对「色带真在 Unity 侧生效」的 Stretch 层装配 UberFXSG（`_USERAMP` 命中）。
+            // 依据是逐层同机位 A/B（.qa-p28\r116-base-* / r116-with-*）：
+            //   - arpg_arcane_aura idx5 kw 含 `_USERAMP`（White [5.207,0.565,5.171] / Mid [2.996,0,1.578]）
+            //     不装配 ⇒ 只有 startColor 的暖黄→深蓝，Unity 合成里的白热/品红核心完全缺失；
+            //     装配后 solo 由深蓝变品红羽、peak 0.54→1.0，与 Unity solo 观感一致。
+            //   - rock_pulsing_wall idx19（kw 无 `_USERAMP`，但 c_MainTextureChannel=[0.5,0.5,0.5]、
+            //     c_MainAlphaChannel=[1,0,0,0]）装配后 cover 0.455→0.312、颜色由橙火转黄绿；
+            //     holy_trail idx4 cover 0.0216→0.0100。这两类层的通道掩码在我方被当成「权重」整体
+            //     相乘，而 Unity 侧同层真值是 1.0 ⇒ 通道选择语义尚未标定，只按 ramp 需求装配。
+            // 缺口 46 仍开着：`_MainTextureChannel` / `_MainAlphaChannel` 的 swizzle 语义未标定前，
+            // 该分支不再无条件装配（r57 的 alpha 压 0.34× 与 r116 的 cover 压 0.54× 是同一处）。
+            const uf = (this.settings.material as any).userData?.uberfx;
+            if (uf && uf.rampOn === true) applyUberfx(defines, uniforms, uf);
             // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
             // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
             defines['ZERO_SPEED_STRETCH'] = ''

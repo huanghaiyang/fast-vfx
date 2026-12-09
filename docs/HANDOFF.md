@@ -1313,3 +1313,35 @@ holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`q
 ⓓ 下一步：合成 `maskMean` 仍低 ~20%，已排除颜色（`[RTQ] col` 与粒子色逐点对齐、colorOL 的 age/life 口径正确）
 ⇒ 查 alpha 梯度与贴图填充率（idx5 `a` 键 `[[0,0],[0.956687,0.102937],[1,0.717647],[0,1]]` 的 [alpha,t] 解析、
 `_AlphaOverride` 遮罩强度）。判据用 `-vfxMatTex 1` 分区色块帧的填充率，不再看整体亮度。
+
+## 【r116 当前指针】
+
+**提交**：见本轮 commit（Stretch 层按 `_USERAMP` 装配 UberFXSG 色带 + `UBERFX` define 归位）。
+
+**已改文件**
+- `src/vendor/quarks/three/SpriteBatch.ts`：`RenderMode.StretchedBillBoard` 分支新增
+  `const uf = this.settings.material.userData?.uberfx; if (uf && uf.rampOn === true) applyUberfx(defines, uniforms, uf);`
+  注释里带同机位 A/B 表（哪些层该装、哪些层装了会压暗）。
+- `src/vendor/quarks/three/uberfxMaterial.ts`：`defines['UBERFX']` 从函数首行移到 `if (!uf) return;` 之后。
+
+**验收数据（同机位 cam 0,4,12 / target 0,1.5,0 / fov 46）**
+- 合成 cover：`0.1436/0.1548/0.1618/0.1500` vs Unity `0.1401/0.1476/0.1612/0.1494`（±5% 内）。
+- 合成 maskMean：`0.1278/0.1360/0.1717/0.1489` vs Unity `0.1462/0.1930/0.2105/0.1967`（−13%~−18%，比 r115 好 5~11%）。
+- idx5 solo：cover `0.0109→0.0363`、maskMean `0.1264→0.1304`、peak `0.5369→1.0`、颜色深蓝→**品红羽**（Unity solo 同观感）。
+- 回归（逐位回到 r115 基线）：rpw idx19 `0.4549`、idx21 `0.0458`、holy idx4 `0.0216`、idx5 `0.0203`。
+
+**产物**：Unity 真值 `.qa-p28\r116-aura-all\`（t=0.4/2.4 合成，0.1462/0.2105）；
+我方 `.qa-p28\r116-k-full\`（合成四时刻）、`r116-k-aura5\`（idx5 solo）、`r116-s5quad\`（`?dbgConst=1` 全 quad 足迹）；
+基线对照 `.qa-p28\r116-base-*`（stash 后同机位）、`.qa-p28\r116-with-*`（无条件装配）；
+差分脚本 `.qa-p28\_diff_grid.py`（8×8 网格 ±亮度）。
+
+**下一步（按证据走，别再从 alpha 下手）**
+1. 8×8 差分的形态是「顶部 +7 / 中部 −26」，属**亮区位置差**而非强度差：查三色带沿寿命轴的插值位置
+   （`rampMidPos` / `rampMidPos1`，api 里对应 `_MidColor` 的分位）是否与 Unity 一致。
+2. idx5 全 quad 足迹 0.182×0.356 vs Unity 176×244 px（1.5× 高度差）仍是 `sizeY` 随机抽样，**size 乘数不要动**。
+3. 缺口 46 未闭合部分：`c_MainTextureChannel` / `c_MainAlphaChannel` 的 swizzle 语义（Unity 侧 0.5 权重到底是
+   「选通道」还是「乘权重」）未标定，标定后再考虑把非 ramp 层一起接上 UberFXSG。
+4. 台账续写前先 Read `docs\ROADMAP.md` 末尾（现 `### 8.r116`）与本文件。
+
+**常用**：dev 端口 5273（HMR 偶尔失效，改 vendor/GLSL 后建议重启 dev 再抓帧——本轮就踩到「量到的是旧模块」）；
+`node tools/qa-layer-shot.mjs` 单层、`node tools/qa-solo-grid.mjs` 合成；统计 `py tools\qa-perframe.py <dir>`。
