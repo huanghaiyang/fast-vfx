@@ -1345,3 +1345,48 @@ holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`q
 
 **常用**：dev 端口 5273（HMR 偶尔失效，改 vendor/GLSL 后建议重启 dev 再抓帧——本轮就踩到「量到的是旧模块」）；
 `node tools/qa-layer-shot.mjs` 单层、`node tools/qa-solo-grid.mjs` 合成；统计 `py tools\qa-perframe.py <dir>`。
+
+## 【r117 当前指针】
+
+**本轮做了什么**：把 UberFXSG 色带的两个中点真值打通到 Web 端。
+
+1. 证伪 r116 留下的假设「色带沿寿命轴插值位置错」——ramp 输入是贴图 RGB 的饱和度，与寿命无关。
+2. 找到真正的错：`_MiddlePointPos`/`_MiddlePointPos1` **不是** shadergraph 默认的 0.5/0.5，
+   `ARPG_Arcane_Trail_02_M.mat` 是 `-0.056 / 0.552`，而 `unity-api` dump 的 `m_Floats` 白名单没导出它们，
+   Web 端一直按 0.5/0.5 算 → `t0` 外插到 -0.30（Unity 只到 -0.061）→ 色带被外插成 1.3Mid-0.3Last → peak 恒 1.0。
+3. 撤回上一轮那个「Lerp 端点写反」的错误判断：HLSL L806/L807 证明 `_Property_4528=Last`、`_Property_bfa9=Mid`，
+   L896 是 Lerp(Last, Mid, t0)，我方 mix(Last, Mid, t0) 本来就对。代码里补了出处注释。
+
+**改了哪些文件**
+- `D:\unity-editor\projects\VFXRef\Assets\Editor\BatchRenderVFX.cs`：`m_Floats` 白名单 +4 项
+  （`_MiddlePointPos`、`_MiddlePointPos1`、`_Desaturate`、`_MultiplyNoiseDesaturation`）。
+  重导命令：`Tuanjie.exe -batchmode -quit -projectPath D:\unity-editor\projects\VFXRef
+  -executeMethod VFXBatchRenderer.DumpSystems -vfxOnly ARPG_Arcane_Aura
+  -vfxDump D:\sgames\fast-vfx\public\unity-presets\unity-api -logFile <绝对路径>`（约 4 分钟）。
+- `public/unity-presets/unity-api/arpg_arcane_aura.json`：重新生成，idx5/idx7 现带 `f_MiddlePointPos=-0.056`、
+  `f_MiddlePointPos1=0.552`。TS 链路（`unityDocFromApi.ts:1068-1070` → `quarksBridge.ts:1039-1041` → `uRampMidPos/1`）早已就位，未改。
+- `src/vendor/quarks/three/shaders/chunks/tile_fragment.glsl.ts`：只补注释，逻辑零改动。
+
+**验收（同机位 0,4,12 → 0,1.5,0，fov46，1024；我方 `.qa-p28\r117-full`）**
+- 合成 meanLum 与 Unity 已拉平：`0.0389/0.0383`（t=0.4，+1.6%）、`0.0523/0.0512`（t=2.4，+2.1%）。
+- 但空间分布仍偏：cover `0.1770 vs 0.1401`（+26%），maskMean `0.1232 vs 0.1462`（−15.7%）。
+- idx8（Mesh）maskMean/peak 与 Unity 逐位相同（`0.1307/0.4359` vs `0.1317/0.4359`），只是 bbox 大 1.24×。
+- idx7 maskMean 仍高 34%（`0.2313 vs 0.1730`）、idx5 高 18%（`0.1336 vs 0.1134`）。
+
+**下一轮入口（按证据优先级）**
+1. **Mesh 层几何尺度 1.24×**：idx7/idx8 的 maskMean 与 peak 都对、只有足迹偏大 ⇒ 纯尺度问题。
+   链路 `unityMeshes`（归一化到 max-span=1）→ `transformedMesh(raw, meshBoundsMaxAxis(), lengthScale, pivot3, nativeAxisBounds)`。
+   idx8 `meshBounds.size=[2,2,0]`（原生 span 200 ⇒ FBX 导入 0.01 后正好 2，说明 api 已是运行时口径）；idx7 `[2.358,2.369,0.053]`。
+   1.24 既不是 2× 也不是 0.5×，需要新的 Unity 侧硬证据，优先 `-vfxQuadDump`/`-vfxPartDump`，
+   **不要再靠 `-vfxMatTex`（idx8 只吐一个 66×25px debug 块）**。
+2. idx7/idx5 残余亮度（+34%/+18%）：mp 真值化后仍偏高，下一步查 `_DetailMultiplyChannel`（`[0,0,0,0]` ⇒
+   HLSL L926-936 的 Branch 落到 float3(1,1,1) 再乘 Saturation）与我方 `UBERFX_DETAIL` 门控是否一致。
+3. 合成 cover 偏大 26%：主要在 idx5/idx7，等 1. 解决后重测。
+
+**常用命令**
+- 抓我方合成：`node tools/qa-solo-grid.mjs http://127.0.0.1:5273/ arpg_arcane_aura <outDir> <times.json> 1024`
+  （**不要传 soloIndex**；`qa-layer-shot` 的 -1/0 会把所有对象隐藏 → 全黑）。
+- 抓我方单层：`node tools/qa-layer-shot.mjs <url> arpg_arcane_aura <idx> <outDir> .qa-p28\t-aaura.json 1024 --cam "0,4,12" --target "0,1.5,0" --fov 46`
+- 统计：`py tools\qa-perframe.py <dir>`；Unity 真值：`.qa-p28\r116-aura-all`、`.qa-p28\r117-solo7`、`.qa-p28\r117-solo2`、`.qa-p28\r114-aaura-solo\idx08_Radial_Noise`。
+- 改 vendor/GLSL 后必跑：`npx vue-tsc --noEmit`、`node tools/qa-trace.mjs`、`npx vite build`。
+- 老坑：GLSL 模板串注释里**不许出现反引号**（本轮踩了两次，报 TS1005 且截断模板）。

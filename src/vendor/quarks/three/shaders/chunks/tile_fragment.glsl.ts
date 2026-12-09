@@ -103,6 +103,9 @@ export default /* glsl */ `
             float rampSpan = max( 1.0 - uRampMidPos, 1e-5 );
             vec3 rampT1 = clamp( rampS - uRampMidPos, 0.0, 1.0 ) / rampSpan;
             vec3 rampT0 = rampS * ( rampT1 - uRampMidPos1 ) / rampSpan;
+            // 端点顺序核对 HLSL 原文 L896：Unity_Lerp_float3(_Property_4528.xyz<LastColor>, _Property_bfa9.xyz<MidColor>, t0)
+            // → A 是 Lerp(Last, Mid, t0)，所以这里是 mix(Last, Mid, t0)，不要翻。
+            // t0 可能为负（mp1>t1 时），Unity 的 Remap 是线性重映射不夹输出，Lerp 也外插，此处同样不夹。
             vec3 rampA = mix( rLast, rMid, rampT0 );
             vec3 rampB = mix( rMid, rWhite, rampT1 );
             chRGB = mix( rampA, rampB, rampS );

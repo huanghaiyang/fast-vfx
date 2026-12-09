@@ -3405,3 +3405,64 @@ cover 四项仍在 ±5% 内，maskMean 相对 r115 提升 5~11%，四层回归�
 
 **门禁**：`npx vue-tsc --noEmit` 通过；`node tools/qa-trace.mjs` → 一致 1779 / 派生 104 / 无出处 22 / diffs 0；
 `npx vite build` → 1522.27 kB。
+
+### 8.r117 —— ramp 中点真值进 dump（`_MiddlePointPos/_MiddlePointPos1`）+ 端点顺序复核
+
+r116 结案时指向「色带在寿命轴上插值位置错」，本轮先证伪该假设：ramp 的输入是**贴图 RGB 的饱和度 S**
+（HLSL L869-870 `Unity_Saturation_float(ChannelPicker(texel), OneMinus(_Desaturate))`），与寿命无关。
+于是把三个真正决定色带权重的标量从头核一遍：
+
+1. **`_Desaturate` 默认值**：`UberFXSG.shadergraph` 的属性节点 `m_Value = 0.0`（`.qa-p28\_sg_desat2.py` 用括号回退解析取到），
+   与 `UberFXSG` 源码一致；本材质 `ARPG_Arcane_Trail_02_M.mat` 也是 `_Desaturate: 0`，我方 `uRampDesat` 取 0 正确。
+2. **`_MiddlePointPos` / `_MiddlePointPos1` 不是图默认的 0.5/0.5**：`ARPG_Arcane_Trail_02_M.mat` 里是
+   `_MiddlePointPos: -0.056`、`_MiddlePointPos1: 0.552`。`unity-api` dump 从来没导出这两个 float（导出器的
+   `m_Floats` 白名单里没有），`unityDocFromApi.ts` 只能写 null，`ramp-mid.json` 侧表也只对 42 个 ramp 材质兜底，
+   于是 Web 端一律按 0.5/0.5 算。
+   后果可算：`span = 1-mp`，`t1 = clamp(S-mp)/span`，`t0 = S*(t1-mp1)/span`。mp=mp1=0.5 时 S=0.3 得到 `t0=-0.30`，
+   真值 mp=-0.056/mp1=0.552 只得 `t0=-0.061`；而 Unity 的 Remap 是**线性重映射不夹输出**、Lerp 也不夹，
+   所以 `mix(Mid, Last, -0.30)` 会把色带外插成 `1.3Mid - 0.3Last` —— 这就是 idx7/idx5 我方 peak 恒 1.0、Unity 只到 0.58/0.93 的来源。
+3. **端点顺序**：早前误判为「`mix(Last, Mid, t0)` 写反了」，本轮按 HLSL 原文核对后**撤回**：
+   L806/L807 `_Property_4528 = _LastColor`、`_Property_bfa9 = _MidColor`，L896 是
+   `Unity_Lerp_float3(LastColor, MidColor, t0)`，我方 `mix(rLast, rMid, rampT0)` 本就正确。
+   代码里补了这条出处注释，避免下轮再翻一次。
+
+**改动**
+- `D:\unity-editor\projects\VFXRef\Assets\Editor\BatchRenderVFX.cs`（不在本仓 git）：`m_Floats` 白名单加
+  `_MiddlePointPos`、`_MiddlePointPos1`、`_Desaturate`、`_MultiplyNoiseDesaturation`，`DumpSystems -vfxOnly ARPG_Arcane_Aura` 重导。
+- `public/unity-presets/unity-api/arpg_arcane_aura.json`：idx5/idx7 的 `ARPG_Arcane_Trail_02_M` 现带
+  `f_MiddlePointPos: -0.056`、`f_MiddlePointPos1: 0.552`（下游 `unityDocFromApi` → `quarksBridge` → `uRampMidPos/1` 链路早已就位，无需改 TS）。
+- `src/vendor/quarks/three/shaders/chunks/tile_fragment.glsl.ts`：仅补注释（端点顺序出处 + t0 允许为负的说明），逻辑未改。
+
+**逐层 A/B（同机位 0,4,12 / target 0,1.5,0 / fov46 / 1024）**
+
+| 层 | 我方 r116 | 我方 r117 | Unity 真值 | 结论 |
+|---|---|---|---|---|
+| idx5 maskMean | 0.1304 | 0.1254→0.1336 | 0.1134 | 仍高 18%，但 bbox 宽已对齐 |
+| idx7 maskMean | 0.2313 | 0.1953→0.2313 | 0.1730 | 高 34%（detail 见下） |
+| idx2 maskMean | 0.0548 | 0.0548 | 0.0557 | 一致（无 ramp 层未受影响） |
+| idx8 maskMean / peak | 0.1307 / 0.4359 | 0.1307 / 0.4359 | 0.1317 / 0.4359 | **完全一致** |
+
+**合成（`.qa-p28\r117-full` vs `\r116-aura-all`）**
+
+| t | meanLum 我方/Unity | cover 我方/Unity | maskMean 我方/Unity |
+|---|---|---|---|
+| 0.4 | 0.0389 / 0.0383（+1.6%） | 0.1770 / 0.1401（+26%） | 0.1232 / 0.1462（−15.7%） |
+| 1.2 | 0.0422 / 0.0436 | 0.1888 / 0.1476 | 0.1342 / 0.1930 |
+| 2.4 | 0.0523 / 0.0512（+2.1%） | 0.1986 / 0.1612 | 0.1802 / 0.2105 |
+| 3.6 | 0.0441 / 0.0453 | 0.1806 / 0.1494 | 0.1503 / 0.1967 |
+
+**结论：整体能量（meanLum）已与 Unity 拉平（±2%）**，剩下的不是「偏暗」而是**空间分布**：
+我方 cover 大 26%、maskMean 低 16%，即同样的总能量铺到了更大的面积上。
+
+**下一步（已排除的坑先记下）**
+- Mesh 层（idx7/idx8）足迹系统性偏大约 **1.24×**（idx8 bbox 0.315×0.092 vs Unity 0.254×0.082，
+  可见环 0.269×0.080 vs 0.211×0.066），而 maskMean/peak 逐位相同 ⇒ 不是材质、是几何尺度。
+  几何链：`unityMeshes` 把网格归一化到 max-span=1 → `transformedMesh(raw, meshBoundsMaxAxis)`。
+  idx8 的 `meshBounds.size=[2,2,0]`、idx7 的是 `[2.358,2.369,0.053]`，而 `meshes/index.json` 的 idx8 bbox 原生 span 是 200
+  （FBX 导入缩放 0.01 后正好 2）⇒ 说明 api 的 meshBounds 已是 Unity 运行时口径，本应自洽，1.24 的来源待查。
+- `-vfxMatTex 1` 对 idx8 **不可用**（这次只吐出一个 66×25px 的 debug 块，不是 quad 分区帧），别再拿它当几何真值；
+  idx5 当年能出 176×244 分区帧是特例。
+- `?dbgConst=1` 我方 idx8 全 quad 0.611×0.202（含双面/透视），不能直接和可见环比。
+
+**门禁**：`npx vue-tsc --noEmit` 通过；`node tools/qa-trace.mjs` → 一致 1779 / 派生 104 / 无出处 22 / diffs 0；
+`npx vite build` → 1522.64 kB。
