@@ -1364,12 +1364,27 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   const sizeAxisPerm = Array.isArray(doc.sizeAxis) && doc.sizeAxis.length === 3 ? doc.sizeAxis : [0, 1, 2]
   const sizeYmax = Number(doc.sizeY) > 0 ? Number(doc.sizeY) : size * Math.max(0.01, aspect[1])
   const sizeZmax = Number(doc.sizeZ) > 0 ? Number(doc.sizeZ) : size
+  // r114：size3D 的 Y/Z 也有自己的曲线模式，api 逐轴导出（`sizeY.mode/min/max`）。
+  // 原来直接取 `ConstantValue(sizeYmax)` ⇒ 每粒都顶在上界。arpg_arcane_aura idx5 的
+  // sizeY 是 TwoConstants [1,1.6]，Unity `-vfxQuadDump` 量到该层 quad 长 2.586（=2.4×1.0775，
+  // 落在区间内），我方恒 1.6×2.4=3.84 → 屏幕高 0.343 vs Unity 0.232（1.48×）。
+  // 按逐轴 mode 生成：TwoConstants(3) → IntervalValue、Constant(0) → 常数。
+  const axisSizeGen = (track: any, fallback: number): any => {
+    const m = Number(track?.mode ?? -1)
+    if (m === 3) {
+      const a = Number(track.min) || 0
+      const b = Number(track.max) || 0
+      return new Q.IntervalValue(Math.min(a, b), Math.max(a, b))
+    }
+    if (m === 0) return new Q.ConstantValue(Number(track.constant ?? track.max) || fallback)
+    return new Q.ConstantValue(fallback)
+  }
   const sizeXGen: any =
     sizeMode === 3 ? new Q.IntervalValue(sizeLo, sizeHi)
     : new Q.ConstantValue(size)
   // 非 3D：三轴复用同一个生成器实例（IntervalValue 按 memory 槽抽一次，三轴读到同一随机值）。
-  const sizeYGen: any = size3D ? new Q.ConstantValue(sizeYmax) : sizeXGen
-  const sizeZGen: any = size3D ? new Q.ConstantValue(sizeZmax) : sizeXGen
+  const sizeYGen: any = size3D ? axisSizeGen((doc as any).sizeYT ?? null, sizeYmax) : sizeXGen
+  const sizeZGen: any = size3D ? axisSizeGen((doc as any).sizeZT ?? null, sizeZmax) : sizeXGen
 
   const behaviorList: any[] = []
   // r114：VelocityOverLifetime 是否真的在给粒子加速度。StretchedBillBoard 的长轴方向

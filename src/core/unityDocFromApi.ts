@@ -829,6 +829,15 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
   if (base.size3D) {
     base.sizeY = round4(mmMax(s.sizeY))
     base.sizeZ = round4(mmMax(s.sizeZ))
+    // r114：逐轴曲线模式也要带走 —— 仅存 max 会把 TwoConstants [1,1.6] 压成恒 1.6，
+    // 拉伸层的 quad 长度就会一直顶在上界（arpg_arcane_aura idx5 实测 1.48× 偏长）。
+    const axisTrack = (t: any) => (t && isFiniteNum(t.mode) ? {
+      mode: t.mode,
+      min: round4(Number(t.min) || 0),
+      max: round4(mmMax(t))
+    } : null)
+    base.sizeYT = axisTrack(s.sizeY)
+    base.sizeZT = axisTrack(s.sizeZ)
   }
 
   // ---- startRotation（弧度 → 角度）----

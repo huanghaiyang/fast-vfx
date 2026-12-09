@@ -3327,3 +3327,31 @@ r112.4 保留的诊断开关（不是兼容分支，只做单变量取证，缺�
    `0.146/0.193/0.211/0.198`（整体偏暗 ~25%），指向 ramp（`_MidColor/_WhiteColor`）与 `colorOL` 的复利口径，未动。
 3. `stretchAxisSign` 的判据是「startSpeed 全 0 且有 velocityOL」，属**有证据的窄门**（quad dump 直接确证的对象都在此列），
    但全库未普查：其余 2826 个 Stretch 层是否同语义，需抽样后用同样方法（quad dump 四角 vs 粒子投影）复核。
+
+### 8.r115 — size3D 逐轴曲线模式（arpg_arcane_aura idx5/6 的 sizeY 随机化）
+
+**真值（新加了 `-vfxPartDump 1`，逐粒子打 `[RTP] t=.. sys=.. n=.. | pN age=.. size=.. start=.. vel=.. pos=..`）**
+（`BatchRenderVFX.cs` `DumpParticles`；日志 `.qa-p28\logs\part5b.log`）：
+- `Aura_Vertical` Unity 实采 n=2/5/8/9（t=0.4/1.2/2.4/3.6），粒子 `size` 0.49~0.78、`start` 0.50~0.78 —— 与随机区间 `sizeX [0.5,0.8]` 一致；
+- 我方的 `size`（`qa-solo-grid` 粒子 dump）0.45~0.78、位置 `y=-0.022/-0.033/-0.043` 与 Unity `-0.022/-0.033/-0.043` **逐点相同**；
+- Unity 侧 `p.velocity` 全 0（velocityOL 不进 `Particle.velocity`，不能用它判拉伸方向）。
+
+**根因**：`size3D` 的 Y/Z 轴原来直接 `ConstantValue(sizeYmax)`（恒取上界），丢掉 api 逐轴曲线模式。
+idx5 的 `sizeY` 是 `TwoConstants [1,1.6]`，Unity 逐粒随机 ⇒ 同一时刻多个粒子的拉伸长度不同；
+我方全部顶 1.6 ⇒ 合成里光柱整体偏长偏硬。
+
+**修**：`unityDocFromApi` 保留 `sizeYT/sizeZT`（mode/min/max），`quarksBridge` 用 `axisSizeGen` 按 mode 生成
+（TwoConstants→`IntervalValue`、Constant→常数）。（`sizeX` 原本已走 `size.mode`，不受影响。）
+
+**验收（同机位 t=0.4/1.2/2.4/3.6）**：
+- idx5 solo：`bboxH 0.342/0.323/0.335/0.341`（随机化后逐帧不同；Unity `0.233/0.262/0.305/0.329`）——
+  早期帧的差属**随机抽样**差（Unity t=0.4 只有 2 粒、取到 sizeY≈1.08；我方 2 粒取到 ≈1.42），不是长度口径错；
+  t=3.6（9 粒）两侧收敛（0.341 vs 0.329）。
+- idx6 solo：cover `0.0283 → 0.0427`（Unity 0.0408），bbox `0.178×0.294`（Unity 0.200×0.262）。
+- 合成 cover `0.1418/0.1537/0.1618/0.1494` vs Unity `0.1401/0.1476/0.1612/0.1494`（≤4%）。
+- 回归：holy idx4/5 **逐项不变**（sizeY 是 Constant 20.34，不受影响）；rpw idx21 cover `0.0185 → 0.0206`（Unity 0.0221，更近）。
+- 门禁：`vue-tsc` 0、`qa-trace` diffs=0、`vite build` 1522.19 kB。
+
+**残余**：合成 `maskMean 0.1211/0.1280/0.1682/0.1411` vs Unity `0.1464/0.1930/0.2106/0.1967`（整体仍偏暗 ~20%）。
+已核对 **颜色不是原因**：`[RTQ] col` 与我们的粒子色逐点对齐（t=0.4 两侧 `(255,244,181)` / `[1,0.957,0.710]`，
+t=1.2 `(255,240,157)` / `[1,0.941,0.616]`），`colorOL` 的 t=age/life 口径正确；差的量在 alpha/贴图填充率链，下一步单独查。

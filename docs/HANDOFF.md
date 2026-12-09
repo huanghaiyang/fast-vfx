@@ -1296,3 +1296,20 @@ holy idx4/5、rpw idx21 无退化（rpw 反而更贴 Unity）；`vue-tsc` 0、`q
 
 ⓔ **别碰**：不要为了 cover 更接近而调 size/alpha 系数（§9.3）；不要再走「把 nativeAxisBounds 传 null」那条路
 （已实测无效，正圆根因是漏 3D 旋转）。
+
+## 【r115 当前指针】size3D 逐轴曲线 + 逐粒子真值工具
+
+ⓐ 新增 Unity 侧 `-vfxPartDump 1`（`BatchRenderVFX.cs` `DumpParticles`），逐粒子打
+`[RTP] n=.. | pN age=.. size=.. start=.. vel=.. pos=..`。判「拉伸长度是否随寿命/逐粒随机」必须有这个，
+`BakeMesh` 只给一片合并 quad，判不出。
+
+ⓑ 修：`size3D` 的 Y/Z 原来是 `ConstantValue(sizeYmax)`（恒上界），api 其实逐轴导出 mode。
+现保留 `sizeYT/sizeZT` 并走 `axisSizeGen`（TwoConstants→IntervalValue）。idx6 cover 0.0283→0.0427（Unity 0.0408），合成 cover 与 Unity 差 ≤4%。
+
+ⓒ 结论更正：idx5 的 bboxH 早期偏大（0.342 vs 0.233）**不是**长度口径错，而是随机抽样
+（Unity t=0.4 只有 2 粒、sizeY≈1.08；我方 2 粒≈1.42）；t=3.6 两侧收敛 0.341 vs 0.329。
+**不要再动** size 的乘数。
+
+ⓓ 下一步：合成 `maskMean` 仍低 ~20%，已排除颜色（`[RTQ] col` 与粒子色逐点对齐、colorOL 的 age/life 口径正确）
+⇒ 查 alpha 梯度与贴图填充率（idx5 `a` 键 `[[0,0],[0.956687,0.102937],[1,0.717647],[0,1]]` 的 [alpha,t] 解析、
+`_AlphaOverride` 遮罩强度）。判据用 `-vfxMatTex 1` 分区色块帧的填充率，不再看整体亮度。
