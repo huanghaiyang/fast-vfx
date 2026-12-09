@@ -3646,3 +3646,53 @@ define **确实含 `UBERFX_RAMP`** 且 `midPos/midPos1=0.5` 与材质一致 ⇒ 
 2. idx4 拖尾几何：`widthOverTrail`（0.26→0.65→1，×1.531885）、`sizeAffectsWidth`、`textureMode=Stretch`、
    `textureScale=[2,2]`、`minVertexDistance=0`、`trailSamples=clamp(round(trailLife*60),1,200)` 是否与 Unity 同构。
 3. idx9 bbox 偏扁（0.143×0.058 vs 0.138×0.188）、idx10 t=0.4 应为贴边细条而非圆环 —— 先归到第 1 条，若未解再单查。
+
+### 8.r121 主体贴图 ST/pan 已成公式落地，但拖尾 uv 轴序不齐 ⇒ 暂不提交（代码存 stash）
+
+**做了什么（按 Unity 语义，不是调参）**：主体采样补上
+`GetTransformedUV( TilingAndOffset( uv0 + 扰动偏移, 1, _MainTexturePanning × TimeParameters.x ) )`
+= `( uv0 + 扰动偏移 + pan·t ) × _MainTex_ST + OF`（`docs\uberfxsg.hlsl` L849-857）。
+落点：`tile_fragment.glsl.ts` 主体采样前（`#ifdef UBERFX_MAINUV`）；`uberfxMaterial.ts` 装配
+`uMainST/uMainOff/uMainPan` + `uUberfxTime`；`quarksBridge.ts` 把 `mainST/mainOff/mainPan` 透传
+（flipbook 真图集的 Tiling 由 tileTransform 承担，主体按单位处理）；`engine.ts` 的 `syncUberfxTime`
+补 `uUberfxTime` **并在实时播放循环里也调用**（此前只有 `renderFrame` 成片路径会同步，交互播放时时钟停在 0）。
+
+**验收（t=0.4 明显改善，t=2.4 与 idx4 反而变差）**
+
+| 指标 | Unity | r120 | r121(wip) |
+|---|---|---|---|
+| 合成 t=0.4 bright60 | **0.0233** | 0.0173 | **0.0233**（精确相等） |
+| 合成 t=0.4 maskMean | 0.1462 | 0.1060 | 0.1231 |
+| 合成 t=0.4 meanLum | 0.0383 | 0.0327 | 0.0351 |
+| 合成 t=2.4 maskMean | 0.2105 | 0.1447 | 0.1292 |
+| 合成 t=2.4 bright60 | 0.0384 | 0.0365 | 0.0285 |
+| idx4 solo maskMean | 0.5783 | 0.0697 | 0.0601 |
+| idx4 solo peak | 1.0 | 0.4631 | 0.2101 |
+| idx4 solo bbox | 0.199×0.195 | 0.413×0.270 | 0.481×0.303 |
+
+⇒ 公式本身是对的（t=0.4 的 bright60 已经与 Unity 逐位相等，说明「采对区域」这条生效了），
+但 **t=2.4 与 idx4 退化**。按「A/B 不许变差」纪律，本轮**不提交**，代码存
+`stash@{0}`（`r121-wip: 主体贴图 uv=(uv0+pan*t)*ST+OF`），下一步与拖尾 uv 轴序一起改完再 A/B。
+
+**同时拿到的新真值：Unity 各槽采样器 wrap（新增 `-vfxTexWrap 1`，`BatchRenderVFX.cs` 打 `[TEXW]`）**
+
+| 材质 | _MainTex | _AlphaOverride | _DetailNoise |
+|---|---|---|---|
+| mat_Glow_Alpha_NoSoft | Default-Particle/**Repeat**/Bilinear | none | none |
+| FuzzAlpha_Soft | Default-Particle/Repeat | none | Default-Particle/Repeat |
+| DemonSmoke_Trail5_Alpha_Extended_M | Trail73/Repeat | T_VFX__Primitive_triangle/Repeat | Tx_Noise_30/Repeat |
+| ARPG_Arcane_Trail_02_M | Tx_SmokeTrail_06_Clamped/Repeat | gradient_004/Repeat | FX_Noise_04_T/Repeat |
+| Paladin_Aura_Vertical_02_M | TX_Trail_01/Repeat | gradient_004/Repeat | TX_Noise_23/Repeat |
+| Explosion_Shockwave_03_Distorted_M | Tx_Noise_29/Repeat | T_Gradient_Line_V20/Repeat | Noise_TilingSoftWebbing/Repeat |
+| Mana_symbols_add_Soft | RainbowMirrorNoise/Repeat | Mana_Runes_fb/Repeat | Tx_Noise_19/Repeat |
+| Paladin_Runes_Ring_01_Distorted_M（idx10） | FX_Ring_Runes_02_T/**Clamp** | Tx_Noise_29/Repeat | FX_Horizontal_Gradient_Noise_Packed_T/Repeat |
+
+⇒ 我方 `needRepeat` 一律 `RepeatWrapping` 对 7/8 正确；**唯一例外是 idx10 的 `_MainTex`，Unity 是 Clamp**。
+（注意贴图名带 `_Clamped` 不代表导入设置是 Clamp：`Tx_SmokeTrail_06_Clamped` 实际是 Repeat。）
+
+**为什么 idx4 反而变暗 —— 指向拖尾 uv 轴序**：`Trail73.png` 实测 512×256，四象限亮度
+TL/BL/TR/BR mean = 35.8/51.2/65.4/43.4、max 225~242（四块都亮），`ST=[0.5,0.5]` 只采左下 1/4
+**不该让 peak 从 0.46 掉到 0.21**。⇒ 差异在「拖尾 uv0 的 u/v 分别沿哪条轴（宽/长）、v 从头部还是尾部起算」，
+以及 `pan=(-0.5,0)` 滚动的是哪条轴；`ST` 只是把这条差异放大了。下一轮先用 `UvProbe` 量拖尾 uv0 真值再改公式。
+
+**门禁**：`npx vue-tsc --noEmit` 通过（r121 代码在 stash 中，工作区为 r120 状态）。
