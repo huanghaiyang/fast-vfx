@@ -778,7 +778,11 @@ function alignEmitter(base: any, align: number, camQ: (() => THREE.Quaternion | 
  */
 function meshBoundsMaxAxis(r: AnyDoc['render']): number {
   const b = (r as any)?.meshBounds
-  const w = b ? (b.worldSize || b.size) : undefined
+  // r120：几何缩放必须用**本地** bounds.size，不能用 worldSize。
+  // Unity 链：世界尺寸 = mesh 本地包围盒 × 粒子 size × lossyScale；而 object.scale 已经是
+  // doc.transform.scale = api 的 lossyScale（unityDocFromApi.ts:749）。worldSize 里已经乘过一次
+  // lossyScale，再用它缩几何就是重复计数 —— idx7/idx8 实测恰好多 1.2×（lossyScale=1.2）。
+  const w = b ? (b.size || b.worldSize) : undefined
   if (!Array.isArray(w)) return 1
   const m = Math.max(...w.map((v) => Number(v) || 0))
   return m > 1e-6 ? m : 1
@@ -2277,7 +2281,8 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       // lengthScale 沿长度轴拉伸、pivot 按归一化中心偏移，均来自 Unity Renderer 字段。
       const pivot3 = Array.isArray(pivot) ? [pivot[0] ?? 0, pivot[1] ?? 0, 0] : undefined
       const b = (doc.render as any)?.meshBounds
-      const boundsSize = b ? (b.worldSize || b.size) : null
+      // r120：轴置换只看各轴比例，用本地 size（worldSize 含 lossyScale，比例相同但口径要统一）。
+      const boundsSize = b ? (b.size || b.worldSize) : null
       // Local 对齐层：网格二进制的原生薄轴才是运行时朝向真值（如 UV_Distorted_PolarCords
       // 的 bbox 是 XZ 水平面），api 的 meshBounds 把这些平面统一记成 XY（薄轴 Z）。
       // r114 复盘：idx8 之前画成正对相机的正圆，根因不是这次轴置换，而是**漏了 3D 初始旋转**

@@ -3567,3 +3567,82 @@ Unity 的白热等离子核与大面积白色地面辉光我方仍偏蓝偏暗�
 - Alpha 链用 `SG_ChannelPickerAdd`（L702 起）＝ `saturate(dot(texel.rgba, mask))` 标量广播，我方 `saturate(dot(texelColor.rgba, uAlphaCh))` 一致。
 - 所以 rpw19/holy4「一装 UberFX 就变暗」不能归给通道语义；idx7 peak 1.00 vs Unity 0.583 的差在 **UV 变换后采到的 texel 亮度/S**
   （`st=[1,1.5] / of=[0,-0.25]` 的 `GetTransformedUV` + sampler wrap 与我方 `uUvScale/uUvOffset + fract` 的差异），下轮查这里。
+
+### 8.r120 Mesh 几何口径去重（worldSize 已含 lossyScale）＋ idx4/9/10 单层真值
+
+**现象（r119 后仍在）**：idx7 / idx8 的 solo bbox 恰比 Unity 大 **20%~24%**，比值实测 1.204 / 1.24。
+
+**根因**：`unityDocFromApi.ts:746-750` 把 `doc.transform.scale` 设成 **lossyScale**，`quarksBridge.ts:2327-2358`
+再把它写进 `object.scale`（three 的节点缩放）；而 `meshBoundsMaxAxis` 取的是 `bounds.worldSize`
+＝ `bounds.size × lossyScale`。⇒ 节点缩放已经把 lossyScale 乘过一次，**网格基准尺寸又乘了一次**，
+几何被放大 1×lossyScale。idx7 的 lossyScale=1.2、idx8 同为 1.2，与实测 1.204/1.24 闭合。
+
+**改法**（三处同一口径，都是「用本地尺寸」而非打补丁）：
+1. `quarksBridge.ts:779-785` `meshBoundsMaxAxis`：`b.size || b.worldSize`（优先本地 `bounds.size`）。
+2. `particles.ts:175-181` 同函数同步（同口径，避免两套实现漂移）。
+3. `quarksBridge.ts:2280` `boundsSize`（供 `alignMeshAxis` 做轴置换）：同样取本地 `size`，否则轴置换后的
+   尺寸也会带上 lossyScale。`alignedToUnityBounds`（L834-862）本就直接读 `bounds.size` / `bounds.min`，不受影响。
+
+**验收（同机位 0,4,12 / target 0,1.5,0 / fov46 / 1024，t=0.4）**
+
+| 指标 | Unity | r119 | r120 |
+|---|---|---|---|
+| idx7 solo bbox | 0.211×0.066 | 0.254×0.084 | **0.221×0.070** (+4.7%) |
+| idx7 solo peak | 0.5829 | 1.0000 | 0.8597 |
+| idx7 solo maskMean | 0.1730 | 0.2088 | 0.2030 (+17%) |
+| idx8 solo bbox | 0.254×0.082 | 0.315×0.092 | **0.262×0.076** |
+| idx8 solo maskMean | 0.1317 | — | **0.1308**（几乎全等） |
+| 合成 t=0.4 cover | 0.1401 | 0.1409 | **0.1409** |
+| 合成 t=0.4 bbox | 0.433×0.410 | — | **0.429×0.411** |
+| 合成 t=0.4 maskMean | 0.1462 | — | 0.1060 (−27%) |
+| 合成 t=2.4 cover | 0.1612 | — | **0.1619** |
+| 合成 t=2.4 bbox | 0.479×0.437 | — | **0.471×0.439** |
+| 合成 t=2.4 maskMean | 0.2105 | — | 0.1447 (−31%) |
+
+⇒ 几何（cover / bbox）已收敛到 ±1%；残余是「铺得一样大但更暗/更稀」，能量侧问题。
+
+**库级影响面 A/B（stash 前后，`1_common_white` / `rock_pulsing_wall` 合成，t=0.4/1.5）**
+`1_common_white`：meanLum −2.4% / +0.2%，cover −2.0% / +0.1%；`rock_pulsing_wall`：meanLum −3.3% / +7.0%、
+cover −1.2% / +4.6%。两侧都有，方向不一致且量级 ≤7%，无层消失、无系统性劣化。
+
+**新真值：用 `-vfxSoloIndex 4,9,10` 一次批渲拿到 idx4/9/10 三层单层真值（t=0.4、2.4）**
+
+| 层 | 拍点 | Unity | 我方 |
+|---|---|---|---|
+| idx4 `Trails` | t=2.4 | maskMean **0.5783**、peak **1.0**、bbox **0.199×0.195**、meanLum 0.0317、bright60 0.0140 | maskMean **0.0697**、peak 0.4631、bbox 0.413×0.270、meanLum 0.0212、bright60 0 |
+| idx9 `Runes` | t=2.4 | cover 0.0032、maskMean 0.3663、bbox 0.138×**0.188**、peak 1.0 | cover 0.0008、bbox 0.143×**0.058**（偏扁） |
+| idx10 `Ring_Runes` | t=0.4 | n=1（size 1.582）、bbox 0.021×0.151（贴边细条） | 圆环 0.182×0.188 |
+
+**结论：idx4 `Trails` 就是 Unity 合成图里那条白热等离子环**，我方把它画成了「极暗的紫色游丝」——
+maskMean 差 8.3×、peak 差 2.2×、bbox 方向也反（我方过宽过高）。合成层 maskMean 低 27%~31% 主要由它贡献。
+
+**idx4 配置复核（排除误判）**：`render.mode=5`（"None"，靠 trails 出画面）、align=View、`startSpeed=0`、
+`velocityOL` 全 0 ⇒ 位移完全来自 **NoiseModule**（strength 0.2~1）；Unity `GetCurrentVelocity` 不含 noise，
+所以 `[RTP] vel=0` 是**真值而非 bug**；`t=2.4` n=14、pos 在 ±0.7 球壳、size 0.2~0.39。
+材质 `Trail73`：`st=[0.5,0.5]`、`of=[0,0]`、**`pan=[-0.5,0]`**、`_USERAMP` 且 White/Mid 极亮
+（`[3.48,3.14,0.80]` / `[9.73,6.42,3.21]`）、Last 为黑。运行时探针（`.qa-p28\_probe4.mjs`）已确认拖尾材质
+define **确实含 `UBERFX_RAMP`** 且 `midPos/midPos1=0.5` 与材质一致 ⇒ 不是「ramp 没接」。
+
+**新证据：主体贴图 UV 的 Unity 语义我方从未实现**（下轮的定案依据，本轮未改）
+- Unity `Texture.hlsl` 的 `GetTransformedUV(uv) = uv * scaleTranslate.xy + scaleTranslate.zw`，`scaleTranslate`
+  就是 `_MainTex_ST`；`docs\uberfxsg.hlsl:851-862` 主体链路是
+  `TilingAndOffset(uv0, 1, _MainTexturePanning × time)` → `GetTransformedUV` → 用贴图自身 wrap 采样（Clamp）。
+  ⇒ **主体 uv = (uv0 + pan·t) × ST + OF**。
+- 我方 `tile_fragment.glsl.ts` 主体采样（L26 `mapUv = vUv` / L62 `texture2D`）只经 atlas `tileTransform`，
+  **完全没有 `_MainTex_ST` 与 panning**；`st/of` 被 `quarksBridge.ts:1085-1113` 做成 `tex.repeat/offset`
+  挂在 `vMapUv`（`mapTransform`）路径上——而主体根本不读 `vMapUv`；`pan` 与 `uDistortTime/uDetailTime/
+  uAlphaOvTime/uDisolveTime` 这些时间 uniform 在 `uberfxMaterial.ts` 里初始化为 0 且**无任何更新点**
+  （全库 grep 实证），所以 panning 恒定不动。idx4 的 `st=[0.5,0.5]` 意味着 Unity 只采左下 1/4，
+  我方却整张采 ⇒ alpha/亮度分布必然不同。
+- 注：AlphaOverride / DetailNoise / Dissolve 三条通道我方**已**按 `(uv0+pan·t)×ST+OF` 实现，
+  只有**主体**这条缺 —— 属于同一语义的漏实现，不是风格差异。
+
+**门禁**：`npx vue-tsc --noEmit` 通过 / `node tools/qa-trace.mjs` diffs 0（1905 行，一致 1779 派生 104 无出处 22）/
+`npx vite build` 通过（1,522.93 kB，1m7s）。
+
+**未闭合**（下一轮按序）
+1. **主体 uv 加 `(uv0+pan·t)×ST+OF` + 时间 uniform 推进**（定案依据见上）→ 预期直接打 idx4 / idx7（`st=[1,1.5]`）/
+   idx9（`st=[4,4]`）；单变量 A/B 后再评估库级影响。
+2. idx4 拖尾几何：`widthOverTrail`（0.26→0.65→1，×1.531885）、`sizeAffectsWidth`、`textureMode=Stretch`、
+   `textureScale=[2,2]`、`minVertexDistance=0`、`trailSamples=clamp(round(trailLife*60),1,200)` 是否与 Unity 同构。
+3. idx9 bbox 偏扁（0.143×0.058 vs 0.138×0.188）、idx10 t=0.4 应为贴边细条而非圆环 —— 先归到第 1 条，若未解再单查。

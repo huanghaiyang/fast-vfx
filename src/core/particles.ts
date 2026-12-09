@@ -169,12 +169,14 @@ void main() {
 const UP = new THREE.Vector3(0, 1, 0)
 
 /**
- * 网格原生包围盒最大轴尺寸（世界单位）。几何已归一到 1 单位，实例缩放取最大轴 × 粒子 size；
+ * 网格原生包围盒最大轴尺寸（**本地**单位，r120）。几何已归一到 1 单位，实例缩放取最大轴 ×
+ * 粒子 size；节点的 scale 已承担 lossyScale（见 unityDocFromApi.ts:749），所以这里不能再用
+ * worldSize（它含过一次 lossyScale，会导致 1×lossyScale 的重复放大）。
  * 字段缺失时按 1 渲染，不猜 0.01 等系数。
  */
 function meshBoundsMaxAxis(r: ParticleDoc['render']): number {
   const b = (r as any)?.meshBounds
-  const w = b ? (b.worldSize || b.size) : undefined
+  const w = b ? (b.size || b.worldSize) : undefined
   if (!Array.isArray(w)) return 1
   const m = Math.max(...w.map((v) => Number(v) || 0))
   return m > 1e-6 ? m : 1

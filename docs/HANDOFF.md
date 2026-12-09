@@ -1452,3 +1452,37 @@ Y 拿 0.96（应 0.88）、Z 拿 0.975（应 1.0），且 Y 的「短→长」�
 → 同栈 `renderFrame(t)` + `toDataURL`。后续抓帧直接用它（`node .qa-p28/_shot.mjs <url> <presetId> <idx|-1> "<t1,t2>" <outDir>`）。
 
 **HEAD**：`a144b7a`(r118) → 本轮提交（r119，代码 2 文件 + 台账 2 文件）。
+
+
+## 【r120 当前指针】
+
+**本轮改了什么**：只改一处口径 —— Mesh 层的网格基准尺寸不能用 `bounds.worldSize`（`= size × lossyScale`），
+因为 `unityDocFromApi` 已把 `doc.transform.scale` 设成 lossyScale 并由 `object.scale` 承担节点缩放，再用
+worldSize 会**二次乘 lossyScale**。三处同口径改为本地 `bounds.size`：
+`quarksBridge.ts:779-785 meshBoundsMaxAxis`、`particles.ts:175-181 meshBoundsMaxAxis`、`quarksBridge.ts:2280 boundsSize`
+（后者供 `alignMeshAxis` 轴置换）。idx7/idx8 bbox 比值 1.204/1.24 与 lossyScale=1.2 闭合，是这条的直接证据。
+
+**验收**：idx7 bbox 0.254×0.084→**0.221×0.070**（Unity 0.211×0.066）；idx8 bbox 0.315×0.092→**0.262×0.076**
+（Unity 0.254×0.082）、maskMean 0.1308 vs Unity 0.1317。合成 t=0.4 cover **0.1409 vs 0.1401**、bbox
+**0.429×0.411 vs 0.433×0.410**；t=2.4 cover **0.1619 vs 0.1612**、bbox **0.471×0.439 vs 0.479×0.437**。
+⇒ 几何侧已收敛到 ±1%，**残余全是能量侧**：合成 maskMean 0.1060 vs 0.1462（−27%）、0.1447 vs 0.2105（−31%）。
+库级 A/B（`1_common_white` / `rock_pulsing_wall`）：meanLum −3.3%~+7.0%、cover −2.0%~+4.6%，双向、无层消失。
+
+**下一步唯一主线（已有定案依据，别再猜）**：**主体贴图的 `_MainTex_ST` 与 panning 我方从未实现**。
+- Unity 真值：`GetTransformedUV(uv)=uv*ST.xy+ST.zw`（core RP `Texture.hlsl`）；`uberfxsg.hlsl:851-862`
+  主体 uv = `TilingAndOffset(uv0, 1, _MainTexturePanning×time)` 再过 `GetTransformedUV` ⇒
+  **样本 uv = (uv0 + pan·t) × ST + OF**，采样器用贴图自身 wrap（Clamp）。
+- 我方缺口：`tile_fragment.glsl.ts` 主体（L26 `mapUv = vUv` / L62 `texture2D`）没做 ST/OF/pan；
+  `st/of` 被接到 `tex.repeat/offset`（走 `vMapUv`/`mapTransform`，主体不读）；`pan` 与
+  `uDistortTime/uDetailTime/uAlphaOvTime/uDisolveTime` 全库无更新点（恒 0，panning 不动）。
+  对照：AlphaOverride / DetailNoise / Dissolve 三条我方**已**按该公式实现，只有主体缺 —— 同语义漏实现。
+- 预期收益：idx4（`st 0.5/0.5  pan -0.5,0`，白热环 maskMean 差 8.3×）、idx7（`st[1,1.5] of[0,-0.25]`）、
+  idx9（`st[4,4]`）。做完先单变量 A/B（arpg 三层 solo + 两个回归 preset）再谈库级。
+
+**idx4 = 合成图里那条白热等离子环**（本轮已用 `-vfxSoloIndex 4,9,10` 拿到真值）：
+Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 maskMean 0.0697 / peak 0.4631 / bbox 0.413×0.270。
+已排除「ramp 没接」（`.qa-p28\_probe4.mjs` 证明拖尾材质 define 含 `UBERFX_RAMP`、`midPos=0.5/midPos1=0.5` 正确）、
+已排除「`[RTP] vel=0` 是 bug」（idx4 `startSpeed=0` + `velocityOL` 全 0，位移全来自 NoiseModule，Unity 的
+`GetCurrentVelocity` 本就不含 noise）。
+
+**门禁**：vue-tsc 通过 / qa-trace diffs 0 / vite build 通过。**HEAD**：`c2e3920`(r119) → 本轮 r120（代码 2 文件 + 台账 2 文件）。
