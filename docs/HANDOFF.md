@@ -1509,3 +1509,28 @@ Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 
   `ST=[0.5,0.5]` 只采 1/4 不该让 peak 掉一半，所以退化不是「采到暗区」，而是轴向/翻转错位。
 
 **HEAD**：`c2e3920`(r119) → `577288b`(r120) → `f1ab9a5`(docs r121)。
+
+
+## 【r122 当前指针】
+
+**这轮拿到的是「拖尾 uv 真值」，不是代码**：Unity 拖尾的 uv0.x 根本**不是均匀 0→1**。
+
+- 仪器升级（`BatchRenderVFX.cs`，不在本仓库）：`-vfxUvProbe 1` 现在**同时换 `trailMaterial`**
+  （之前只换 `sharedMaterials`，而拖尾材质是独立槽 ⇒ 探针图里根本没有拖尾，谁都没法判轴向）；
+  并新增 `[TRAILPROBE]`：`Trails ratio=1.00 minVertexDist=0.000 textureMode=Stretch worldSpace=False
+  alignment=View sizeAffectsWidth=True renderMode=None`。
+- 解码真值（`.qa-p28\_uvprobe_decode2.py`，R>128 为覆盖标记，A/255 = uv0.x）：覆盖 31782 px、
+  bbox x394~617/y470~679（≈0.218×0.204）、**uv0.x min 0.043 / max 1.0 / mean 0.801**、
+  按半径分箱极差 0.401、按角度分箱极差 0.525。⇒ 可见区域 u 几乎贴 1，只有起头一小段到 0.04。
+- 我方 `u = i/trailLength`（均匀铺开）与它**分布不同**，所以「翻转」只能赢一半：
+  - 只加 ST/pan（r121）：t=0.4 bright60 **0.0233 与 Unity 精确相等**，但 t=2.4/idx4 变差
+  - 再加 u 翻转（r122）：idx4 **peak 首次打到 Unity 的 1.0**、maskMean 0.0697→0.1715、t=2.4 合成回升，
+    但 t=0.4 bright60 掉到 0.0149
+- 两个变体都在 stash：`stash@{1}` = r121（仅 ST/pan）、`stash@{0}` = r122（ST/pan + u 翻转）。
+  工作区干净，HEAD 只多两个 docs 提交。
+
+**下一步唯一主线**：把拖尾 uv0.x 改成 Unity 那种**非均匀**参数化（按点龄/寿命累计，而不是点序号/点数），
+再用 `-vfxUvProbe -vfxUvCh 3` 取 uv0.y 确认宽度方向值域；两者同构后再打开 ST/pan 一起 A/B。
+`idx4` 目标值仍是 maskMean 0.5783 / peak 1.0 / bbox 0.199×0.195。
+
+**HEAD**：`577288b`(r120) → `f1ab9a5`+`8fda4f7`(docs r121) → `c8ee53b`(docs r122)。
