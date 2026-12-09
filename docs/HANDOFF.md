@@ -1486,3 +1486,26 @@ Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 
 `GetCurrentVelocity` 本就不含 noise）。
 
 **门禁**：vue-tsc 通过 / qa-trace diffs 0 / vite build 通过。**HEAD**：`c2e3920`(r119) → 本轮 r120（代码 2 文件 + 台账 2 文件）。
+
+
+## 【r121 当前指针】
+
+本轮只做了一件事：**主体贴图 uv 的 Unity 公式落地 + A/B**，结论是「公式对、但还差拖尾 uv 轴序，故不提交」。
+
+- 代码（在 `stash@{0}`，`r121-wip: 主体贴图 uv=(uv0+pan*t)*ST+OF`）：
+  `tile_fragment.glsl.ts` 加 `UBERFX_MAINUV` 分支——
+  `mapUv = ( mapUv + uMainPan * uUberfxTime ) * uMainST + uMainOff`（`uberfxsg.hlsl` L849-857）；
+  `uberfxMaterial.ts` 装配 `uMainST/uMainOff/uMainPan/uUberfxTime`；
+  `quarksBridge.ts` 透传 `mainST/mainOff/mainPan`；`engine.ts` 的 `syncUberfxTime` 补 `uUberfxTime`
+  并在**实时播放循环**里也调用（原来只有 `renderFrame` 会同步）。
+- A/B：合成 t=0.4 **bright60 0.0173 → 0.0233，与 Unity 0.0233 精确相等**、maskMean 0.1060 → 0.1231；
+  但 t=2.4 maskMean 0.1447 → 0.1292、idx4 peak 0.4631 → 0.2101（更差）⇒ 按纪律不提交。
+- 新真值：`-vfxTexWrap 1` 打 `[TEXW]`，本预设 8 个材质里 **7 个 `_MainTex` 都是 Repeat/Bilinear**，
+  唯一例外是 idx10 的 `FX_Ring_Runes_02_T` = **Clamp**。⇒ 我方 `needRepeat` 一律 Repeat 基本正确，
+  只有 idx10 主体要 Clamp。（`Tx_SmokeTrail_06_Clamped` 名字带 Clamped 但导入是 Repeat，别按名字判。）
+- 下一步（唯一主线）：**量拖尾 uv0 真值**（`UvProbe` 通道 + `-vfxPartDump`），确认 u/v 各沿宽还是长、
+  v 从头部还是尾部起算、`pan=(-0.5,0)` 滚的是哪条轴；对齐后再把 stash 里的主体 uv 公式一起打开做 A/B。
+  `Trail73.png` 实测 512×256、四象限 mean 35.8/51.2/65.4/43.4、max 225~242 —— 四块都亮，
+  `ST=[0.5,0.5]` 只采 1/4 不该让 peak 掉一半，所以退化不是「采到暗区」，而是轴向/翻转错位。
+
+**HEAD**：`c2e3920`(r119) → `577288b`(r120) → `f1ab9a5`(docs r121)。
