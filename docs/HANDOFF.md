@@ -1600,3 +1600,16 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **回归**：`holy_trail` 三条 Trails `customData=null`，加不加本修逐位相同。
 - **下一步主线**：solo idx4 cover 仍偏大 1.4×（0.0315 vs 0.0200，maskMean 已同量级）⇒ 查亮区面积/拖尾宽度；
   合成 meanLum 仍低 10~20%（bright60 已 96% 贴合）⇒ 逐层找其余层的亮度缺口（idx5/7/9/10）。
+
+## 【r137 当前指针】（覆盖 r136 指针）
+
+- HEAD 待定（本段先落代码+文档，提交见下条）；改动文件只有 `src/components/TimelinePanel.vue`。
+- **本修**：Unity 预设载入后时间轴空白 ⇒ rows 改为按 `doc.objects` 生成（有轨道逐条真行、无轨道给一行
+  「（无关键帧）」占位 + 虚线泳道，占位行可点选、选中后即可 `addKeyframe` 并就地转成真轨道）。
+  根因是 `unityDocFromApi.ts` 的顶层 `EffectDoc.tracks = []`（粒子级曲线挂在 `ParticleDoc.tracks`），
+  `TimelinePanel` 只读顶层 tracks ⇒ 一行不出。
+- **验证口径**：`node .qa-p28\_probe_tracks3.mjs`（Unity 预设：11 行 / 11 泳道 / 点行打帧变「缩放」）、
+  `node .qa-p28\_probe_tracks4.mjs`（原生「烈焰」：4 对象 4 轨道 ⇒ 7 行，3 条占位），截图 `.qa-p28\r136-timeline.png`。
+- **未做（有意）**：Unity 的粒子级曲线没有上提到顶层时间轴（只做「对象级」占位行）；若要编辑粒子级曲线轨，需另立一段。
+- **下一步主线（承接 r136）**：solo idx4 cover 偏大 1.4×、合成 meanLum 低 10~20%（逐层 idx5/7/9/10）；
+  另：`TRAIL_POINT_LAYOUT`（WebGPU 拖尾）尚未加 `custom1`，WebGPU 下拖尾亮度可能与 WebGL 不一致。

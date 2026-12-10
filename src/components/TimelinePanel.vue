@@ -26,12 +26,12 @@
     <div class="tl-main">
       <div class="tl-labels">
         <div class="lbl-head">轨道</div>
-        <div class="lbl" v-for="r in rows" :key="r.id" :class="{ sel: r.targetId === S.selectedId }" @click="S.selectedId = r.targetId">
+        <div class="lbl" v-for="r in rows" :key="r.key" :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder }" @click="S.selectedId = r.targetId">
           <span class="nm">{{ r.objName }}</span>
-          <span class="pr">{{ r.propName }}</span>
-          <button class="del" title="删除轨道" @click.stop="removeTrack(r.id)">×</button>
+          <span class="pr">{{ r.placeholder ? '（无关键帧）' : r.propName }}</span>
+          <button v-if="!r.placeholder" class="del" title="删除轨道" @click.stop="removeTrack(r.id)">×</button>
         </div>
-        <div class="lbl empty" v-if="!rows.length">暂无关键帧轨道</div>
+        <div class="lbl empty" v-if="!rows.length">场景里还没有可打关键帧的对象</div>
       </div>
 
       <div class="tl-area" ref="area" @pointerdown="onAreaDown">
@@ -41,7 +41,7 @@
           </div>
         </div>
 
-        <div class="lane" v-for="r in rows" :key="r.id" :class="{ sel: r.targetId === S.selectedId }">
+        <div class="lane" v-for="r in rows" :key="r.key" :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder }">
           <div
             v-for="(k, i) in r.keys"
             :key="i"
@@ -80,20 +80,46 @@ const PROP: Record<TrackProperty, string> = {
 
 const rows = computed(() => {
   const order = S.doc.objects.map((o) => o.id)
-  return S.doc.tracks
-    .filter((t) => t.keys.length)
-    .slice()
-    .sort((a, b) => order.indexOf(a.targetId) - order.indexOf(b.targetId))
-    .map((t) => {
-      const obj = S.doc.objects.find((o) => o.id === t.targetId)
-      return {
+  const out: Array<{
+    key: string
+    id: string
+    targetId: string
+    objName: string
+    propName: string
+    keys: Keyframe[]
+    placeholder: boolean
+  }> = []
+  // 先按「对象」排一遍：有轨道就逐条列出，没有轨道也要给出一行占位，
+  // 否则导入的 Unity 特效（`apiRawToRuntimeDoc` 里 `tracks: []`）整块时间轴是空白，
+  // 既看不见有哪些层、也没法点中对象补关键帧。
+  for (const oid of order) {
+    const obj = S.doc.objects.find((o) => o.id === oid)
+    const tracks = S.doc.tracks.filter((t) => t.targetId === oid && t.keys.length)
+    if (!tracks.length) {
+      out.push({
+        key: oid + ':ph',
+        id: '',
+        targetId: oid,
+        objName: obj?.name || '（已删除）',
+        propName: '',
+        keys: [],
+        placeholder: true
+      })
+      continue
+    }
+    for (const t of tracks) {
+      out.push({
+        key: t.id,
         id: t.id,
         targetId: t.targetId,
         objName: obj?.name || '（已删除）',
         propName: PROP[t.property],
-        keys: t.keys
-      }
-    })
+        keys: t.keys,
+        placeholder: false
+      })
+    }
+  }
+  return out
 })
 
 const ticks = computed(() => {
@@ -233,7 +259,7 @@ function toggleLoop() {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 172px minmax(0, 1fr);
+  grid-template-columns: 216px minmax(0, 1fr);
   overflow: hidden;
 }
 .tl-labels {
@@ -269,13 +295,16 @@ function toggleLoop() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 92px;
+  max-width: 116px;
 }
 .lbl .pr {
   font-size: 10px;
   color: var(--dim-2);
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .lbl .del {
   background: transparent;
@@ -297,6 +326,14 @@ function toggleLoop() {
   font-size: 11px;
   cursor: default;
   padding-left: 12px;
+}
+/* 占位行（该对象还没有关键帧）：整行压暗，但仍然可点选对象、补关键帧 */
+.lbl.ph .nm {
+  color: #6c7590;
+}
+.lbl.ph .pr {
+  color: #3f4657;
+  font-style: italic;
 }
 .tl-area {
   position: relative;
@@ -334,6 +371,12 @@ function toggleLoop() {
 }
 .lane.sel {
   background: rgba(255, 138, 61, 0.04);
+}
+/* 占位轨道的泳道：给一条虚线基准线，提示「这里可以放关键帧」 */
+.lane.ph {
+  background-image: linear-gradient(90deg, rgba(120, 132, 160, 0.16) 0 4px, transparent 4px 8px);
+  background-size: 8px 100%;
+  opacity: 0.55;
 }
 .key {
   position: absolute;

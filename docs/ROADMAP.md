@@ -4166,3 +4166,33 @@ solo idx4：maskMean 0.4708~0.7177（Unity 0.4864~0.5598）、cover 0.0066~0.031
 
 **残留主线（下一轮）**：solo idx4 的 cover 偏大（面积约 1.4×）而 maskMean 同量级 ⇒ 亮度已对，剩「亮区面积/宽度」；
 合成整帧 meanLum 仍比 Unity 低 10~20%（bright60 已 96% 贴合），差额大概率来自其余层的亮度而非 idx4。
+
+### 8.r137 —— 修复「Unity 特效载入后时间轴轨道整块空白」
+
+**现象**：载入 Unity 预设后底部时间轴面板只剩「暂无关键帧轨道」一行，右侧轨道区全空，
+且初始没有选中对象 ⇒「+ 关键帧」按钮为 disabled，等于整块面板不可用。
+
+**根因**：`apiRawToRuntimeDoc()`（`src\core\unityDocFromApi.ts:1211`）产出的顶层 `EffectDoc` 是
+`tracks: []` —— 粒子对象级曲线写在**每个 `ParticleDoc.tracks`** 里（`convertSystem()` 的
+`base.tracks = buildTracks(s)`），而 `TimelinePanel.vue` 的 rows 只按
+`doc.tracks.filter(t => t.keys.length)` 生成行；Unity 特效没有顶层 `doc.tracks` ⇒ 一行都不渲染。
+原生预设「烈焰」是 `{duration:2.5, objects:4, tracks:4}`，所以只有 Unity 预设暴露该问题。
+
+**修法（`src\components\TimelinePanel.vue`，无开关）**
+- rows 改为按 `doc.objects` 顺序生成：对象有轨道就逐条列出，没有轨道给**一行占位**
+  （`propName` 显示「（无关键帧）」、`ph` 压暗样式、泳道用虚线底纹提示可打帧）；`v-for` key 换成 `r.key`。
+- 占位行可点选 ⇒ 选中该对象后「+ 关键帧」立即可用，打完帧该行立刻变成真实轨道（占位自动消失）。
+- 只对真实轨道显示「删轨道」按钮；空态文案改成「场景里还没有可打关键帧的对象」。
+- 样式：标签列 172px → 216px，`.lbl .pr` 加 `min-width:0 + ellipsis`，长层名不再被截断到不可读。
+
+**验证（dev 5273 + CDP）**
+- `await A.loadUnityPreset('arpg_arcane_aura')` 后：`doc = {duration:5.01, objects:11, tracks:0}`；
+  左侧列 **11 行**（ARPG_Arcane_Aura / Aura / Fuzz_Dark_Ground / Fuzz_Dark / Trails / Aura_Vertical /
+  Aura_Vertical_Back / Ground_Noise / Radial_Noise / Runes / Ring_Runes，均「（无关键帧）」）、`.lane` 11 条，
+  不再是空白。截图 `.qa-p28\r136-timeline.png`。
+- 点第一行 → `S.selectedId='pglh38c'` → `A.addKeyframe('scale')` → 该行变「缩放」、`doc.tracks=[{p:'scale',k:1}]`，
+  第二行仍是占位 ⇒ 真实轨道与占位轨道可共存。
+- 原生「烈焰」回归（同一 rows 模型）：4 对象 / 4 轨道 ⇒ **7 行**（火焰核心 4 条真轨道 + 地面暖光/火焰体/飞溅火星 3 条占位），
+  即占位行对原生预设同样生效，行为一致而不是只对 Unity 预设特判。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
