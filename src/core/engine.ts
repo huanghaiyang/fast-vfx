@@ -12,7 +12,7 @@ import { ParticleSystem } from './particles'
 import { getTexture, getWhiteTexture, forEachCachedTexture } from './textures'
 import { buildQuarksSystem, shouldRenderAsMesh, Quarks } from './quarksBridge'
 import { getMesh, onMeshReady } from './unityMeshes'
-import { switchStream } from './rng'
+import { switchStream, installSeededRandom } from './rng'
 
 // r45 缺口 27：每个模拟帧只「切换」RNG 流（switchStream），不重置。旧实现每帧调 setStream
 // 会把流复位到序列开头，让逐粒子区间值（startLife / speed / size / color / tile）退化成少数固定值。
@@ -185,6 +185,12 @@ export class FXEngine {
     this.boxHelper.visible = false
     this.scene.add(this.boxHelper)
     this.scene.add(this.pathGroup)
+
+    // 粒子随机点统一走分流 PRNG（r127）：之前没人装 seed，`rnd()` 一直回落原生
+    // Math.random，导致同一时间点连拍三帧都不可复现（seek 重放的序列每次不同），
+    // 所有像素 A/B 都在噪声里做比较。默认装固定种子，`?seed=<n>` 可换一条序列。
+    const seedParam = typeof location !== 'undefined' ? /[?&]seed=(\d+)/.exec(location.search) : null
+    installSeededRandom(seedParam ? Number(seedParam[1]) : 20261210)
 
     this.composer = new EffectComposer(this.renderer)
     this.composer.addPass(new RenderPass(this.scene, this.camera))

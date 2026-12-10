@@ -205,7 +205,7 @@ export abstract class BaseTrailBatch extends VFXBatch {
                     let u = (i / trailLength + col) * tileWidth;
                     let v0 = (vTileCount - row - 1) * tileHeight;
                     let v1 = (vTileCount - row) * tileHeight;
-                    if (texScaleU !== 1) {
+                    if (texScaleU !== 1 || texScaleV !== 1) {
                         u *= texScaleU;
                         v0 *= texScaleV;
                         v1 *= texScaleV;
