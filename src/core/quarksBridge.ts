@@ -1124,6 +1124,13 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     alphaTest: doc.mat?.clip?.on ? Math.max(0.01, Number(doc.mat.clip.cutoff) || 0.5) : 0,
     // 透传给 quarks：SpriteBatch 会把 userData.uberfx 编成 define + uniform
     userData: { uberfx: { ...uberfxOf(doc, !!opts.texelAlpha), gammaSpace: !!opts.gammaSpace, alphaMap: opts.texelAlpha ? null : uberfxTexKey(opts.alphaTexture), distortMap: uberfxTexKey(opts.distortTexture), distortIntensity: Number(doc.mat?.distort) || 0, distortMask: doc.mat?.distortChannel || null, distortPan: doc.mat?.distortPan || null,
+      // r121：主体贴图 `_MainTex` 的 ST/OF/pan。Unity 的样本 uv =
+      //   ( uv0 + 扰动偏移 + pan·t ) × _MainTex_ST + OF（uberfxsg.hlsl L849-857），
+      // 而此前 st/of 只被接到 `tex.repeat/offset`（vMapUv 路径，主体不读），等于没生效。
+      // 真图集（flipbook 5×5）的 Tiling 是导入图集留下的网格，由 tileTransform 承担，主体按单位处理。
+      mainST: fbAtlas ? [1, 1] : [uvScale[0], uvScale[1]],
+      mainOff: fbAtlas ? [0, 0] : [uvOffset[0], uvOffset[1]],
+      mainPan: pan,
       // Unity 的 RGB 细节链与扰动/侵蚀共用同一张 _DetailNoise（HLSL L821-830 的单次采样），
       // 这里只需要同一份贴图 key；ST/OF/pan 复用上面的 distort* 槽真值。
       detailMap: uberfxTexKey(opts.distortTexture),
@@ -1297,6 +1304,10 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     ;(material.userData as any).trailShape = {
       width: widthLut,
       color: colorLut,
+      // Unity TrailModule.textureScale：Stretch 模式的 uv 乘子（idx4 Trails = [2,2]）。
+      // 真值来自 UvProbe：uv0.x 在 u>1 段被 saturate 成 1（min 0.043 / mean 0.801），
+      // 说明沿长度铺的是 0..2 而不是 0..1 —— 不乘它就会与主体 ST 叠出差一半。
+      textureScale: Array.isArray(trailsCfg?.textureScale) ? trailsCfg.textureScale : [1, 1],
       // Unity TrailModule.sizeAffectsWidth（默认 true）：粒子尺寸是否叠乘在拖尾宽度上。
       // 关掉时宽度基数按 1（Unity 拖尾基准宽度），不再拿粒子尺寸当宽度。
       sizeAffectsWidth: trailsCfg.sizeAffectsWidth !== false,
@@ -1523,6 +1534,9 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
         // r68 · #6 space=Local 临时变换向量/四元数（每帧复用，避免 GC）
         _vTmp: new THREE.Vector3(),
         _qTmp: new THREE.Quaternion(),
+        // r123：轨道旋转的轴与补偿向量（每帧复用）
+        _axisTmp: new THREE.Vector3(),
+        _orbComp: new THREE.Vector3(),
         initialize(p: any) {
           // 随机区间槽必须在 spawn 时按粒子分配 memory（与 startSize/startSpeed 同一生命周期）；
           // 不能等到 update 自启动：生成器实例跨粒子共享，indexCount 会被后 spawn 的粒子覆盖，
@@ -1534,7 +1548,8 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
           // 叠加本帧模块速度，而不是在“上一帧残留速度”上累加——后者会把速度按帧数放大。
           p.__velBase = p.velocity.clone()
         },
-        update(p: any) {
+        update(p: any, delta: number) {
+          const dt = Number.isFinite(delta) ? delta : 0
           const t = Math.min(1, Math.max(0, p.age / Math.max(1e-4, p.life)))
           const sm = gSm ? gSm.genValue(p.memory, t) : 1
           // r67 · P0-2 手性：velocity X 分量 × HAND_X（与物体 position.x 镜像同口径）
@@ -1550,15 +1565,50 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
             ay += this.dir.y * r
             az += this.dir.z * r
           }
-          // 轨道速度 v = ω × r（ω 为绕局部 X/Y/Z 轴的角速度，rad/s）。
+          // 轨道速度：Unity 的 orbitalVelocity 是「绕粒子本地轴的角速度」，位置层等价于
+          // 把粒子绕该轴**精确旋转** ω·dt。旧实现把 v=ω×r 当速度每帧欧拉积分，半径按
+          // sqrt(1+(ωdt)²) 逐帧外扩（采样实测 idx4 半径 0.95→2.1，Unity 恒 0.84），
+          // 表现为拖尾螺旋逃逸成丝——不是宽度/贴图问题。
+          let orbVx = 0, orbVy = 0, orbVz = 0
+          let orbCX = 0, orbCY = 0, orbCZ = 0
+          let hasOrb = false
           if (gOx || gOy || gOz) {
             const wx = gOx ? gOx.genValue(p.memory, t) * sm : 0
             const wy = gOy ? gOy.genValue(p.memory, t) * sm : 0
             const wz = gOz ? gOz.genValue(p.memory, t) * sm : 0
-            const px = p.position.x, py = p.position.y, pz = p.position.z
-            ax += wy * pz - wz * py
-            ay += wz * px - wx * pz
-            az += wx * py - wy * px
+            const wlen = Math.sqrt(wx * wx + wy * wy + wz * wz)
+            if (wlen > 1e-6) {
+              hasOrb = true
+              // 轨道是绕**发射器局部轴**、过局部原点（orbitalOffset 默认 0）的旋转：
+              // particle.position 在 quarks 里是局部坐标（拖尾批在写顶点时才乘 emitter 矩阵），
+              // 所以这里必须用局部轴 + 局部圆心；用世界圆心会把 |emitter 位移| 当成半径。
+              const kx = wx / wlen, ky = wy / wlen, kz = wz / wlen
+              const ang = wlen * dt
+              const cs = Math.cos(ang), sn = Math.sin(ang), oc = 1 - cs
+              const rx = p.position.x, ry = p.position.y, rz = p.position.z
+              const kd = kx * rx + ky * ry + kz * rz
+              // Rodrigues 旋转：r' = r·cosθ + (k×r)·sinθ + k(k·r)(1-cosθ)
+              const cpx = ky * rz - kz * ry, cpy = kz * rx - kx * rz, cpz = kx * ry - ky * rx
+              const nx = rx * cs + cpx * sn + kx * kd * oc
+              const ny = ry * cs + cpy * sn + ky * kd * oc
+              const nz = rz * cs + cpz * sn + kz * kd * oc
+              p.position.set(nx, ny, nz)
+              // 下游（BySpeed / StretchedBillBoard 拉伸方向）仍要看到轨道线速度 ω × r'（局部）
+              this._vTmp.set(ky * nz - kz * ny, kz * nx - kx * nz, kx * ny - ky * nx)
+              // 引擎随后把**世界速度**直接加到 position 上：位置已精确旋转，先把这份减掉。
+              const k = dt * (p.speedModifier ?? 1)
+              if (velSpace === 0 && this.emitter) {
+                this.emitter.updateWorldMatrix(true, false)
+                this._qTmp.copy(this.emitter.quaternion)
+                this._vTmp.applyQuaternion(this._qTmp)
+              }
+              orbVx = this._vTmp.x
+              orbVy = this._vTmp.y
+              orbVz = this._vTmp.z
+              orbCX = -orbVx * k
+              orbCY = -orbVy * k
+              orbCZ = -orbVz * k
+            }
           }
           // r68 · #6 space=World/Local：Local 空间速度是发射器局部轴方向 → 乘发射器世界四元数转到世界轴。
           // particle.velocity 在 quarks 里是世界坐标，所以 Local 速度必须先旋转变换再叠加。
@@ -1575,7 +1625,16 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
           p.velocity.x += ax
           p.velocity.y += ay
           p.velocity.z += az
+          if (hasOrb) {
+            p.velocity.x += orbVx
+            p.velocity.y += orbVy
+            p.velocity.z += orbVz
+            p.position.x += orbCX
+            p.position.y += orbCY
+            p.position.z += orbCZ
+          }
         },
+
         frameUpdate() {},
         toJSON() { return { type: this.type, space: velSpace } },
         clone() { return velBehavior },

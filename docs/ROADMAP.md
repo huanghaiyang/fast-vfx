@@ -3740,3 +3740,53 @@ alignment=View sizeAffectsWidth=True renderMode=None`
 **下一步（唯一主线）**：让拖尾 uv0.x 与 Unity 的「非均匀分布」同构 —— 用 `-vfxUvProbe -vfxUvCh 3` 再取 uv0.y
 （确认宽度方向的值域是 0~1 还是也非均匀），并按 `[TRAILPROBE]` 的 `ratio/minVertexDistance/textureMode=Stretch`
 重算点采样密度；改完再把 ST/pan 一起打开做 A/B。
+
+### 8.r123 拖尾三点根因：textureScale / 轨道欧拉外扩 / 局部圆心
+
+**结论：`Trails` 层（idx4）此前不是「宽度/贴图/翻转」问题，而是三处语义缺口叠加。**
+
+1) **TrailModule.textureScale 未乘进 uv**（Unity Stretch 模式 uv = 归一化长度 × textureScale）：
+   真值 `Trails.textureScale = [2,2]`。探针 `-vfxUvProbe -vfxUvCh 2` 解出 `uv0.x` min 0.043 / max 1.0 / **mean 0.801**
+   —— 若沿长度铺 0..1，`saturate(1·u)` 不可能长出这种「贴 1 饱和」的分布，只有值域 0..2 才会。
+   缺这一层时我方 u 恒 0..1，再叠主体 `ST=0.5` 就正好差 2 倍采样域。
+   实现：`quarksBridge` 把 `trailsCfg.textureScale` 下传 `trailShape.textureScale`；`BaseTrailBatch` 里
+   `u = (i/L + col)·tileWidth × ts.x`、`v = 0/1 × tileHeight × ts.y`。r122 的 u 翻转假设同时撤销（方向不是根因）。
+
+2) **轨道速度用欧拉积分导致半径指数外扩**：旧实现把 `v = ω×r` 当速度逐帧积分，半径按 `sqrt(1+(ωdt)²)`
+   增长。实测 idx4 拖尾中心线 bbox 从 0.95 半径一路外扩到 2.1，Drag 表现为螺旋逃逸成丝。
+   Unity 的 orbitalVelocity 是「绕局部轴的角速度」，位置层等价于**精确旋转** ω·dt（Rodrigues）。
+   真值也坐实它不是全 0：`orbitalX mult=1`（−0.816→−0.615）、`orbitalY/Z mult=10`（9.25→4.10 / −8.17→−3.79）、
+   `speedModifier` 曲线 1→0.676 —— 台账里「orbital 全 0」的旧结论作废。
+
+3) **轨道圆心用了世界坐标**：`particle.position` 在 quarks 里是**发射器局部坐标**（拖尾批写顶点时才乘 emitter 矩阵），
+   而旧实现拿 emitter 世界位置当圆心 → 凭空引入 `|emitter 位移|` 的半径（实测多出约 1.5）。
+   改成局部轴 + 局部原点（orbitalOffset 默认 0），并把「引擎随后会 `position += velocity·dt`」这一份先减掉，
+   避免又退化成欧拉外扩。
+
+**验收（idx4 拖尾中心线包围盒，世界单位）**
+
+| 阶段 | bbox | 屏幕 bbox |
+|---|---|---|
+| 修复前 | 3.74 × 2.89 × 3.56 | 0.413 × 0.270 |
+| 欧拉 → 精确旋转 | 2.84 × 2.69 × 2.47 | 0.360 × 0.292 |
+| 再修局部圆心 | **2.06 × 1.86 × 2.01** | **0.247 × 0.248** |
+| Unity 真值 | ≈2.04 直径 | 0.199 × 0.195 |
+
+**像素 A/B（idx4 solo t=2.4）**
+
+| 指标 | 修复前 | r123 | Unity |
+|---|---|---|---|
+| peak | 0.4631 | **1.0000** | 1.0 |
+| maskMean | 0.0697 | 0.1525 | 0.5783 |
+| cover | 0.0098 | 0.0398 | 0.0200 |
+| bbox | 0.413×0.270 | 0.247×0.248 | 0.199×0.195 |
+
+合成帧：t=0.4 maskMean 0.1113 / bright60 0.0191 / meanLum 0.0334（Unity 0.1462 / 0.0233 / 0.0383）；
+t=2.4 maskMean 0.1388 / bright60 0.0344 / meanLum 0.0397（Unity 0.2105 / 0.0384 / 0.0512）。
+库级 A/B（`1_common_white` / `rock_pulsing_wall`，t=0.4/1.5）：cw −2.2%/+1.6%（meanLum）、+0.6%（cover）；
+rpw −4.0%/−6.1%（meanLum）、+0.3%/+13%（cover）——双向、无层消失。
+
+**剩余差异（下一轮主线）**：形状已闭合，但**环偏暗**：我方覆盖面积约 2× 于 Unity、环内平均亮度只有 1/4。
+`_USERAMP` 已确认接通（`uRampWhite=[3.48,3.14,0.81]`、`uRampMid=[9.73,6.42,3.21]`、midPos=0.5），
+`Trail73` alpha 全 255（不是贴图 alpha 低），所以下一步查**顶点色 alpha × 混合方程**（Unity `Blend` 状态不在
+preset 数据里，需要从 shader/材质真值取），以及拖尾点采样密度（当前每条约 25 段 → 12 rad 转一圈出现明显折线）。

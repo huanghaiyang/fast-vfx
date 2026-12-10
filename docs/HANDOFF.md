@@ -1534,3 +1534,18 @@ Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 
 `idx4` 目标值仍是 maskMean 0.5783 / peak 1.0 / bbox 0.199×0.195。
 
 **HEAD**：`577288b`(r120) → `f1ab9a5`+`8fda4f7`(docs r121) → `c8ee53b`(docs r122)。
+
+## 【r123 当前指针】
+
+- 本轮修掉拖尾三点根因（详见 ROADMAP `### 8.r123`）：**textureScale 乘进 uv**、**轨道速度由欧拉积分改精确旋转**、
+  **轨道圆心改回发射器局部原点**。一并在 `BaseTrailBatch` 保留 `trailShape.textureScale`（缺省 [1,1]）。
+- 关键真值：`Trails.textureScale=[2,2]`；`velocityOL.orbitalY/Z` 的 `curveMultiplier=10`（此前「全 0」的结论作废）；
+  `Trail73.png` alpha 全 255（排除贴图 alpha 偏暗）。
+- 实测：idx4 拖尾中心线 bbox 3.74×2.89×3.56 → **2.06×1.86×2.01**（Unity ≈2.04），peak 0.4631 → **1.0000**，
+  屏幕 bbox 0.413×0.270 → **0.247×0.248**（Unity 0.199×0.195）。
+- 仍差：idx4 maskMean 0.1525 vs 0.5783（环偏暗，覆盖面积约 2× 于 Unity）。ramp 已确认接通，
+  下一步查**顶点色 alpha × 混合方程**（Unity Blend 不在 preset 里）与拖尾点采样密度（每条约 25 段 → 折线感）。
+- 门禁：`vue-tsc` / `qa-trace`（1905 行、无 diff）/ `vite build` 全过。库级 A/B 双向（cw −2.2%/+1.6%、
+  rpw −4.0%/−6.1% meanLum，cover +0.3%/+13%），无层消失。
+
+**HEAD**：`577288b`(r120) → docs(r121/r122) → 本提交(r123)。

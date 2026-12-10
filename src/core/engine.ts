@@ -974,11 +974,16 @@ export class FXEngine {
   }
 
   /** 成片输出用：渲染指定时间点的画面（不推进时间轴状态） */
-  /** DetailNoise / 抠形噪声的 UV 平移按时间累计：seek 到指定帧时把噪声时钟对齐到该时间。 */
+  /**
+   * 噪声/主体贴图的 UV 平移按时间累计：直接把各 UberFX 材质的时间 uniform 对齐到播放时间，
+   * 等价于 Unity 的 `IN.TimeParameters.x`（`_MainTexturePanning / _DetailNoisePanning /
+   * _AlphaOverridePanning / _DisolvePanning × TimeParameters.x`）。
+   */
   private syncUberfxTime(time: number) {
     for (const b of this.quarks.batches as any[]) {
       const u = b.material?.uniforms
       if (!u) continue
+      if (u.uUberfxTime) u.uUberfxTime.value = time
       if (u.uDistortTime) u.uDistortTime.value = time
       if (u.uDisolveTime) u.uDisolveTime.value = time
       if (u.uAlphaOvTime) u.uAlphaOvTime.value = time
@@ -1122,6 +1127,9 @@ export class FXEngine {
     }
 
     this.applyTransforms(st.time)
+    // r121：播放态下也要推进 UberFX 的时间（主体/细节/遮罩/侵蚀的 panning），
+    // 之前只有 renderFrame（成片抓帧）会同步，实时播放时这些时钟停在 0。
+    this.syncUberfxTime(st.time)
     this.controls.update()
 
     // FPS

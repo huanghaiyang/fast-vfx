@@ -136,6 +136,10 @@ export abstract class BaseTrailBatch extends VFXBatch {
         const shapeCn = shapeC ? shapeC.length / 4 : 0;
         const widthFromSize = !(trailShape && trailShape.sizeAffectsWidth === false);
         const inheritColor = !(trailShape && trailShape.inheritColor === false);
+        // Unity TrailModule.textureScale（Stretch 模式下乘在 uv 上；缺省 1,1）。
+        const ts = trailShape && (trailShape as any).textureScale
+        const texScaleU = ts && Number.isFinite(ts[0]) ? ts[0] : 1
+        const texScaleV = ts && Number.isFinite(ts[1]) ? ts[1] : 1
 
         for (let s = 0; s < visibleSystems.length; s++) {
             const system = visibleSystems[s];
@@ -192,11 +196,24 @@ export abstract class BaseTrailBatch extends VFXBatch {
                     array[b0 + oWidth] = width;
                     array[b1 + oWidth] = width;
 
-                    const u = (i / trailLength + col) * tileWidth;
+                    // 沿拖尾 uv：Unity TrailModule.textureMode=Stretch 时，
+                    //   uv.x = 归一化长度 × textureScale.x（0 → 头部，1 → 尾部），
+                    //   uv.y = 横向 0/1 × textureScale.y。
+                    // 真值来自 UvProbe：idx4 `textureScale=[2,2]` 时探针 A(=uv0.x) 在 u>1 段被 saturate 成 1，
+                    // 实测 min 0.043 / mean 0.801 —— 若按 0..1 铺开不会出现这种「贴 1 饱和」的分布。
+                    // 不乘这个 scale 会与 Unity 采样域差 2×（再叠主体 ST 0.5 就正好差一半）。
+                    let u = (i / trailLength + col) * tileWidth;
+                    let v0 = (vTileCount - row - 1) * tileHeight;
+                    let v1 = (vTileCount - row) * tileHeight;
+                    if (texScaleU !== 1 || texScaleV !== 1) {
+                        u *= texScaleU;
+                        v0 *= texScaleV;
+                        v1 *= texScaleV;
+                    }
                     array[b0 + oUv] = u;
-                    array[b0 + oUv + 1] = (vTileCount - row - 1) * tileHeight;
+                    array[b0 + oUv + 1] = v0;
                     array[b1 + oUv] = u;
-                    array[b1 + oUv + 1] = (vTileCount - row) * tileHeight;
+                    array[b1 + oUv + 1] = v1;
 
                     const color = current.color;
                     // colorOverTrail：沿长度叠乘的 RGBA 倍率（无烘焙数据时恒 1）

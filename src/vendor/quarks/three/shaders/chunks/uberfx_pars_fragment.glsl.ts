@@ -7,6 +7,15 @@ uniform float uClip;
 uniform vec3 uFresnelColor;
 uniform float uFresnelPower;
 uniform float uFresnelScale;
+// Unity IN.TimeParameters.x（播放时间）：由引擎逐帧灌入，panning 靠它推进。
+uniform float uUberfxTime;
+#endif
+// 主体贴图 uv 变换（Unity GetTransformedUV）：( uv0 + 扰动偏移 + pan·t ) × _MainTex_ST + OF。
+// ST/OF 非单位或 pan 非零时才编译进来（见 uberfxMaterial.ts r121）。
+#ifdef UBERFX_MAINUV
+uniform vec2 uMainST;
+uniform vec2 uMainOff;
+uniform vec2 uMainPan;
 #endif
 #ifdef UBERFX_CHANNEL
 uniform vec4 uChannel;

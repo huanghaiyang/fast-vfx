@@ -118,6 +118,42 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
 
     if (uf.fresnelScale > 0) defines['UBERFX_FRESNEL'] = '';
     if (uf.clip > 0) defines['UBERFX_CLIP'] = '';
+
+    // 播放时间（Unity `IN.TimeParameters.x`）：panning 全靠它推进，由引擎逐帧灌入。
+    uniforms['uUberfxTime'] = new Uniform(0);
+
+    // r121：主体贴图的 uv 变换（Unity docs/uberfxsg.hlsl L849-857）。
+    //   uv = GetTransformedUV( TilingAndOffset( uv0 + 扰动偏移, 1, _MainTexturePanning × time ) )
+    //      = ( uv0 + 扰动偏移 + pan·t ) × _MainTex_ST + OF
+    // 此前我方主体采样只过 atlas 裁切：`st/of` 被接到了 `tex.repeat/offset`（落在 vMapUv/mapTransform
+    // 路径，而主体读的是 mapUv），pan 也从未推进 ⇒ 非单位 ST 的材质一律采错区域
+    // （Trail73 st=[0.5,0.5] 只该采左下 1/4、ARPG_Arcane_Trail_02_M st=[1,1.5] of=[0,-0.25]、
+    //   Runes 的 st=[4,4]）。这是与 AlphaOverride/DetailNoise/Dissolve 同一套语义的漏实现。
+    {
+        const mst = Array.isArray(uf.mainST) ? uf.mainST : [1, 1];
+        const mof = Array.isArray(uf.mainOff) ? uf.mainOff : [0, 0];
+        const mpan = Array.isArray(uf.mainPan) ? uf.mainPan : [0, 0];
+        const s0 = Number(mst[0]);
+        const s1 = Number(mst[1]);
+        const o0 = Number(mof[0]) || 0;
+        const o1 = Number(mof[1]) || 0;
+        const p0 = Number(mpan[0]) || 0;
+        const p1 = Number(mpan[1]) || 0;
+        const nonIdentity =
+            Math.abs((Number.isFinite(s0) ? s0 : 1) - 1) > 1e-6 ||
+            Math.abs((Number.isFinite(s1) ? s1 : 1) - 1) > 1e-6 ||
+            Math.abs(o0) > 1e-6 ||
+            Math.abs(o1) > 1e-6 ||
+            Math.abs(p0) > 1e-6 ||
+            Math.abs(p1) > 1e-6;
+        if (nonIdentity) {
+            defines['UBERFX_MAINUV'] = '';
+            uniforms['uMainST'] = new Uniform(new Vector2(Number.isFinite(s0) ? s0 : 1, Number.isFinite(s1) ? s1 : 1));
+            uniforms['uMainOff'] = new Uniform(new Vector2(o0, o1));
+            uniforms['uMainPan'] = new Uniform(new Vector2(p0, p1));
+        }
+    }
+
     if (!uf.channel) return;
 
     defines['UBERFX_CHANNEL'] = '';

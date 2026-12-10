@@ -42,6 +42,14 @@ export default /* glsl */ `
             // （已含 TAS 单格裁切）+ 自己的 panning，不是未裁切的原始 uv。
             mapUv = vUv + uAlphaOvPan * uAlphaOvTime;
         #endif
+        // r121：主体贴图 uv 的 ST/OF 与 panning（Unity docs/uberfxsg.hlsl L849-857）
+        //   Add   = uv0 + 扰动偏移（_USEUVOFFSET 时再加 uv1.rg）
+        //   TAS   = TilingAndOffset( Add, (1,1), _MainTexturePanning × IN.TimeParameters.x )
+        //   采样  = GetTransformedUV( TAS ) = TAS × _MainTex_ST + OF
+        // 也就是 mapUv 此刻已含 uv0+扰动偏移，这里补上 pan·t 与 ST/OF。
+        #ifdef UBERFX_MAINUV
+            mapUv = ( mapUv + uMainPan * uUberfxTime ) * uMainST + uMainOff;
+        #endif
         // r101 单变量：主贴图 uv 沿单轴做「绕中心缩放」（0 = 关闭，缺省即关闭）。
         // 依据 r100i：两侧 uv 域同为 0..1（Unity [UV0] 四角 = (0,1)/(0,0)/(1,0)/(1,1)），
         // 但沿长轴 Unity 的 alpha 占用 0.364、我方 0.537 ⇒ 差异不在 uv 域，在沿长轴的采样尺度。
