@@ -3900,3 +3900,33 @@ cover 均值 0.0213（现态）→ 0.0109（单次应用），Unity 0.0139。也
 **下一步**：查拖尾记录的历史长度/寿命 —— 我方拖尾顶点里有大量零宽尾点（`_probe_shape.mjs` 实测
 20000 顶点、顶点色 alpha mean 0.021），怀疑 `trailSamples` 截断导致 ribbon 有效长度偏短，
 从而「同一脚印里叠的层数更少、亮度更早封顶」。
+
+### 8.r129 拖尾宽度真值闭环：widthOverTrail 被平方（移除 Q.WidthOverLength）
+
+**Unity 粒子级真值**（`-executeMethod VFXBatchRenderer.DumpParticles -vfxOnly ARPG_Arcane_Aura -vfxTimes 0.2,0.6,1.4,2.4`，
+落 `.qa-p28\r129-uni-dump\arpg_arcane_aura-particles.json`）：
+
+| idx4 Trails | t=0.2 | t=0.6 | t=1.4 | t=2.4 |
+|---|---|---|---|---|
+| count / alive | 5 | 9 | 10 | 14 / 13 |
+| currentSize mean | — | — | — | **0.2396**（max 0.364） |
+| posSize (世界包围盒) | — | — | — | 1.561 × 1.761 × 1.411 |
+| currentVelocity | — | — | — | 全 0 |
+| colorMean | — | — | — | [0.3375, 0.3174, 0.8667, 0.8423] |
+
+我方同刻粒子数也是 **14**（`_probe_count.mjs`），所以「层数/命数」这条不是差异来源。
+Unity 的 ribbon 全宽 = `currentSize × widthOverTrail` ≈ 0.24 × 1.0 × 发射器缩放 1.2 ≈ **0.29** 世界单位。
+
+**根因**：`quarksBridge` 给带 Trails 的系统挂 `Q.WidthOverLength`，把 `widthOverTrail` 写进 `current.size`；
+`BaseTrailBatch` 又乘一次 LUT —— 同一个倍率**平方**。改前 width 属性 max **2.196** / 非零均值 0.971，
+是 Unity 的 3 倍多，直径 1.6 的环被填死（中心无孔）、颜色摊到 3 倍面积上（逐像素偏暗）。
+移除该行为后 width max **0.436** / uv.x max 1.472，与 Unity 的 0.29~0.44 同量级。
+
+**七帧回归**（`?seed=20261210`，`.qa-p28\r129-full\` vs `.qa-p28\r128-uni-s4\_composite\`）：cover 与 bbox 仍逐帧一致
+（0.1226/0.1409/0.1436/0.1478/0.1488/0.1492/0.1619 对 Unity 0.1219/0.1401/0.1428/0.1468/0.1480/0.1484/0.1612），
+meanLum 0.0301→0.0383（Unity 0.0314→0.0513）；solo idx4 cover 均值 0.0109（Unity 0.0139）。
+
+**残差归位**：几何（宽度、层数、包围盒、投影）已闭合，剩下的是**逐像素亮度**——
+Unity 该层粒子色 R/G 0.34/0.32、B 0.87、alpha 0.84，拖尾着色器还要乘 ramp(S) 与贴图；
+我方同刻 solo maskMean ≈0.13 而 Unity ≈0.50，说明 S 值口径（`ChannelPicker(_MainTexChannel)` 取到的灰度）
+仍偏暗，下一步就查这一项，不再动几何。

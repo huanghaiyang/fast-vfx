@@ -1415,10 +1415,13 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   } else if (modOn('colorOL') && ((doc.colorLife?.c?.length) || doc.gradient?.stops?.length)) {
     behaviorList.push(new Q.ColorOverLife(gradientOf(doc)))
   }
-  // Trails 沿轨迹宽度曲线：WidthOverLength 按轨迹长度分数写每段记录尺寸；widthOverTrail 真值轨。
-  if (trailsGate && trailWidthT) {
-    behaviorList.push(new Q.WidthOverLength(new TrackCurveGen(trailWidthT, 1)))
-  }
+  // Trails 沿轨迹宽度曲线：**不要再挂 Q.WidthOverLength**。
+  // Unity 的拖尾宽度 = particleSize × widthOverTrail，而 widthOverTrail 已经由
+  // TrailShapeLut（BaseTrailBatch 里 width = current.size × widthScale × widthMul）乘过一次；
+  // 再挂 WidthOverLength 会把同一个倍率写进 current.size，等于把 widthOverTrail 平方。
+  // 真值（Unity DumpParticles idx4 t=2.4）：粒子 currentSize 均值 0.2396 / 最大 0.364，
+  // 对应 ribbon 全宽 ≈0.29 世界单位；平方后的实现给出 width 属性均值 0.97、最大 2.16，
+  // 把直径 1.6 的环填死、颜色摊薄，正是 r128 看到的「中心无孔 + 逐像素偏暗」。
   // Size over Lifetime：优先 api 原始 sizeOL（mode/mult/keys），keys [t, v, inTan, outTan]，
   // 采样值 = v × mult；缺省回退 legacy sizeCurve LUT。模块关闭时不挂曲线，currentSize=startSize 常数。
   // r90：inTan/outTan 必须带进 CurveFn —— Unity 的曲线是三次 Hermite，丢了切线就等于把曲线
