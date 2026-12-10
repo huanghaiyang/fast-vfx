@@ -1603,7 +1603,7 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 
 ## 【r137 当前指针】（覆盖 r136 指针）
 
-- HEAD 待定（本段先落代码+文档，提交见下条）；改动文件只有 `src/components/TimelinePanel.vue`。
+- HEAD `262e773`（fix r137，含 ROADMAP 8.r137 与本文件 r137 指针）；改动文件只有 `src/components/TimelinePanel.vue`。
 - **本修**：Unity 预设载入后时间轴空白 ⇒ rows 改为按 `doc.objects` 生成（有轨道逐条真行、无轨道给一行
   「（无关键帧）」占位 + 虚线泳道，占位行可点选、选中后即可 `addKeyframe` 并就地转成真轨道）。
   根因是 `unityDocFromApi.ts` 的顶层 `EffectDoc.tracks = []`（粒子级曲线挂在 `ParticleDoc.tracks`），
