@@ -1563,3 +1563,17 @@ Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 
 - 主线仍是 idx4 环「偏暗 + 分成数条细带」：每像素能量 Unity 0.0116 / r123 0.0061 / r124 0.0027。
 - 复现：`.qa-p28\r124-s4`、`r124-full`、`r124-AB-cw`、`r124-AB-rpw`；径向剖面脚本 `.qa-p28\_radial4.py`
   （Unity 中心 ≈(514.6,534.3) vs 我方 ≈(511.7,519.9)，Unity r16–56 mean≈0.45 饱和、我方 0.13）。
+
+### 8.r125 拖尾 uv 值域真值闭环（textureScale=2 成立）
+
+`-vfxUvProbe 1 -vfxUvCh 2 -vfxUvScale 0.4`（0.4× 缩放避免 A 通道 8bit 饱和）解出 Unity idx4
+t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.000**（覆盖像素 32042）。
+值域明确是 **0..2**，r123 的 `textureScale` 乘进 uv 成立；此前「max=1.0 饱和」只是探针 A 通道截断造成的假象。
+反证：临时去掉 textureScale（uv 落回 0..1）后 t=0.3 maskMean 0.1432→0.0905、peak 0.871→0.4949 变暗，
+但 t=2.4 反而 0.1525→0.3193——说明它改的是「采样到贴图哪一段」，不是亮度杠杆，不提交，已回退。
+
+同轮运行时探针（`.qa-p28\_probe_shape.mjs`）拿到我方 idx4 拖尾实际口径：
+20000 顶点、顶点色 alpha min 0 / max 1 / mean 0.021、R max 0.48；材质 `uGammaSpace=1`、
+`uRampWhite=[3.482,3.141,0.806]`、`uRampMid=[9.734,6.422,3.211]`、`uRampLast=0`、
+`midPos=midPos1=0.5`、`desat=0`；defines 含 `UBERFX`、`UBERFX_RAMP`、`UBERFX_NO_FEATHER`，
+且场景里拖尾渲染材质的 `userData.trailShape` 为空（宽度/颜色 LUT 挂在桥接层原始材质上，几何层读取侧生效）。
