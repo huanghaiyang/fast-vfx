@@ -3963,3 +3963,37 @@ Unity 该层粒子色 R/G 0.34/0.32、B 0.87、alpha 0.84，拖尾着色器还�
 **本轮无代码改动**：试过的 ST 修正（改从 `doc.mat.mainTex.st` 取）在本机实测对 uniform/截图零差分
 （`uMainST` 仍为 1），已回退，不留无效补丁。下一步 r131：先把 (1)(2) 的装配链量清并修好，
 再回头验 S。
+
+### 8.r131 — ST 断链查清：Trail 层的 TAS=4×4 把 `_MainTex_ST` 顶掉；修 ST 反而更暗，已回退
+
+**1. `uMainST=[1,1]` 的成因查明（不再是悬案）**：不是「转换器字段丢失」，也不是「探针读错对象」。
+`unityDocFromApi` 确实把 `_MainTex_ST` 写进 `render.uvScale`，store 里 Trails 对象实测
+`render.uvScale=[0.5,0.5]`、`render.flipbook={enabled:true, cols:4, rows:4}`。桥接层
+`quarksBridge.ts:1099` 的 `fbAtlas = fb.enabled && (cols>1||rows>1)` 对 trail 层同样成立，
+于是 `uvScale` 被强制成 `[1,1]`（`mainST: fbAtlas ? [1,1] : …`）。⇒ uniform 为 1 是**设计使然**，
+根源是「把 trail 层当成 sprite 图集」这个口径。
+
+**2. 把 trail 层排除出图集，是变暗而不是变亮（已回退）**：临时改 `fbAtlas = … && !doc.trails?.enabled`
+（Trails 因此走 `_MainTex_ST=(0.5,0.5)`），同机同 t=2.4 实测
+maskMean 0.1144 → **0.1050**、cover 0.0188 → **0.0134**、peak 0.9187 → **0.6463**、bbox 0.230×0.196 → 0.212×0.172。
+全项变差 ⇒ 单改 ST 不是解，`_MainTex_ST` 之外还有 trail UV 的生成口径差异（Unity 丝带的 uv0
+由 trail 模块按弧长/宽度生成，我方 `BaseTrailBatch` 用的是 `u=(i/trailLength+col)*tileWidth`），
+两边 uv 的取值范围/轴序不同，ST 只是把差异放大。已完整回退，`git status` 干净。
+
+**3. 侵蚀（Dissolve）与 AO 两条乘子已排除**：`?dbgNoDissolve=1`、`?dbgNoAo=1` 各拍 solo idx4 t=2.4，
+逐位与基线一致（meanLum 0.0223 / cover 0.0188 / maskMean 0.1144 / peak 0.9187）。
+⇒ `_DetailNoise` 侵蚀与 `_AlphaOverride` 对 idx4 的 alpha **没有实际贡献**，r130 嫌疑 (1) 可以划掉。
+
+**4. 逐像素证据（把「偏暗」量化到该修的位置）**：crop 380..680 内
+- 我方（`r131-s4`）：亮度 >0.5 的像素 **166** 个，均值 RGB `(184,122,232)`（紫偏红，R 已饱和）；
+  0.05~0.5 区间 18050 个，均值 `(39,25,53)`。
+- Unity（`r128-uni-s4/idx04_Trails_06`）：亮度 >0.5 的像素 **11502** 个，均值 RGB `(235,227,244)` ≈ 纯白；
+  0.05~0.5 区间 8979 个，均值 `(60,47,86)`。
+⇒ 差的是「中高亮度面积」两个数量级（166 vs 11502），不是最亮点的上限（我方 peak 0.92）。
+颜色上我方高亮区明显偏紫（G 只有 R 的 66%），Unity 高亮区三通道齐平 —— 说明 ramp 之前的 S
+在我方偏低（停在 Mid/Last 之间），Unity 已推到 White 段。这与 r130 嫌疑 (3) 合并成一条主线：
+**ramp 输入 S 的实际取值**。
+
+**下一步（r132）**：用 Unity 侧 `-vfxUvProbe 1` 对 idx4 的拖尾材质直接 dump uv0 取值范围与
+`_MainTex_ST` 生效后的采样落点（`-vfxUvScale 0.4` 防 8bit 饱和），先把我方 trail uv 生成的
+取值范围对齐，再回头验 S；在此之前不再动 ST/flipbook 口径。
