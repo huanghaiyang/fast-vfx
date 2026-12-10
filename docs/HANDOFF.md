@@ -1577,3 +1577,13 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 `uRampWhite=[3.482,3.141,0.806]`、`uRampMid=[9.734,6.422,3.211]`、`uRampLast=0`、
 `midPos=midPos1=0.5`、`desat=0`；defines 含 `UBERFX`、`UBERFX_RAMP`、`UBERFX_NO_FEATHER`，
 且场景里拖尾渲染材质的 `userData.trailShape` 为空（宽度/颜色 LUT 挂在桥接层原始材质上，几何层读取侧生效）。
+
+## 【r127 当前指针】
+
+- HEAD `4b19b67`：`src/core/engine.ts` 装种（默认 20261210，`?seed=<n>` 换序列）；`BaseTrailBatch.ts` 回滚到
+  `if (texScaleU !== 1 || texScaleV !== 1)`（r126 那次 `if` 收窄对 idx4 是 no-op）。
+- **A/B 前置条件**：任何像素对比前先验证同 t 连拍两帧一致（`_shot.mjs` 传 `"2.4,2.4"` 看两张指标是否同）。
+  单系统 solo 的面积/均值随种子波动极大（idx4 t=2.4 cover 0.0017~0.0615），单帧不可作结论。
+- 未闭合差异（需多时间点包络才有意义）：idx4 拖尾能量、合成 maskMean（Unity t=0.4 0.1462 / t=2.4 0.2105）、
+  idx7/idx5 偏亮 +17~18%、idx9 bbox 偏扁、idx10 t=0.4 应为贴边细条。
+- Unity `uv0.y` max=1.500 来源仍未解释（试过 0..1.5，指标更差，已回退）。
