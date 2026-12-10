@@ -4058,3 +4058,41 @@ Unity 的亮度没有复现 ⇒ 亮度差来自**片元里乘 alpha/颜色的那
 **下一步（r134）**：不再动 uv/ST。直接在片元链上做**逐段隔离**：用已有的 `?dbgStage=N`
 （0=vColor 1=×chRGB 2=×Custom1.x 3=texel 4=chRGB 5=chA）在 idx4 t=2.4 连拍 6 帧，与 Unity 的
 `_r128-uni-s4` 同刻逐段比对，定位「哪一级乘完才掉到 1/10」，再把那一级的口径按 HLSL L862-901 修正。
+
+### 8.r134 — 逐段隔离：亮度是在 `vColor.rgb × chRGB` 这一步掉的
+
+**先补上诊断缺口**：`?dbgStage=N` 原来只挂在 `SpriteBatch.rebuildMaterial()` 里，拖尾走的是
+`TrailBatch.rebuildMaterial()`，所以前一轮连拍 6 张逐位相同（等于没开）。本轮把同一段
+（`UBERFX_DEBUG_STAGE` + `uDbgStage`）补到 `TrailBatch`，同一 URL 参数立刻生效。
+
+**六段实测**（solo idx4 t=2.4，`?seed=20261210`，`.qa-p28\r134-st0..st5`）：
+
+| stage | 含义 | cover | maskMean | peak |
+|---|---|---|---|---|
+| 0 | vColor（粒子色×colorOverTrail） | 0.0347 | **0.3373** | 1.00 |
+| 1 | vColor × chRGB（ramp 后） | 0.0220 | **0.1181** | 0.92 |
+| 2 | 再 ×(Custom1.x+1) | 0.0220 | 0.1181 | 0.92 |
+| 3 | texelColor（主贴图原样） | 0.0326 | **0.5715** | 1.00 |
+| 4 | chRGB（ramp 输出，未乘 vColor） | 0.0318 | 0.4877 | 1.00 |
+| 5 | chA（alpha 掩码） | 0.0349 | 1.0000 | 1.00 |
+
+对照 Unity 同刻：cover 0.0200 / maskMean **0.5845** / peak 1.0。
+
+**读数**：
+- 顶点色单独只有 0.337，ramp 色单独有 0.488，两者相乘掉到 0.118 —— 衰减**恰好发生在这一级**，
+  不是贴图采样（texel 段 0.571）、也不是 alpha 掩码（chA 段 1.0）。
+- Unity 的最终亮度 0.5845 与本方 `chRGB` 段 0.4877、`texel` 段 0.5715 同量级 ⇒ Unity 画面上看到的
+  亮度接近「ramp 输出本身」，说明 Unity 里 `IN.VertexColor.rgb` 的实际数值远大于我方 0.39/0.28/0.87
+  （我方是 `particle.color × colorOverTrail` 的结果）。
+
+**HLSL 校验**（`docs\uberfxsg.hlsl`）：L960 `Unity_Multiply_float3_float3(_UseColorRamping, IN.VertexColor.xyz)`
+—— Unity 确实把 ramp 色与顶点色 RGB 相乘；L1085-1090 只在 alpha 上再乘 `VertexColor.a`。
+⇒ 公式没错，错在**我方喂进去的顶点色 RGB 太小**。这与 r129 记录的「粒子色已对齐」并不冲突：
+那里比较的是 `q.particles[].color`，而拖尾顶点色还额外乘了 colorOverTrail，需要单独取真值。
+
+**下一步（r135）**：给 `BatchRenderVFX` 加一个拖尾顶点色导出（读 TrailRenderer 的顶点色 RGB 均值，
+或者直接 dump `ParticleSystem` 的 `colorOverTrail` 求值 × 粒子色的乘积），用真值校准我方
+`BaseTrailBatch` 的顶点色 RGB。本轮保留 `TrailBatch` 的 `?dbgStage`（与 SpriteBatch 对称的纯诊断旋钮，
+不进产品路径），其余无代码改动。
+
+**门禁**：本轮改的是诊断旋钮，仍需过 `vue-tsc --noEmit`。

@@ -60,6 +60,13 @@ export class TrailBatch extends BaseTrailBatch {
         // 会退化成只有主体贴图 alpha 的实心条带（shape 完全不受遮罩控制）。
         const uf = (this.settings.material as any).userData?.uberfx;
         applyUberfx(defines, uniforms, uf);
+        // r134 诊断（默认关）：?dbgStage=N 逐级隔离拖尾片元的颜色/alpha 乘法链，
+        // 与 SpriteBatch 同一套语义（0=vColor 1=×chRGB 2=×C1增益 3=texel 4=chRGB 5=chA）。
+        const stg = /(?:^|[?&])dbgStage=([0-9.]+)(?:[&#]|$)/.exec(typeof location !== 'undefined' ? location.search : '')
+        if (stg) {
+            defines['UBERFX_DEBUG_STAGE'] = ''
+            uniforms['uDbgStage'] = new Uniform(parseFloat(stg[1]))
+        }
         // 一旦羽化会把两端和边缘整圈削掉，必须关掉。
         defines['UBERFX_NO_FEATHER'] = '';
 
