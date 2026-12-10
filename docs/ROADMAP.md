@@ -4026,3 +4026,35 @@ peak 0.9187→**0.6535**，全项变差。根因是我方 span 只有 1.5（Unit
 `texScaleU`）在运行时打出来（`settings.material.userData.trailShape.textureScale` 与 batch 自身的
 tile 配置），确认 1.5 这个 span 是哪一个乘子给的、为什么不是 2.0；改到 2.0 后与 `mainST=0.5` 一起验，
 预期采样域落回 0..1 与 Unity 同域。合并前必须过门禁三件套。
+
+### 8.r133 — 把拖尾 uv 采样域对齐 Unity（uv0 0..2 + ST=0.5）后，亮度并没有回来
+
+**动机**：r132 已证明 Unity trail 层 uv0.x = 0..2.0、`_MainTex_ST=(0.5,0.5)`，而 4×4 TAS 把我方的
+`uTileCount` 变成 4（`BaseTrailBatch` 里 `tileWidth=1/uTileCount`，u 被乘成 0.25 尺度）同时把 ST
+压成 `[1,1]`。两者叠加让采样域完全错位，于是做一次「语义对齐」实验。
+
+**改法（三处，全部围绕 trail 层的 TAS 屏蔽）**：
+1. `fbAtlas` 对 `doc.trails.enabled` 的层失效 → `uMainST` 回到材质 `_MainTex_ST=(0.5,0.5)`；
+2. `uTileCount/vTileCount` 对 `trailsGate` 层强制 1（`tileWidth=1`，u 恢复弧长尺度）；
+3. `startTileIndex` 对 trail 层恒 0，并在 `BaseTrailBatch` 里让单格（uTileCount=1）不参与图集取格
+   （否则 `row=uvTile` 把 v 推到 -28..0 越界）。
+
+**实测结果**：
+- 几何域已与 Unity 对齐：`uv.u = 0..1.933`（Unity 0..2.000）、`uv.v = 0..2`、`uMainST=[0.5,0.5]`，
+  采样域 0..1 与 Unity 同域 ✔
+- 但画面**只涨不齐**：maskMean 0.1144 → **0.1235**（+8%），cover 0.0188 → **0.0128**（−32%），
+  peak 0.9187 → **0.7921**，bbox 0.230×0.196 → 0.212×0.189。相对 Unity（cover 0.0200 / maskMean 0.5845）
+  依旧差一个量级，且 cover 比改前更差。
+
+**结论（重要）**：采样域错位**不是**「3~5 倍偏暗」的根因，只是次要偏差。现在把两边都摆到同一 UV 域后
+Unity 的亮度没有复现 ⇒ 亮度差来自**片元里乘 alpha/颜色的那条链**（ramp 前 S 的取值、pow/权重口径），
+不是「采到了更暗的一块贴图」。按纪律（无实测提升就回退），三处改动已整体回滚，`git status` 干净，
+基线逐位恢复（meanLum 0.0223 / cover 0.0188 / maskMean 0.1144 / peak 0.9187）。
+
+**顺带确证的真值（可直接用作后续依据）**：Unity `Trails` 模块 `textureScale=[2,2]`、
+`textureSheetAnimation={enabled:true, WholeSheet, 4×4}` —— 即「TAS 开着但 trail 渲染器不吃它」是
+本资源的真实状态，不是转换错误。
+
+**下一步（r134）**：不再动 uv/ST。直接在片元链上做**逐段隔离**：用已有的 `?dbgStage=N`
+（0=vColor 1=×chRGB 2=×Custom1.x 3=texel 4=chRGB 5=chA）在 idx4 t=2.4 连拍 6 帧，与 Unity 的
+`_r128-uni-s4` 同刻逐段比对，定位「哪一级乘完才掉到 1/10」，再把那一级的口径按 HLSL L862-901 修正。
