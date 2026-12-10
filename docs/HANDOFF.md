@@ -1587,3 +1587,16 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - 未闭合差异（需多时间点包络才有意义）：idx4 拖尾能量、合成 maskMean（Unity t=0.4 0.1462 / t=2.4 0.2105）、
   idx7/idx5 偏亮 +17~18%、idx9 bbox 偏扁、idx10 t=0.4 应为贴边细条。
 - Unity `uv0.y` max=1.500 来源仍未解释（试过 0..1.5，指标更差，已回退）。
+
+## 【r136 当前指针】（覆盖 r127 指针）
+
+- HEAD `1c19a82`（docs r136）← `1387e6d`（fix r135）。
+- **r135 是本轮唯一关键修复**：拖尾批次补 `custom1` 顶点流（`BatchLayouts.TRAIL_VERTEX_LAYOUT` stride 17→19 +
+  `BaseTrailBatch` 逐粒子按寿命采样 `system.uberfxCustom1`）。真值：Unity 拖尾 `uv0.z = Custom1.x ∈ [10,30]`（均值 20.6），
+  着色器 `RGB × (uv0.z+1)` ⇒ Unity 是 ×11~×31，我方此前恒 ×1。修后 solo idx4 maskMean 0.1144 → 0.6168（Unity 0.5845）。
+- **诊断资产**：`Assets/Debug/UvProbe.shader` 的 `_ProbeCh 4..7` 就是顶点色 RGBA 探针（`-vfxUvProbe 1 -vfxUvCh 4`，
+  数值走 A、`-vfxUvScale` 必须够小，0.25/0.08 都会封顶）。真值读数：顶点色 R mean 0.131、Custom1.x mean 20.6。
+- **t=0 帧不是差异**：Unity 采集脚本 `Simulate(t)` 后还 `Play()`，落盘前多跑约 0.2s；对齐请从 t≥0.2 起比。
+- **回归**：`holy_trail` 三条 Trails `customData=null`，加不加本修逐位相同。
+- **下一步主线**：solo idx4 cover 仍偏大 1.4×（0.0315 vs 0.0200，maskMean 已同量级）⇒ 查亮区面积/拖尾宽度；
+  合成 meanLum 仍低 10~20%（bright60 已 96% 贴合）⇒ 逐层找其余层的亮度缺口（idx5/7/9/10）。
