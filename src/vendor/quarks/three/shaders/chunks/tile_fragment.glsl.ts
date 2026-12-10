@@ -225,6 +225,10 @@ export default /* glsl */ `
             else if ( uDbgStage < 3.5 ) diffuseColor.rgb = texelColor.rgb;
             else if ( uDbgStage < 4.5 ) diffuseColor.rgb = chRGB;
             else if ( uDbgStage < 5.5 ) diffuseColor.rgb = vec3( chA );
+            #ifdef UBERFX_RAMP
+            else if ( uDbgStage < 6.5 ) diffuseColor.rgb = rampS;
+            else if ( uDbgStage < 7.5 ) diffuseColor.rgb = vec3( rampLum );
+            #endif
             else diffuseColor.rgb = vec3( vCustom1.x / 10.0 );
             diffuseColor.a = 1.0;
         #endif

@@ -282,7 +282,7 @@ export function getSpriteInstanceLayout(
  * | position.xyz | previous.xyz | next.xyz | side | width | uv.xy | color.rgba |  (17 floats)
  */
 export const TRAIL_VERTEX_LAYOUT = {
-    stride: 17,
+    stride: 19,
     position: 0,
     previous: 3,
     next: 6,
@@ -290,6 +290,7 @@ export const TRAIL_VERTEX_LAYOUT = {
     width: 10,
     uv: 11,
     color: 13,
+    custom1: 17,
     attributes: [
         {name: 'position', itemSize: 3, offset: 0},
         {name: 'previous', itemSize: 3, offset: 3},
@@ -298,6 +299,11 @@ export const TRAIL_VERTEX_LAYOUT = {
         {name: 'width', itemSize: 1, offset: 10},
         {name: 'uv', itemSize: 2, offset: 11},
         {name: 'color', itemSize: 4, offset: 13},
+        // r135：Unity Custom1（uv0.zw）也必须出现在拖尾顶点上。UvProbe 实测 idx4 拖尾
+        // uv0.z（= Custom1.x）在 10~30 之间（CustomData 模块 TwoConstants 10..30），
+        // 而着色器颜色链是 RGB ×(Custom1.x+1) ⇒ Unity 这一级是 ×11~×31。
+        // 拖尾批次之前没有这个属性流，WebGL 默认给 0，等于恒 ×1 —— 亮度差一个数量级的直接来源。
+        {name: 'custom1', itemSize: 2, offset: 17},
     ] as InterleavedAttributeLayout[],
 };
 

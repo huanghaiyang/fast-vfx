@@ -11,6 +11,16 @@ import type {VFXBatchSettings} from './BaseBatchedRenderer';
 import {VFXBatch} from './VFXBatch';
 import {TRAIL_VERTEX_LAYOUT} from './BatchLayouts';
 
+/** 线性采样一条长度 N 的寿命表（与 BaseSpriteBatch 的 Custom1 采样同口径）。 */
+function sampleTable(table: Float32Array, t: number): number {
+    const n = table.length - 1;
+    if (n <= 0) return table[0] ?? 0;
+    const x = (t <= 0 ? 0 : t >= 1 ? 1 : t) * n;
+    const i = x >= n ? n - 1 : x | 0;
+    const f = x - i;
+    return table[i] + (table[i + 1] - table[i]) * f;
+}
+
 /** 桥接层烘焙的逐点拖尾形状（Unity TrailModule：widthOverTrail / colorOverTrail）。 */
 export interface TrailShapeLut {
     /** 宽度倍率，t=0 头部（最新点）→ t=1 尾部（最旧点）。 */
@@ -117,6 +127,7 @@ export abstract class BaseTrailBatch extends VFXBatch {
         const oWidth = layout.width;
         const oUv = layout.uv;
         const oColor = layout.color;
+        const oCustom1 = layout.custom1;
         const array = this.vertexBuffer.array as Float32Array;
         const indices = this.indexBuffer.array as Uint16Array | Uint32Array;
 
@@ -166,6 +177,18 @@ export abstract class BaseTrailBatch extends VFXBatch {
                 const e = worldSpace ? null : particle.parentMatrix ? particle.parentMatrix.elements : emitterMatrix;
                 const widthScale = worldSpace || particle.parentMatrix ? 1 : objectScale;
                 const trailLength = particle.previous.length;
+                // r135：Custom1（Unity uv0.zw）逐粒子取自系统级寿命表（与精灵批次同源）。
+                // 整条 ribbon 共用发射粒子的值：Unity 的 Custom1 在该材质是 TwoConstants
+                // （逐粒子常量），沿长度不变化，所以逐点同一值是正确语义，不是近似。
+                const c1 = (system as unknown as {uberfxCustom1?: {xTable: Float32Array; yTable: Float32Array}})
+                    .uberfxCustom1;
+                let c1x = 0;
+                let c1y = 0;
+                if (c1) {
+                    const lifeT = particle.life > 1e-4 ? particle.age / particle.life : 0;
+                    c1x = sampleTable(c1.xTable, lifeT);
+                    c1y = sampleTable(c1.yTable, lifeT);
+                }
 
                 const iter = particle.previous.values();
                 let curIter = iter.next();
@@ -247,6 +270,11 @@ export abstract class BaseTrailBatch extends VFXBatch {
                     array[b1 + oColor + 1] = g;
                     array[b1 + oColor + 2] = b;
                     array[b1 + oColor + 3] = a;
+
+                    array[b0 + oCustom1] = c1x;
+                    array[b0 + oCustom1 + 1] = c1y;
+                    array[b1 + oCustom1] = c1x;
+                    array[b1 + oCustom1 + 1] = c1y;
 
                     if (i + 1 < trailLength) {
                         const t = triangles * 3;

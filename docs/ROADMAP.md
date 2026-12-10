@@ -4096,3 +4096,42 @@ Unity 的亮度没有复现 ⇒ 亮度差来自**片元里乘 alpha/颜色的那
 不进产品路径），其余无代码改动。
 
 **门禁**：本轮改的是诊断旋钮，仍需过 `vue-tsc --noEmit`。
+
+### 8.r135 —— 拖尾缺 Custom1 顶点流：亮度差一个数量级的真正根因（已修）
+
+**r134 的悬案就此结掉**：不是顶点色太小，而是拖尾顶点根本没有 Custom1 流。
+
+**Unity 真值（三发 UvProbe，`-vfxUvCh 4..7 / 1`）**
+- `-vfxUvCh 5/1`（uv0.z = Custom1.x）在 idx4 t=2.4：`-vfxUvScale 0.25` 全铺满 4.0 封顶，
+  `0.08` 又封顶 12.5，`0.03` 才读到真值：**min 10.07 / p10 11.24 / med 19.74 / p90 29.15 / mean 20.60**，
+  与 api json `Trails.customData = {mode1: Vector, comp1: 4, custom1[0]: TwoConstants min 10 max 30}` 完全对上。
+- `-vfxUvCh 4`（顶点色 R）：**mean 0.131 / med 0.118 / max 0.392** —— Unity 侧顶点色 R 只有 0.13，
+  比我方的 0.337（`stage0`）**更暗**。⇒ r134「我方顶点色太小」的推断被真值否掉。
+
+**结论（乘子口径）**：HLSL L967-970 的 `RGB × (uv0.z + 1)`，Unity 在拖尾上是 **×(Custom1.x + 1) = ×11~×31**（均值 ×21），
+我方拖尾批次没有 `custom1` 属性流，WebGL 未绑定 attribute 默认给 0 ⇒ 这一级恒 **×1**。
+这就是「亮度掉 3~5 倍」的来源：整体链条没错，缺的是一整条顶点流。
+
+**改动（三处，纯产品语义，无开关）**
+1. `BatchLayouts.ts` `TRAIL_VERTEX_LAYOUT`：stride 17 → 19，新增 `custom1: 17` + `{name:'custom1', itemSize:2, offset:17}`。
+2. `BaseTrailBatch.ts`：新增本地 `sampleTable()`（与 `BaseSpriteBatch` 同口径），逐粒子从 `system.uberfxCustom1`
+   按 `age/life` 采样，写进两个侧顶点。整条 ribbon 共用发射粒子的值 —— 该材质 Custom1 是 TwoConstants
+   （逐粒子常量、沿寿命不变），所以「逐点同值」是正确语义而非近似。
+3. 顶点着色器无需改：`tile_pars_vertex` 已声明 `attribute vec2 custom1; varying vec2 vCustom1;`，
+   `tile_vertex` 已 `vCustom1 = custom1;`，拖尾一直包含这两个 chunk，只是没供数据。
+
+**实测（seed 20261210，solo idx4）**
+- 单帧 t=2.4：maskMean **0.1144 → 0.6168**（Unity 0.5845）、peak 1.0、cover 0.0188 → 0.0315（Unity 0.0200）。
+- 七时间点 solo：maskMean 0.4708/0.6072/0.5062/0.6601/0.7177/0.6168（Unity 0.5428/0.5598/0.5165/0.5467/0.4864/0.5845）；
+  cover 0.0066~0.0315（Unity 0.0103~0.0200）。
+- 合成整帧：meanLum 0.0336~0.0407（Unity 0.0383~0.0513）、bright60 **0.0181~0.0373（Unity 0.0233~0.0387）**、
+  cover 0.1409~0.1619（Unity 0.1219~0.1612）、bbox 0.429~0.472（Unity 0.433~0.479）。
+  t=2.4 的 bright60 从「0.0294 vs 0.0387」变成 **0.0373 vs 0.0387**。
+- `?dbgStage=8`（`vCustom1.x/10`）从全黑（0）变成满值 1.0，反证 attribute 已进管道。
+
+**残留（下一轮继续，不是本修引入）**
+- 我方 t=0 整帧仍全黑（Unity `composite_00` cover 0.1219）——首帧一发未出的独立问题。
+- solo cover 仍偏大 1.5×（0.0315 vs 0.0200），几何/宽度侧待收敛；合成整帧 bbox 已基本重合。
+- 其余层（idx5/7 mask +17%、idx9 bbox 扁平、idx10 t=0.4 应为贴边细条）照旧。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
