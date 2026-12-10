@@ -3819,3 +3819,29 @@ preset 数据里，需要从 shader/材质真值取），以及拖尾点采样�
 `trailWidthEval`（t=0.5 处的曲线值）与 `minVertexDistance`（idx4 实测 `0.000`、其余 0.2）、`ratio=1.0`
 —— 先确认「Unity 顶点 = 每帧采样」这一条，再用每帧点距 × 宽度公式反推 ribbon 全宽，与我方
 `width = size × widthOverTrail` 逐一对照，避免继续用 cover 比值倒推倍数。
+
+### 8.r126 拖尾 uv：textureScale 只乘 u 轴（v 轴保持 0/1）
+
+**真值**（Unity idx4 t=2.4，`-vfxUvProbe -vfxUvScale 0.4` 避免 A 通道截断）：
+- `uv0.x` min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / **max 2.000** ⇒ u 轴确实乘了 `textureScale.x=2`。
+- `uv0.y` min 0.000 / p10 0.000 / mean 0.476 / p90 1.304 / **max 1.500** ⇒ v 轴**不是** 0..2，
+  我方向 v 也乘 `textureScale.y` 属于把「Stretch 的长度轴倍率」误套到横截面轴。
+
+**改法**：`BaseTrailBatch` 的 `v0/v1` 不再乘 `textureScale.y`（u 轴照旧乘 `textureScale.x`）。
+
+**像素 A/B（idx4 solo，t=0.3 / t=2.4）**
+
+| 指标 | r123（v 也乘） | r126（只乘 u） | Unity |
+|---|---|---|---|
+| cover t=2.4 | 0.0398 | **0.0246** | 0.0200 |
+| maskMean t=2.4 | 0.1525 | **0.3390** | 0.5783 |
+| peak t=2.4 | 1.0000 | 1.0000 | 1.0000 |
+| bbox t=2.4 | 0.247×0.248 | **0.197×0.239** | 0.199×0.195 |
+| maskMean t=0.3 | 0.1432 | 0.1445 | 0.5490 |
+
+合成帧：t=0.4 maskMean 0.1099（r123 0.1113）、t=2.4 0.1329（0.1388）；
+库级 A/B：`1_common_white` meanLum 0.1067/0.1234（r123 0.1064/0.1261，−0.3%/−2.1%）；
+`rock_pulsing_wall` 0.3598/0.2105（0.3315/0.1834，+8.5%/+14.8%），cover 与 bbox 无层消失。
+
+**仍未闭合**：idx4 每像素能量仍只有 Unity 的 0.59×（0.339×0.0246 vs 0.5783×0.0200），
+下一步查 ramp 前的 S 值（`ChannelPicker(_MainTexChannel)` 采样灰度）与 Unity 同帧值。
