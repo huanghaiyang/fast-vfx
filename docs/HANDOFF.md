@@ -1549,3 +1549,17 @@ Unity t=2.4 maskMean **0.5783** / peak **1.0** / bbox **0.199×0.195**；我方 
   rpw −4.0%/−6.1% meanLum，cover +0.3%/+13%），无层消失。
 
 **HEAD**：`577288b`(r120) → docs(r121/r122) → 本提交(r123)。
+
+## 【r124 当前指针】
+
+- HEAD `1c56ea3`（r123 已提交）；本轮只取证 + 文档，**渲染路径未改**，工作树仅 docs 变更。
+- 已排除的两个假设：Unity 混合 `_SrcBlend=5/_DstBlend=1` 与我方 204/201 等价；Unity 工程 Gamma
+  （`m_ActiveColorSpace: 0`）与我方 preset raw-gamma 口径一致。
+- 新确认真值：idx4 `Trails` 的 `ratio=1.00`、`minVertexDistance=0.000`（其余系统 0.2）、
+  `sizeAffectsWidth=True`、`textureMode=Stretch`、`alignment=View`、`renderMode=None`。
+- 未提交实验：拔掉 `Q.WidthOverLength`（widthOverTrail 被应用两次）——idx4 cover 0.0398→0.0135、
+  maskMean 0.1525→0.2013，但合成 maskMean 0.1388→0.1317、rpw t=1.5 +19% 且无 Unity 真值，
+  已回退。结论：真值宽度介于两者之间，需 Unity 侧量出 ribbon 全宽再定。
+- 主线仍是 idx4 环「偏暗 + 分成数条细带」：每像素能量 Unity 0.0116 / r123 0.0061 / r124 0.0027。
+- 复现：`.qa-p28\r124-s4`、`r124-full`、`r124-AB-cw`、`r124-AB-rpw`；径向剖面脚本 `.qa-p28\_radial4.py`
+  （Unity 中心 ≈(514.6,534.3) vs 我方 ≈(511.7,519.9)，Unity r16–56 mean≈0.45 饱和、我方 0.13）。

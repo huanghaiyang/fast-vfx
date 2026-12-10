@@ -3790,3 +3790,32 @@ rpw −4.0%/−6.1%（meanLum）、+0.3%/+13%（cover）——双向、无层消
 `_USERAMP` 已确认接通（`uRampWhite=[3.48,3.14,0.81]`、`uRampMid=[9.73,6.42,3.21]`、midPos=0.5），
 `Trail73` alpha 全 255（不是贴图 alpha 低），所以下一步查**顶点色 alpha × 混合方程**（Unity `Blend` 状态不在
 preset 数据里，需要从 shader/材质真值取），以及拖尾点采样密度（当前每条约 25 段 → 12 rad 转一圈出现明显折线）。
+
+### 8.r124 混合/色空间口径排除 + 宽度二次应用 A/B（未提交）
+
+**本轮只做取证，不改渲染路径**（工作树停在 r123 `1c56ea3`）。
+
+1. **混合口径同一**：Unity 材质 `DemonSmoke_Trail5_Alpha_Extended_M.mat` 真值 `_SrcBlend: 5`（SrcAlpha）、
+   `_DstBlend: 1`（One）、`_ZWrite: 0`、`_CullMode: 2`；我方拖尾批次探针为 `blending=5 CustomBlending`、
+   `blendSrc=204`（SrcAlphaFactor）、`blendDst=201`（OneFactor）——数值等价，**「混合方程导致偏暗」被排除**。
+2. **色空间口径同一**：`ProjectSettings.asset` 的 `m_ActiveColorSpace: 0` = Gamma（不是 Linear）；
+   我方 preset 模式已经是 raw gamma（贴图 `NoColorSpace` + 输出 `LinearSRGBColorSpace` + `NoToneMapping`
+   + exposure 1.0），**「gamma 双解码导致偏暗」被排除**。
+3. **发现宽度被应用两次**：桥接层把 `widthOverTrail` 同时挂成 `Q.WidthOverLength` 行为（改 `current.size`）
+   与 `material.userData.trailShape.width` LUT（`BaseTrailBatch` 再乘一次），即曲线被平方。
+   拔掉行为后实测 idx4 solo t=2.4：`width.max` 2.197 → 0.491、`width.mean` → 0.0077、中心线 bbox 1.82×1.85×1.73；
+   像素：peak 1.0000、maskMean 0.2013（r123 0.1525、Unity 0.5783）、cover 0.0135（r123 0.0398、Unity 0.0200）、
+   bbox 0.166×0.170（Unity 0.199×0.195）。合成：t=0.4 maskMean 0.1099 / t=2.4 0.1317、meanLum 0.0332 / 0.0386
+   （r123：0.1113 / 0.1388、0.0334 / 0.0397；Unity 0.1462 / 0.2105、0.0383 / 0.0512）。
+   库级 A/B（r123 → 拔行为）：`1_common_white` meanLum 0.1064→0.1084 / 0.1261→0.1233；
+   `rock_pulsing_wall` meanLum 0.3315→0.3566 / 0.1834→0.2179（bright60 +3%/+20%，t=1.5 最明显）。
+   **判定**：cover 与 Unity 的比值在「单次=0.675、双次=1.99」之间，真值宽度落在两者之间
+   （≈1.2× 单次），继续猜倍数没有意义；且 rpw 亮度 +19% 无 Unity 真值可判方向 ⇒ **不提交，已回退**。
+4. **形态差异（图像级，比数字更直接）**：Unity 是**一个厚环**（外径≈204px、内孔≈80px、大片白色饱和、紫白过渡），
+   我方是**数条细带分层**（上下两条明显分离的椭圆 + 紫色低亮度）。每像素能量：Unity cover×maskMean=0.0116，
+   r123=0.0061，r124=0.0027 ⇒ 先要解决「轨迹堆积密度/带宽」再谈 alpha。
+
+**下一步（需真值，不是猜）**：Unity 侧取拖尾 ribbon 宽度真值。可行入口：`-vfxPartDump 1` 的 trails 段已带
+`trailWidthEval`（t=0.5 处的曲线值）与 `minVertexDistance`（idx4 实测 `0.000`、其余 0.2）、`ratio=1.0`
+—— 先确认「Unity 顶点 = 每帧采样」这一条，再用每帧点距 × 宽度公式反推 ribbon 全宽，与我方
+`width = size × widthOverTrail` 逐一对照，避免继续用 cover 比值倒推倍数。
