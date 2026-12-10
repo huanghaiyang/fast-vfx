@@ -1617,7 +1617,7 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 
 ## 【r138 当前指针】（覆盖 r137 指针）
 
-- 本轮=用户四条 UI 诉求（Unity 属性独立 tab / 时间轴显示 Unity 真曲线 / label 中文 / 「Unity 侧关闭」澄清），
+- HEAD `cda60c0`（r138 全部 UI 改动）。本轮=用户四条 UI 诉求（Unity 属性独立 tab / 时间轴显示 Unity 真曲线 / label 中文 / 「Unity 侧关闭」澄清），
   改动文件：`src/core/unityLabels.ts`(新)、`src/components/Inspector.vue`、`ParticleInspector.vue`、`TimelinePanel.vue`、`src/styles.css`、`src/core/store.ts`。
 - 关键机制：`S.inspTab` 控制属性页签；`unityModuleRows(p)` 把 89 条描述符折成模块级行（只收 `trackKeyCount>0` 且
   `modules[module]!==false` 的轨），刻度＝寿命进度 0→1，不是文档时间。
