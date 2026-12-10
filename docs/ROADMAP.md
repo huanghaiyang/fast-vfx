@@ -3997,3 +3997,32 @@ maskMean 0.1144 → **0.1050**、cover 0.0188 → **0.0134**、peak 0.9187 → *
 **下一步（r132）**：用 Unity 侧 `-vfxUvProbe 1` 对 idx4 的拖尾材质直接 dump uv0 取值范围与
 `_MainTex_ST` 生效后的采样落点（`-vfxUvScale 0.4` 防 8bit 饱和），先把我方 trail uv 生成的
 取值范围对齐，再回头验 S；在此之前不再动 ST/flipbook 口径。
+
+### 8.r132 — Unity 拖尾 uv 真值落地：uv0.x = 0..2.0，与主轴 ST=0.5 复合后是 0..1
+
+**真值获取**：`-vfxUvProbe 1 -vfxUvCh 2 -vfxUvScale 0.4`（R=1 覆盖、A/255/0.4 解码）拍 idx4 t=2.4，
+`.qa-p28\r132-uvx\idx04_Trails\idx04_Trails_00.png`（日志 `logs\rut-132-uvx2.log`）：
+- 覆盖像素 32042，bbox `(394,470)-(617,679)`；
+- uv0.x **min 0.000 / p10 0.314 / med 1.029 / p90 1.716 / max 2.000**，17115 个像素的 A 已饱和（>1.11）。
+⇒ Unity 的 trail 模块把 `textureScale=[2,2]` 直接烘进顶点 uv，取值域是 **0..2**，不是 0..1。
+与材质 `_MainTex_ST=(0.5,0.5)` 复合后，着色器里实际采样域是 **0..1**（整张贴图铺满一条带子）。
+
+**我方对照（同机同刻探针）**：
+- `uMainST` 仍是 `[1,1]`（4×4 TAS 触发 `fbAtlas` 覆写，见 r131）；
+- `geometry.attributes.uv` 的 u 域实测 **0..1.4833**（v 域 0..1）。注意 `1.4833/1.5 = 1-1/90`，
+  也就是 span = `tileWidth × texScaleU` 实际是 **1.5**，而不是 Unity 的 2.0。
+⇒ 采样域我方 `0..1.48（ST=1）`、Unity `0..1（ST=0.5）`，两侧都不在同一个域里，这才是「逐像素亮度
+差一个量级」的直接来源（同一张 Trail73 在不同 UV 区域亮度/alpha 差别很大）。
+
+**组合修正实测是变差，已整体回退**：同时改两处——
+① `fbAtlas` 对 trail 层失效（让 `mainST` 回到 `_MainTex_ST=0.5`）；
+② `u = (i/(trailLength-1)+col) * tileWidth`（走满 0..1 再乘 textureScale）。
+实测 `uMainST` 变 `[0.5,0.5]`、u 域 0..1.5，但画面 maskMean 0.1144→**0.1069**、cover 0.0188→**0.0134**、
+peak 0.9187→**0.6535**，全项变差。根因是我方 span 只有 1.5（Unity 2.0），先砍 ST 等于把采样域
+从 1.48 缩到 0.74，采样到贴图更暗的一半。⇒ **必须先让 span 精确等于 2.0，再谈 ST**。
+两处已完整回退，`git status` 干净，基线逐位恢复（meanLum 0.0223 / cover 0.0188 / maskMean 0.1144 / peak 0.9187）。
+
+**下一步（r133）的确定动作**：把 `BaseTrailBatch.update()` 里算出 u 的两个乘子（`tileWidth`、
+`texScaleU`）在运行时打出来（`settings.material.userData.trailShape.textureScale` 与 batch 自身的
+tile 配置），确认 1.5 这个 span 是哪一个乘子给的、为什么不是 2.0；改到 2.0 后与 `mainST=0.5` 一起验，
+预期采样域落回 0..1 与 Unity 同域。合并前必须过门禁三件套。
