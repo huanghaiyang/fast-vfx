@@ -4196,3 +4196,47 @@ solo idx4：maskMean 0.4708~0.7177（Unity 0.4864~0.5598）、cover 0.0066~0.031
   即占位行对原生预设同样生效，行为一致而不是只对 Unity 预设特判。
 
 **门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
+
+
+### 8.r138 —— Unity 属性独立成页 + 中文名 + 时间轴显示 Unity 真曲线
+
+用户四条诉求一次落地（改动：`Inspector.vue` / `ParticleInspector.vue` / `TimelinePanel.vue` / `styles.css` / 新增 `core/unityLabels.ts`）。
+
+**① Unity 属性单独一个 tab**
+- `S.inspTab: 'fx' | 'unity'`（`core/store.ts`）；选中粒子对象时右侧面板顶部出现「特效参数 / Unity 属性」两个页签。
+- `ParticleInspector` 按 `tab` 分区：`特效参数` = 原发射/运动/附加速度/碰撞/尺寸与颜色/旋转拉伸/渲染/子发射 + Inspector 的变换与关键帧按钮；
+  `Unity 属性` = Unity 轨道只读段 + 原 `.unity-props` 整块。Unity 页内不再重复显示可编辑的「变换」，避免同一组位置/旋转出现两次。
+
+**② 「Unity 轨道不可能没有关键帧」——时间轴改为显示 Unity 真曲线**
+- 根因：Unity 预设顶层 `doc.tracks` 是空数组，真正的曲线在每层 `ParticleDoc.tracks`（89 条描述符）里。
+- 新增 `core/unityLabels.ts`：`unityKeyedTracks()` 过滤出**真有关键帧**的轨道（常量轨与 Unity 未启用模块的轨不列出），
+  `unityModuleRows()` 按模块折叠成一行（`生命期尺寸 · 10 键`），刻度用该模块曲线的寿命进度关键帧。
+- `TimelinePanel` 的 rows 对 Unity 层输出模块级只读行：蓝色竖线 = Unity 关键帧，位置＝**粒子寿命进度 0→1**
+  （不是文档时间，标题栏提示已写明）；不再出现「（无关键帧）」；容器层（renderer 关）显示「容器层（Unity 不渲染）」。
+- 实测 arpg_arcane_aura：11 层 → 22 行（逐条曲线 142 行 → 模块级 22 行，可读），32 个关键帧刻度。
+
+**③ Unity 属性 label 全部中文**
+- 面板标题（变换/发射形状/发射/初始尺寸/颜色/旋转/生命期速度/生命期受力/限速/渲染器-贴图/序列帧/拖尾/模块开关/全部曲线轨道）
+  与字段名（位置/旋转/缩放/形状类型/形状编号/半径/锥角（全顶角）/扇形角度/扇形模式/半径厚度/发射速率/爆发数量/最大粒子数/
+  模拟空间/三维尺寸/曲线模式/初始颜色上下限/透明度/对齐方式/渲染模式/网格资源/长度缩放/轴心/排序偏移/主贴图…）全部中文；
+  api 键名仍以 `api: xxx` 小字保留，供对账。
+- Trails 14 个字段（启用/模式/比率/丝带数/最小顶点距离/贴图模式/贴图缩放[XY]/世界空间/随粒子消亡/尺寸影响宽度/尺寸影响寿命/
+  继承粒子颜色/丝带跟随变换/生成光照数据）与 Modules 五项同样中文化。
+- 「全部曲线轨道」每条改用中文名 + 形态说明（`Curve · 5 键` / `渐变 · 4 键` / `常值（Unity 未写关键帧）`），
+  统计口径从「N 条缺失」改成「N 条 / 有关键帧 M 条」，并把 `export-missing` 只在 api 字段整体缺失时保留。
+
+**④ 【Unity 侧关闭】不再被误读成产品禁用**
+- 徽标文案 `Unity 侧关闭` → `Unity 未启用`，Unity 页顶部加一行说明：数值是 Unity api 真值，本工具只读留痕；
+  标「Unity 未启用」的模块在 Unity 里就是关的，**渲染侧已按 Unity 语义忽略**（`quarksBridge` 的 `modOn`：
+  hitbox shape=false → `Q.PointEmitter`；colorOL/sizeOL/rotOL/velocityOL/force/limit/trails 均按 modules 门控；
+  `noise` 在转换器里 `enabled: !!modules.noise && nz.enabled`）。
+- 说明：`arpg_arcane_aura` 里 Fuzz_Dark 这类层 shape=false 但 api 仍带 radius 0.23 / type 0 —— 那是序列化遗留值，
+  Unity 里从单点发射；面板照抄显示但渲染不建形状发射器，两边口径一致。
+
+**验证（dev 5273 + CDP，`.qa-p28/_probe_ui1.mjs` / `_probe_ui2.mjs`）**
+- 时间轴：11 层 → 22 行；首行「ARPG_Arcane_Aura | 容器层（Unity 不渲染）」，Trails 层 5 行（尺寸 10 键 / 颜色 6 键 / 速度 8 键 / 拖尾 19 键 / 噪声 2 键）。
+- 页签：`.insp-tabs` 两枚按钮（特效参数 / Unity 属性）切换正常；Unity 页内 `Unity 侧关闭` 出现 0 次、`Unity 未启用` 存在；
+  `特效参数` 页仍是「变换 + 发射/运动/…」原状。
+- 截图：`.qa-p28/r138-unitytab.png`、`r138-unitytab2.png`（Fuzz_Dark 的发射形状标「Unity 未启用」，字段仍可读）、`r138-fxtab.png`。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。

@@ -23,6 +23,8 @@ export const S = reactive({
   autoKey: false,
   fps: 0,
   tab: 'preset' as 'preset' | 'model' | 'texture' | 'unity',
+  /** 右侧属性面板的子页：特效参数 / Unity 属性（同一对象的两种视角） */
+  inspTab: 'fx' as 'fx' | 'unity',
   toast: '',
   toastKind: 'info' as 'info' | 'ok' | 'warn',
   busy: false,

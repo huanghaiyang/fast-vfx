@@ -922,3 +922,25 @@ input[type='range']::-moz-range-thumb {
   line-height: 1.9;
 }
 
+
+/* 右侧属性面板子页：特效参数 / Unity 属性 */
+.insp-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+.insp-tabs button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: #0b0d14;
+  color: var(--dim);
+  border-radius: 6px;
+  padding: 5px 0;
+  font-size: 11px;
+  cursor: pointer;
+}
+.insp-tabs button.on {
+  background: var(--accent-soft);
+  border-color: rgba(255, 138, 61, 0.45);
+  color: var(--accent);
+}

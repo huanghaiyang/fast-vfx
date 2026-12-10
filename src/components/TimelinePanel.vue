@@ -19,17 +19,23 @@
         <span class="cmp-m">⇄ 对比</span>
         <span class="cmp-l">{{ S.keySel[1].t.toFixed(2) }}s</span>
       </div>
-      <span class="hint tl-hint" v-if="S.keySel.length !== 2">拖 ◆ 改时间 · 双击 ◆ 删除 · Shift 点两帧对比</span>
+      <span class="hint tl-hint" v-if="S.keySel.length !== 2">拖 ◆ 改时间 · 双击 ◆ 删除 · Shift 点两帧对比 · 蓝点＝Unity 关键帧（寿命进度）</span>
       <button class="primary mini" :disabled="!S.selectedId" @click="addAllKeys">＋ 关键帧</button>
     </div>
 
     <div class="tl-main">
       <div class="tl-labels">
         <div class="lbl-head">轨道</div>
-        <div class="lbl" v-for="r in rows" :key="r.key" :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder }" @click="S.selectedId = r.targetId">
+        <div
+          class="lbl"
+          v-for="r in rows"
+          :key="r.key"
+          :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder, ro: r.readOnly }"
+          @click="S.selectedId = r.targetId"
+        >
           <span class="nm">{{ r.objName }}</span>
-          <span class="pr">{{ r.placeholder ? '（无关键帧）' : r.propName }}</span>
-          <button v-if="!r.placeholder" class="del" title="删除轨道" @click.stop="removeTrack(r.id)">×</button>
+          <span class="pr">{{ r.propName }}</span>
+          <button v-if="!r.placeholder && !r.readOnly" class="del" title="删除轨道" @click.stop="removeTrack(r.id)">×</button>
         </div>
         <div class="lbl empty" v-if="!rows.length">场景里还没有可打关键帧的对象</div>
       </div>
@@ -41,7 +47,12 @@
           </div>
         </div>
 
-        <div class="lane" v-for="r in rows" :key="r.key" :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder }">
+        <div
+          class="lane"
+          v-for="r in rows"
+          :key="r.key"
+          :class="{ sel: r.targetId === S.selectedId, ph: r.placeholder, ro: r.readOnly }"
+        >
           <div
             v-for="(k, i) in r.keys"
             :key="i"
@@ -51,6 +62,13 @@
             :title="k.t.toFixed(2) + 's（Shift 点击可对比相邻两帧）'"
             @pointerdown.stop="startKeyDrag(r.id, i, $event, k)"
             @dblclick.stop="A.removeKey(r.id, i)"
+          ></div>
+          <div
+            v-for="(lt, i) in r.ltKeys"
+            :key="'lt' + i"
+            class="ltkey"
+            :style="{ left: Math.min(99.2, lt * 100) + '%' }"
+            :title="'Unity 关键帧：寿命进度 ' + (lt * 100).toFixed(0) + '%'"
           ></div>
         </div>
 
@@ -63,6 +81,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { S, A, pushHistory } from '../core/store'
+import { unityModuleRows } from '../core/unityLabels'
 import type { Keyframe, TrackProperty } from '../core/types'
 
 const area = ref<HTMLDivElement>()
@@ -87,37 +106,67 @@ const rows = computed(() => {
     objName: string
     propName: string
     keys: Keyframe[]
+    /** Unity 曲线关键帧：粒子寿命进度 0..1（只读刻度，不是文档时间） */
+    ltKeys: number[]
     placeholder: boolean
+    readOnly: boolean
   }> = []
-  // 先按「对象」排一遍：有轨道就逐条列出，没有轨道也要给出一行占位，
-  // 否则导入的 Unity 特效（`apiRawToRuntimeDoc` 里 `tracks: []`）整块时间轴是空白，
-  // 既看不见有哪些层、也没法点中对象补关键帧。
+  // 先按「对象」排一遍：有可编辑轨道就逐条列出；Unity 特效没有顶层 doc.tracks，
+  // 改列该层**真实有关键帧的 Unity 曲线**（只读，刻度按寿命进度）；连曲线都是常量时
+  // 才给一行「常量层」，不再出现「无关键帧」这种与 Unity 事实相悖的文案。
   for (const oid of order) {
     const obj = S.doc.objects.find((o) => o.id === oid)
+    const objName = obj?.name || '（已删除）'
     const tracks = S.doc.tracks.filter((t) => t.targetId === oid && t.keys.length)
-    if (!tracks.length) {
-      out.push({
-        key: oid + ':ph',
-        id: '',
-        targetId: oid,
-        objName: obj?.name || '（已删除）',
-        propName: '',
-        keys: [],
-        placeholder: true
-      })
+    if (tracks.length) {
+      for (const t of tracks) {
+        out.push({
+          key: t.id,
+          id: t.id,
+          targetId: t.targetId,
+          objName,
+          propName: PROP[t.property],
+          keys: t.keys,
+          ltKeys: [],
+          placeholder: false,
+          readOnly: false
+        })
+      }
       continue
     }
-    for (const t of tracks) {
-      out.push({
-        key: t.id,
-        id: t.id,
-        targetId: t.targetId,
-        objName: obj?.name || '（已删除）',
-        propName: PROP[t.property],
-        keys: t.keys,
-        placeholder: false
-      })
+    const unityRows = obj && obj.kind === 'particles' ? unityModuleRows(obj) : []
+    if (unityRows.length) {
+      for (const ur of unityRows) {
+        out.push({
+          key: oid + ':u:' + ur.module,
+          id: '',
+          targetId: oid,
+          objName,
+          propName: ur.label,
+          keys: [],
+          ltKeys: ur.ticks,
+          placeholder: false,
+          readOnly: true
+        })
+      }
+      continue
     }
+    out.push({
+      key: oid + ':ph',
+      id: '',
+      targetId: oid,
+      objName,
+      propName:
+        obj && obj.kind === 'particles'
+          ? obj.visible
+            ? '常量层（Unity 未写关键帧）'
+            : '容器层（Unity 不渲染）'
+          : '—',
+      keys: [],
+      ltKeys: [],
+      placeholder: true,
+      readOnly: false
+    })
   }
   return out
 })
@@ -378,6 +427,26 @@ function toggleLoop() {
   background-size: 8px 100%;
   opacity: 0.55;
 }
+/* Unity 曲线轨（只读）：泳道给一条淡底纹，关键帧刻度用方形小点 */
+.lane.ro {
+  background-image: linear-gradient(180deg, rgba(90, 120, 200, 0.06) 0, rgba(90, 120, 200, 0.06) 100%);
+}
+.ltkey {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+  margin-top: -6.5px;
+  background: #6f9de0;
+  border-radius: 1px;
+}
+.lbl.ro .nm {
+  color: #9aa6c4;
+}
+.lbl.ro .pr {
+  color: #6f8ac0;
+}
 .key {
   position: absolute;
   top: 50%;
@@ -388,8 +457,7 @@ function toggleLoop() {
   transform: rotate(45deg);
   background: var(--accent);
   border-radius: 2px;
-  box-shadow: 0 0 6px rgba(255, 138, 61, 0.55);
-  cursor: grab;
+  box-shadow: 0 0 6px rgba(255, 138, 61, 0.55);  cursor: grab;
 }
 .key:hover,
 .key.drag {

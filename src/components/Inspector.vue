@@ -18,7 +18,12 @@
           <button class="icon ghost danger" title="删除" @click="A.remove()">✕</button>
         </div>
 
-        <Section title="变换">
+        <div class="insp-tabs" v-if="sel.kind === 'particles'">
+          <button :class="{ on: S.inspTab === 'fx' }" @click="S.inspTab = 'fx'">特效参数</button>
+          <button :class="{ on: S.inspTab === 'unity' }" @click="S.inspTab = 'unity'">Unity 属性</button>
+        </div>
+
+        <Section title="变换" v-if="S.inspTab !== 'unity'">
           <VecField label="位置" :model-value="sel.transform.position" :step="0.05" @begin="pushHistory" @update:model-value="setVec('position', $event)" />
           <VecField label="旋转°" :model-value="sel.transform.rotation" :step="1" :digits="1" @begin="pushHistory" @update:model-value="setVec('rotation', $event)" />
           <VecField label="缩放" :model-value="sel.transform.scale" :step="0.05" @begin="pushHistory" @update:model-value="setVec('scale', $event)" />
@@ -34,7 +39,7 @@
           </div>
         </Section>
 
-        <ParticleInspector v-if="sel.kind === 'particles'" :p="sel" />
+        <ParticleInspector v-if="sel.kind === 'particles'" :p="sel" :tab="S.inspTab" />
         <ModelInspector v-else :m="sel" />
       </template>
 

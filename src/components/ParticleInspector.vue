@@ -1,5 +1,6 @@
 <template>
   <div>
+    <template v-if="tab !== 'unity'">
     <Section title="发射">
       <SliderRow label="速率 / 秒" :model-value="p.emission.rate" :min="0" :max="900" :step="1" :digits="0" @begin="edit" @update:model-value="p.emission.rate = $event" />
       <div class="row2">
@@ -206,9 +207,12 @@
       <div class="hint">拉伸让火花沿运动方向变长；导出 Godot 时退化为速度朝向对齐。</div>
     </Section>
 
+    </template>
+
     <!-- Unity 侧的真实轨道：AnimationCurve 的四元组 k 帧与 Gradient 的双组键，
          这里只读展示，方便对照 Unity 检视器，不做近似。 -->
-    <Section v-if="p.overLife && legacy" title="Unity 轨道（只读）">
+    <template v-else>
+    <Section v-if="p.overLife && legacy" title="Unity 曲线（只读）">
       <div class="row2">
         <span class="rl">尺寸曲线</span>
         <span class="tb">{{ keysText(p.overLife.size?.keys) }}</span>
@@ -231,32 +235,33 @@
     <!-- ============ Unity 属性：对照 Unity 检视器真值；只读字段右侧标注 api 键名 ============ -->
     <div class="unity-props">
       <div class="up-head">Unity 属性</div>
+      <div class="hint up-hint">数值直取 Unity api 真值，只读留痕；标「Unity 未启用」的模块在 Unity 里是关的，渲染侧已按 Unity 语义忽略（不是本工具禁用）。</div>
 
       <!-- Transform -->
-      <Section title="Transform">
+      <Section title="变换">
         <VecField
-          label="position"
+          label="位置"
           :model-value="(p.transform.position as any)"
           @begin="edit"
           @update:model-value="setTransform('position', $event)"
         />
         <div class="api-line">api: localPos</div>
         <VecField
-          label="rotation"
+          label="旋转"
           :model-value="(p.transform.rotation as any)"
           @begin="edit"
           @update:model-value="setTransform('rotation', $event)"
         />
         <div class="api-line">api: localRot</div>
         <div class="row2">
-          <span class="rl">scale</span>
+          <span class="rl">缩放</span>
           <span class="tb">{{ vecText(p.transform.scale) }}</span>
           <span class="badge ro">派生 · lossyScale</span>
         </div>
         <div class="api-line">api: lossyScale</div>
         <template v-if="uwp">
           <div class="row2">
-            <span class="rl">unityWorldPos</span>
+            <span class="rl">Unity 世界坐标</span>
             <span class="tb">{{ vecText(uwp) }}</span>
           </div>
           <div class="api-line">api: worldPos</div>
@@ -264,23 +269,23 @@
       </Section>
 
       <!-- Shape -->
-      <Section title="Shape">
-        <template #extra><span v-if="dimShape" class="badge off">Unity 侧关闭</span></template>
+      <Section title="发射形状">
+        <template #extra><span v-if="dimShape" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimShape }">
           <div class="row2">
-            <span class="rl">shapeTypeName</span>
+            <span class="rl">形状类型</span>
             <span class="tb">{{ shapeTypeName || 'unsupported' }}</span>
           </div>
           <div class="api-line">api: shape.shapeTypeName</div>
           <template v-if="shapeEnum != null">
             <div class="row2">
-              <span class="rl">type</span>
+              <span class="rl">形状编号</span>
               <span class="tb">{{ shapeEnum }}</span>
             </div>
             <div class="api-line">api: shape.type</div>
           </template>
           <SliderRow
-            label="radius"
+            label="半径"
             :model-value="p.emission.radius"
             :min="0.0001"
             :max="3"
@@ -290,7 +295,7 @@
           />
           <div class="api-line">api: shape.radius</div>
           <SliderRow
-            label="angle（全顶角）"
+            label="锥角（全顶角）"
             :model-value="p.emission.coneAngle"
             :min="0"
             :max="180"
@@ -301,7 +306,7 @@
           />
           <div class="api-line">api: shape.angle</div>
           <SliderRow
-            label="arc"
+            label="扇形角度"
             :model-value="p.emission.arc ?? 360"
             :min="0"
             :max="360"
@@ -313,13 +318,13 @@
           <div class="api-line">api: shape.arc</div>
           <template v-if="p.emission.arcMode != null">
             <div class="row2">
-              <span class="rl">arcMode</span>
+              <span class="rl">扇形模式</span>
               <span class="tb">{{ arcModeText(p.emission.arcMode) }}</span>
             </div>
             <div class="api-line">api: shape.arcMode</div>
           </template>
           <SliderRow
-            label="radiusThickness"
+            label="半径厚度"
             :model-value="p.emission.radiusThickness ?? 1"
             :min="0"
             :max="1"
@@ -329,21 +334,21 @@
           />
           <div class="api-line">api: shape.radiusThickness</div>
           <VecField
-            label="shapeScale"
+            label="形状缩放"
             :model-value="(p.emission.shapeScale ?? [1, 1, 1]) as any"
             @begin="edit"
             @update:model-value="setShapeVec('shapeScale', $event)"
           />
           <div class="api-line">api: shape.scale</div>
           <VecField
-            label="shapePosition"
+            label="形状偏移"
             :model-value="(p.emission.shapePosition ?? [0, 0, 0]) as any"
             @begin="edit"
             @update:model-value="setShapeVec('shapePosition', $event)"
           />
           <div class="api-line">api: shape.position</div>
           <VecField
-            label="shapeRotation"
+            label="形状旋转"
             :model-value="(p.emission.shapeRotation ?? [0, 0, 0]) as any"
             @begin="edit"
             @update:model-value="setShapeVec('shapeRotation', $event)"
@@ -351,14 +356,14 @@
           <div class="api-line">api: shape.rotation</div>
           <template v-if="p.emission.length != null">
             <div class="row2">
-              <span class="rl">length</span>
+              <span class="rl">长度</span>
               <span class="tb">{{ p.emission.length }}</span>
             </div>
             <div class="api-line">api: shape.length</div>
           </template>
           <template v-if="p.emission.donutRadius != null">
             <div class="row2">
-              <span class="rl">donutRadius</span>
+              <span class="rl">圆环半径</span>
               <span class="tb">{{ p.emission.donutRadius }}</span>
             </div>
             <div class="api-line">api: shape.donutRadius</div>
@@ -367,16 +372,16 @@
       </Section>
 
       <!-- Emission -->
-      <Section title="Emission">
-        <template #extra><span v-if="dimEmission" class="badge off">Unity 侧关闭</span></template>
+      <Section title="发射">
+        <template #extra><span v-if="dimEmission" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimEmission }">
           <label class="chk">
             <input type="checkbox" :checked="modOn('emission')" disabled />
-            <span>modules.emission</span>
+            <span>模块：发射</span>
           </label>
           <div class="api-line">api: modules.emission</div>
           <SliderRow
-            label="rate（每秒）"
+            label="发射速率（每秒）"
             :model-value="p.emission.rate"
             :min="0"
             :max="2000"
@@ -388,15 +393,15 @@
           <div class="api-line">api: rateMultiplier</div>
           <label class="chk" style="margin-top: 6px">
             <input type="checkbox" v-model="p.emission.burst" @change="edit" />
-            <span>burst</span>
+            <span>爆发（burst）</span>
           </label>
           <div class="api-line">api: bursts.enabled</div>
           <template v-if="p.emission.burst">
-            <SliderRow label="burstCount" :model-value="p.emission.burstCount" :min="1" :max="2000" :step="1" :digits="0" @begin="edit" @update:model-value="p.emission.burstCount = $event" />
+            <SliderRow label="爆发数量" :model-value="p.emission.burstCount" :min="1" :max="2000" :step="1" :digits="0" @begin="edit" @update:model-value="p.emission.burstCount = $event" />
             <div class="api-line">api: bursts[].count.max</div>
           </template>
           <div class="row2">
-            <span class="rl">rate 曲线</span>
+            <span class="rl">发射率曲线</span>
             <span class="tb">unsupported（探针未落盘 MinMaxCurve）</span>
           </div>
           <div class="block-label" style="margin-top: 8px">bursts</div>
@@ -414,7 +419,7 @@
           <div v-else class="tb">无 burst</div>
           <div class="api-line">api: bursts[].t / count.min / count.max / cycles</div>
           <div class="row2">
-            <span class="rl">lifetime</span>
+            <span class="rl">粒子寿命</span>
             <div class="inline">
               <NumberField :model-value="p.emission.lifetimeMin" :min="0.02" :step="0.05" @begin="edit" @update:model-value="p.emission.lifetimeMin = $event" />
               <span class="tilde">~</span>
@@ -423,19 +428,19 @@
           </div>
           <div class="api-line">api: lifetime.min / lifetime.max</div>
           <div class="row2">
-            <span class="rl">maxParticles</span>
+            <span class="rl">最大粒子数</span>
             <span class="tb">{{ p.emission.maxParticles ?? '—' }}</span>
           </div>
           <div class="api-line">api: maxParticles</div>
           <div class="row2">
-            <span class="rl">simSpace</span>
+            <span class="rl">模拟空间</span>
             <span class="tb">{{ simSpaceText(P.simSpace) }}</span>
           </div>
           <div class="api-line">api: simulationSpace</div>
           <div class="row2">
-            <span class="rl">duration</span>
+            <span class="rl">发射时长</span>
             <span class="tb">{{ p.emission.duration }}</span>
-            <span class="rl">loop</span>
+            <span class="rl">循环</span>
             <span class="tb">{{ p.emission.loop ? 'true' : 'false' }}</span>
           </div>
           <div class="api-line">api: duration / looping</div>
@@ -445,38 +450,38 @@
       </Section>
 
       <!-- Size -->
-      <Section title="Size" start-collapsed>
-        <template #extra><span v-if="dimSize" class="badge off">Unity 侧关闭</span></template>
+      <Section title="初始尺寸" start-collapsed>
+        <template #extra><span v-if="dimSize" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimSize }">
           <div class="row2">
-            <span class="rl">size3D</span>
+            <span class="rl">三维尺寸</span>
             <span class="tb">{{ P.size3D ? 'true' : 'false' }}</span>
           </div>
           <div class="api-line">api: size3D</div>
           <div class="row2">
-            <span class="rl">sizeX</span>
+            <span class="rl">尺寸 X</span>
             <span class="tb">{{ sizeDoc ? f3(sizeDoc.max) : '—' }}</span>
           </div>
           <div class="api-line">api: sizeX.max</div>
           <template v-if="P.size3D">
             <div class="row2">
-              <span class="rl">sizeY</span>
+              <span class="rl">尺寸 Y</span>
               <span class="tb">{{ P.sizeY ?? '—' }}</span>
             </div>
             <div class="api-line">api: sizeY.max</div>
             <div class="row2">
-              <span class="rl">sizeZ</span>
+              <span class="rl">尺寸 Z</span>
               <span class="tb">{{ P.sizeZ ?? '—' }}</span>
             </div>
             <div class="api-line">api: sizeZ.max</div>
           </template>
           <div class="row2">
-            <span class="rl">mode</span>
+            <span class="rl">曲线模式</span>
             <span class="tb">{{ sizeModeText(sizeDoc?.mode) }}</span>
           </div>
           <div class="api-line">api: size.mode</div>
           <SliderRow
-            label="sizeBase"
+            label="基础尺寸"
             :model-value="p.sizeBase"
             :min="0.01"
             :max="4"
@@ -486,7 +491,7 @@
           />
           <div class="api-line">api: size.max</div>
           <template v-if="legacy">
-            <div class="block-label">sizeOL 曲线（只读 · 来自 Unity）</div>
+            <div class="block-label">生命期尺寸曲线（只读 · 来自 Unity）</div>
             <table v-if="sizeOLKeys.length" class="curve-table">
               <thead><tr><th>t</th><th>v</th><th>in</th><th>out</th></tr></thead>
               <tbody>
@@ -508,31 +513,31 @@
       </Section>
 
       <!-- Color -->
-      <Section title="Color" start-collapsed>
-        <template #extra><span v-if="dimColor" class="badge off">Unity 侧关闭</span></template>
+      <Section title="颜色" start-collapsed>
+        <template #extra><span v-if="dimColor" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimColor }">
           <div class="row2">
-            <span class="rl">startColor.mode</span>
+            <span class="rl">初始颜色模式</span>
             <span class="tb">{{ startColorModeText(sc?.mode) }}</span>
           </div>
           <div class="api-line">api: startColor.mode</div>
           <div class="row2">
-            <span class="rl">startColor min</span>
+            <span class="rl">初始颜色下限</span>
             <input type="color" :value="rgbaHex(sc?.min)" @focus="edit" @input="setColorChannel('min', $event)" />
           </div>
           <div class="api-line">api: startColor.min</div>
           <div class="row2">
-            <span class="rl">startColor max</span>
+            <span class="rl">初始颜色上限</span>
             <input type="color" :value="rgbaHex(sc?.max)" @focus="edit" @input="setColorChannel('max', $event)" />
           </div>
           <div class="api-line">api: startColor.max</div>
           <div class="row2" v-if="sc?.max">
-            <span class="rl">alpha (max)</span>
+            <span class="rl">透明度（上限）</span>
             <span class="tb">{{ aText(sc.max[3]) }}</span>
           </div>
           <div class="api-line" v-if="sc?.max">api: startColor.max[3]</div>
           <template v-if="legacy">
-            <div class="block-label">colorOL · c（RGB 轨道，只读）</div>
+            <div class="block-label">生命期颜色 · RGB 键（只读）</div>
             <table v-if="colorLife?.c?.length" class="curve-table">
               <tbody>
                 <tr v-for="(k, i) in colorLife.c" :key="'c' + i">
@@ -542,7 +547,7 @@
               </tbody>
             </table>
             <div v-else class="tb">无颜色键</div>
-            <div class="block-label" style="margin-top: 6px">colorOL · a（Alpha 轨道，只读）</div>
+            <div class="block-label" style="margin-top: 6px">生命期颜色 · 透明度键（只读）</div>
             <table v-if="colorLife?.a?.length" class="curve-table">
               <tbody>
                 <tr v-for="(k, i) in colorLife.a" :key="'a' + i">
@@ -558,18 +563,18 @@
           <TrackBlock v-for="t in groupTracks('color')" :key="t.key" :track="t" :extra-note="TRACK_NOTES[t.key]" />
           <label class="chk" style="margin-top: 8px">
             <input type="checkbox" :checked="!!mat.useramp" disabled />
-            <span>mat.useRamp（_USERAMP）</span>
+            <span>材质色带（_USERAMP）</span>
           </label>
           <div class="api-line">api: material._USERAMP</div>
         </div>
       </Section>
 
       <!-- Rotation -->
-      <Section title="Rotation" start-collapsed>
-        <template #extra><span v-if="dimRot" class="badge off">Unity 侧关闭</span></template>
+      <Section title="旋转" start-collapsed>
+        <template #extra><span v-if="dimRot" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimRot }">
           <div class="row2">
-            <span class="rl">startRotation</span>
+            <span class="rl">初始旋转</span>
             <div class="inline">
               <NumberField :model-value="p.spin.angleMin" :step="5" :digits="0" @begin="edit" @update:model-value="p.spin.angleMin = $event" />
               <span class="tilde">~</span>
@@ -579,7 +584,7 @@
           </div>
           <div class="api-line">api: startRotation（弧度 → 角度）</div>
           <template v-if="legacy">
-            <div class="block-label">rotOL（rad/s，只读）</div>
+            <div class="block-label">生命期旋转（弧度/秒，只读）</div>
             <table v-if="rotOL?.keys?.length" class="curve-table">
               <thead><tr><th>t</th><th>v</th><th>in</th><th>out</th></tr></thead>
               <tbody>
@@ -597,12 +602,12 @@
           <div v-if="legacy" class="tb legacy-note">旧数据无 tracks（待重生成），回退显示上方旧摘要</div>
           <TrackBlock v-for="t in groupTracks('rotation')" :key="t.key" :track="t" :extra-note="TRACK_NOTES[t.key]" />
           <div class="row2">
-            <span class="rl">alignName</span>
+            <span class="rl">对齐方式</span>
             <span class="tb">{{ p.render.alignName || '—' }}</span>
           </div>
           <div class="api-line">api: render.alignmentName</div>
           <div class="row2">
-            <span class="rl">align</span>
+            <span class="rl">对齐值</span>
             <span class="tb">{{ p.render.align }}</span>
           </div>
           <div class="api-line">api: render.align</div>
@@ -610,16 +615,16 @@
       </Section>
 
       <!-- Velocity -->
-      <Section title="Velocity" start-collapsed>
-        <template #extra><span v-if="dimVel" class="badge off">Unity 侧关闭</span></template>
+      <Section title="生命期速度" start-collapsed>
+        <template #extra><span v-if="dimVel" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimVel }">
           <label class="chk">
             <input type="checkbox" :checked="!!vel?.enabled" disabled />
-            <span>velocityOL.enabled</span>
+            <span>启用生命期速度</span>
           </label>
           <div class="api-line">api: velocityOverLifetime.enabled</div>
           <div class="row2">
-            <span class="rl">space</span>
+            <span class="rl">坐标空间</span>
             <span class="tb">{{ simSpaceText(vel?.space) }}</span>
           </div>
           <div class="api-line">api: velocityOverLifetime.space</div>
@@ -636,8 +641,8 @@
       </Section>
 
       <!-- Force over Lifetime -->
-      <Section title="Force" start-collapsed>
-        <template #extra><span v-if="dimForce" class="badge off">Unity 侧关闭</span></template>
+      <Section title="生命期受力" start-collapsed>
+        <template #extra><span v-if="dimForce" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimForce }">
           <TrackBlock v-for="t in groupTracks('force')" :key="t.key" :track="t" :extra-note="TRACK_NOTES[t.key]" />
           <div v-if="!groupTracks('force').length" class="tb dimmed">无 Force 轨道</div>
@@ -645,8 +650,8 @@
       </Section>
 
       <!-- Limit Velocity over Lifetime -->
-      <Section title="Limit Velocity" start-collapsed>
-        <template #extra><span v-if="dimLimit" class="badge off">Unity 侧关闭</span></template>
+      <Section title="限速" start-collapsed>
+        <template #extra><span v-if="dimLimit" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimLimit }">
           <TrackBlock v-for="t in groupTracks('limit')" :key="t.key" :track="t" :extra-note="TRACK_NOTES[t.key]" />
           <div v-if="!groupTracks('limit').length" class="tb dimmed">无 Limit Velocity 轨道</div>
@@ -654,40 +659,40 @@
       </Section>
 
       <!-- Renderer / Textures -->
-      <Section title="Renderer / Textures" start-collapsed>
+      <Section title="渲染器 / 贴图" start-collapsed>
         <div class="row2">
-          <span class="rl">render.mode</span>
+          <span class="rl">渲染模式</span>
           <span class="tb">{{ p.render.mode || '—' }}</span>
         </div>
         <div class="api-line">派生：renderer.mode → 内部模式</div>
         <div class="row2">
-          <span class="rl">unityMode</span>
+          <span class="rl">Unity 渲染模式</span>
           <span class="tb">{{ p.render.unityMode ?? '—' }}</span>
         </div>
         <div class="api-line">api: render.mode</div>
         <template v-if="p.render.mesh">
           <div class="row2">
-            <span class="rl">mesh</span>
+            <span class="rl">网格</span>
             <span class="tb">{{ p.render.mesh }}</span>
           </div>
           <div class="api-line">api: render.mesh</div>
         </template>
         <template v-if="p.render.meshAsset">
           <div class="row2">
-            <span class="rl">meshAsset</span>
+            <span class="rl">网格资源</span>
             <span class="tb">{{ p.render.meshAsset }}</span>
           </div>
           <div class="api-line">api: render.meshAsset</div>
         </template>
         <template v-if="boundsText">
           <div class="row2">
-            <span class="rl">meshBounds</span>
+            <span class="rl">网格包围盒</span>
             <span class="tb">{{ boundsText }}</span>
           </div>
           <div class="api-line">api: render.meshBounds</div>
         </template>
         <SliderRow
-          label="lengthScale"
+          label="长度缩放"
           :model-value="p.render.lengthScale ?? 1"
           :min="0"
           :max="5"
@@ -697,7 +702,7 @@
         />
         <div class="api-line">api: render.lengthScale</div>
         <SliderRow
-          label="velocityScale"
+          label="速度缩放"
           :model-value="p.render.velocityScale ?? 0"
           :min="0"
           :max="5"
@@ -707,12 +712,12 @@
         />
         <div class="api-line">api: render.velocityScale</div>
         <div class="row2">
-          <span class="rl">pivot</span>
+          <span class="rl">轴心</span>
           <span class="tb">{{ vecText(p.render.pivot ?? [0, 0, 0]) }}</span>
         </div>
         <div class="api-line">api: render.pivot</div>
         <SliderRow
-          label="sortingFudge"
+          label="排序偏移"
           :model-value="p.render.sortingFudge ?? 0"
           :min="-100"
           :max="100"
@@ -725,22 +730,22 @@
 
         <div class="block-label" style="margin-top: 8px">贴图槽位</div>
         <div v-if="mainTex" class="row2">
-          <span class="rl">mainTex</span>
+          <span class="rl">主贴图</span>
           <span class="tex-name" :class="{ err: mainTex.error }">{{ mainTex.error || mainTex.display }}</span>
         </div>
         <div class="api-line" v-if="mainTex">api: material._MainTex</div>
         <div v-if="alphaTex" class="row2">
-          <span class="rl">alphaOverride</span>
+          <span class="rl">Alpha 覆盖贴图</span>
           <span class="tex-name" :class="{ err: alphaTex.error }">{{ alphaTex.error || alphaTex.display }}</span>
         </div>
         <div class="api-line" v-if="alphaTex">api: material._AlphaOverride</div>
         <div v-if="noiseTex" class="row2">
-          <span class="rl">detailNoise</span>
+          <span class="rl">细节噪声</span>
           <span class="tex-name" :class="{ err: noiseTex.error }">{{ noiseTex.error || noiseTex.display }}</span>
         </div>
         <div class="api-line" v-if="noiseTex">api: material._DetailNoise</div>
         <div v-if="maskTex" class="row2">
-          <span class="rl">detailMask</span>
+          <span class="rl">细节遮罩</span>
           <span class="tex-name" :class="{ err: maskTex.error }">{{ maskTex.error || maskTex.display }}</span>
         </div>
         <div class="api-line" v-if="maskTex">api: material._DetailMask</div>
@@ -748,8 +753,8 @@
       </Section>
 
       <!-- Texture Sheet Animation -->
-      <Section title="Texture Sheet Animation" start-collapsed>
-        <template #extra><span v-if="dimTas" class="badge off">Unity 侧关闭</span></template>
+      <Section title="序列帧" start-collapsed>
+        <template #extra><span v-if="dimTas" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimTas }">
           <TrackBlock v-for="t in groupTracks('tas')" :key="t.key" :track="t" :extra-note="TRACK_NOTES[t.key]" />
           <div v-if="!groupTracks('tas').length" class="tb dimmed">无 TAS 轨道</div>
@@ -757,8 +762,8 @@
       </Section>
 
       <!-- Trails -->
-      <Section title="Trails" start-collapsed>
-        <template #extra><span v-if="dimTrails" class="badge off">Unity 侧关闭</span></template>
+      <Section title="拖尾" start-collapsed>
+        <template #extra><span v-if="dimTrails" class="badge off">Unity 未启用</span></template>
         <div :class="{ dimmed: dimTrails }">
           <template v-if="trailsRaw">
             <template v-for="f in TRAIL_FIELDS" :key="f.key">
@@ -775,55 +780,58 @@
       </Section>
 
       <!-- Modules -->
-      <Section title="Modules" start-collapsed>
+      <Section title="模块开关" start-collapsed>
         <label class="chk">
           <input type="checkbox" :checked="modOn('emission')" disabled />
-          <span>Emission</span>
+          <span>发射</span>
         </label>
         <div class="api-line">api: modules.emission</div>
         <label class="chk">
           <input type="checkbox" :checked="modOn('colorOverLifetime')" disabled />
-          <span>ColorOL</span>
+          <span>生命期颜色</span>
         </label>
         <div class="api-line">api: modules.colorOverLifetime</div>
         <label class="chk">
           <input type="checkbox" :checked="modOn('sizeOverLifetime')" disabled />
-          <span>SizeOL</span>
+          <span>生命期尺寸</span>
         </label>
         <div class="api-line">api: modules.sizeOverLifetime</div>
         <label class="chk">
           <input type="checkbox" :checked="modOn('rotationOverLifetime')" disabled />
-          <span>RotOL</span>
+          <span>生命期旋转</span>
         </label>
         <div class="api-line">api: modules.rotationOverLifetime</div>
         <label class="chk">
           <input type="checkbox" :checked="modOn('velocityOverLifetime')" disabled />
-          <span>VelocityOL</span>
+          <span>生命期速度</span>
         </label>
         <div class="api-line">api: modules.velocityOverLifetime</div>
       </Section>
 
       <!-- 汇总：当前对象 tracks 全集，按 module 分组，默认折叠，供核对漏字段 -->
-      <Section title="曲线轨道（全部）" start-collapsed>
+      <Section title="全部曲线轨道" start-collapsed>
         <template #extra>
-          <span class="badge ro">{{ summaryTotal }} 条轨道 / {{ summaryMissing }} 条缺失</span>
+          <span class="badge ro">{{ summaryTotal }} 条 / 有关键帧 {{ keyedCount }} 条</span>
         </template>
         <div v-if="legacy" class="tb legacy-note">旧数据无 tracks（待重生成）</div>
         <template v-else>
           <div v-if="!tracks.length" class="tb">无轨道</div>
           <div v-for="g in summaryGroups" :key="g.module" class="summary-module">
-            <div class="block-label">{{ g.module }}</div>
+            <div class="block-label">{{ moduleZh(g.module) }}</div>
             <div v-for="t in g.list" :key="t.key" class="row2 summary-row">
-              <span class="rl">{{ t.label }}</span>
-              <span class="badge mode">{{ t.mode || '—' }}</span>
+              <span class="rl">{{ trackZh(t) }}</span>
+              <span class="badge mode">{{ trackShapeZh(t) }}</span>
               <span class="badge" :class="sourceClass(t)">{{ sourceText(t) }}</span>
               <span class="tb summary-key">{{ t.key }}</span>
             </div>
           </div>
+          <div class="hint">「常值」是 Unity 里本来就没有 k 帧的 Constant 轨，不是导出缺失；只有 api 字段整体缺失才标 export-missing。</div>
         </template>
       </Section>
     </div>
+    </template>
 
+    <template v-if="tab !== 'unity'">
     <Section title="渲染">
       <div class="row2">
         <span class="rl">渲染模式</span>
@@ -923,6 +931,7 @@
       <SliderRow label="方向扩散" :model-value="p.sub.spread" :min="0" :max="180" :step="1" :digits="0" @begin="edit" @update:model-value="p.sub.spread = $event" />
       <div class="hint">触地判定为世界 y &lt; 0；目标对象需自己配好发射率/寿命，注入的粒子沿用目标对象的运动与外观参数。</div>
     </Section>
+    </template>
   </div>
 </template>
 
@@ -939,8 +948,10 @@ import CurveEditor from './ui/CurveEditor.vue'
 import GradientEditor from './ui/GradientEditor.vue'
 import TexturePicker from './ui/TexturePicker.vue'
 import TrackBlock from './ui/TrackBlock.vue'
+import { MODULE_ZH, trackKeyCount, trackShapeZh, trackZh } from '../core/unityLabels'
 
-const props = defineProps<{ p: ParticleDoc }>()
+const props = defineProps<{ p: ParticleDoc; tab?: 'fx' | 'unity' }>()
+const tab = computed<'fx' | 'unity'>(() => props.tab || 'fx')
 const edit = () => pushHistory()
 
 /* ---------------- Unity 属性：只读真值与派生映射 ---------------- */
@@ -963,20 +974,20 @@ const dimTrails = computed(() => modules.value.trails === false)
 /** Trails 模块原始真值（探针落盘后有值；缺省时面板显示待数据落地，不造假值） */
 const trailsRaw = computed<Record<string, any> | null>(() => (P.value.trails && typeof P.value.trails === 'object' ? (P.value.trails as Record<string, any>) : null))
 const TRAIL_FIELDS: Array<{ key: string; label: string }> = [
-  { key: 'enabled', label: 'Enabled' },
-  { key: 'mode', label: 'Mode' },
-  { key: 'ratio', label: 'Ratio' },
-  { key: 'ribbonCount', label: 'Ribbon Count' },
-  { key: 'minVertexDistance', label: 'Min Vertex Distance' },
-  { key: 'textureMode', label: 'Texture Mode' },
-  { key: 'textureScale', label: 'Texture Scale [X,Y]' },
-  { key: 'worldSpace', label: 'World Space' },
-  { key: 'dieWithParticles', label: 'Die With Particles' },
-  { key: 'sizeAffectsWidth', label: 'Size Affects Width' },
-  { key: 'sizeAffectsLifetime', label: 'Size Affects Lifetime' },
-  { key: 'inheritParticleColor', label: 'Inherit Particle Color' },
-  { key: 'attachRibbonsToTransform', label: 'Attach Ribbons To Transform' },
-  { key: 'generateLightingData', label: 'Generate Lighting Data' }
+  { key: 'enabled', label: '启用' },
+  { key: 'mode', label: '模式' },
+  { key: 'ratio', label: '比率' },
+  { key: 'ribbonCount', label: '丝带数' },
+  { key: 'minVertexDistance', label: '最小顶点距离' },
+  { key: 'textureMode', label: '贴图模式' },
+  { key: 'textureScale', label: '贴图缩放 [X,Y]' },
+  { key: 'worldSpace', label: '世界空间' },
+  { key: 'dieWithParticles', label: '随粒子消亡' },
+  { key: 'sizeAffectsWidth', label: '尺寸影响宽度' },
+  { key: 'sizeAffectsLifetime', label: '尺寸影响寿命' },
+  { key: 'inheritParticleColor', label: '继承粒子颜色' },
+  { key: 'attachRibbonsToTransform', label: '丝带跟随变换' },
+  { key: 'generateLightingData', label: '生成光照数据' }
 ]
 const trailFieldText = (v: any): string => {
   if (v == null) return '—'
@@ -1093,7 +1104,9 @@ const summaryGroups = computed(() => {
   }))
 })
 const summaryTotal = computed(() => tracks.value.length)
-const summaryMissing = computed(() => tracks.value.filter((t) => t.source === 'export-missing').length)
+/** 真正带关键帧的轨数：常量轨在 Unity 里 legit 没有 k 帧，不计入"有帧"也不叫缺失 */
+const keyedCount = computed(() => tracks.value.filter((t) => trackKeyCount(t) > 0).length)
+const moduleZh = (m: string) => MODULE_ZH[m] || m
 
 const burstRows = computed<Array<{ t: number; countMin: number; countMax: number; cycles: number }>>(() => {
   const b = P.value.bursts

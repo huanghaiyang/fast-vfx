@@ -1613,3 +1613,17 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **未做（有意）**：Unity 的粒子级曲线没有上提到顶层时间轴（只做「对象级」占位行）；若要编辑粒子级曲线轨，需另立一段。
 - **下一步主线（承接 r136）**：solo idx4 cover 偏大 1.4×、合成 meanLum 低 10~20%（逐层 idx5/7/9/10）；
   另：`TRAIL_POINT_LAYOUT`（WebGPU 拖尾）尚未加 `custom1`，WebGPU 下拖尾亮度可能与 WebGL 不一致。
+
+
+## 【r138 当前指针】（覆盖 r137 指针）
+
+- 本轮=用户四条 UI 诉求（Unity 属性独立 tab / 时间轴显示 Unity 真曲线 / label 中文 / 「Unity 侧关闭」澄清），
+  改动文件：`src/core/unityLabels.ts`(新)、`src/components/Inspector.vue`、`ParticleInspector.vue`、`TimelinePanel.vue`、`src/styles.css`、`src/core/store.ts`。
+- 关键机制：`S.inspTab` 控制属性页签；`unityModuleRows(p)` 把 89 条描述符折成模块级行（只收 `trackKeyCount>0` 且
+  `modules[module]!==false` 的轨），刻度＝寿命进度 0→1，不是文档时间。
+- 「Unity 未启用」= Unity 里模块关；渲染侧门控在 `quarksBridge`（`modOn`；shape=false→PointEmitter），转换器不再重复门控。
+- 验证脚本：`.qa-p28/_probe_ui1.mjs`（页签 + 时间轴行数 + 文案断言）、`_probe_ui2.mjs`（截图）。截图 `r138-unitytab*.png`。
+- 未做（有意）：Unity 曲线只读，不能在时间轴上拖改（要改成可编辑得先定义「寿命进度 ↔ 文档时间」的映射语义）；
+  粒子级曲线没有上提到 `doc.tracks`，顶层时间轴仍是编辑层。
+- 下一步主线不变：solo idx4 cover 偏大 1.4×、合成 meanLum 低 10~20%（逐层 idx5/7/9/10）；
+  另 `TRAIL_POINT_LAYOUT`（WebGPU 拖尾）尚未同步 `custom1`。
