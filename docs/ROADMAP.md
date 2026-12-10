@@ -3930,3 +3930,36 @@ meanLum 0.0301→0.0383（Unity 0.0314→0.0513）；solo idx4 cover 均值 0.01
 Unity 该层粒子色 R/G 0.34/0.32、B 0.87、alpha 0.84，拖尾着色器还要乘 ramp(S) 与贴图；
 我方同刻 solo maskMean ≈0.13 而 Unity ≈0.50，说明 S 值口径（`ChannelPicker(_MainTexChannel)` 取到的灰度）
 仍偏暗，下一步就查这一项，不再动几何。
+
+### 8.r130 — 亮度残差定位：几何已排除，问题锁定在片元 alpha/亮度的乘法链
+
+**先修环境**：C 盘当时 0.00 GB 空闲（连工具脚本都写不进去），清掉 `%TEMP%` 里 4 天前的大块残留
+（`s4b_*.l2d3` 等）释放 3613 MB，dev server 与抓帧脚本恢复。
+
+**排除几何（关键反证）**：`?dbgConst=1`（片元强制 rgb=常数、a=1）拍 solo idx4 t=2.4，
+`.qa-p28\r130-dbgconst\`：cover **0.0349** / bbox **0.237×0.203**，比 Unity 同刻 cover 0.0200 还**更大**，
+画面是一整块填满环内的白色实体。⇒ 拖尾带子的几何足迹（宽度、长度、重叠）已经够了，
+正常帧里只剩 1~2 px 亮脊，纯粹是**每个片元的 alpha/亮度太小**，不是宽度不足。
+
+**排除粒子与 LUT**：
+- `q.particles`（TrailParticle）颜色均值 `[0.392, 0.281, 0.868, 0.842]`，Unity `DumpParticles` 真值
+  `[0.3375, 0.3174, 0.8667, 0.8423]` —— 起始色/colorOverLifetime 已对齐。
+- `settings.material.userData.trailShape` 存在且正确：colorOverTrail alpha LUT `0→1(平顶)→0`、
+  widthOverTrail `0.40→1.53`、`textureScale [2,2]`、`sizeAffectsWidth/inheritColor` 均按真值烘焙。
+  （r129 期间看到的“trailShape 为空”是读错了对象：场景里的 ShaderMaterial 是 TrailBatch 新建的，
+  几何读取侧用的是 `settings.material`，LUT 在那边。）
+
+**当前最可疑的三处（按证据强度排序）**：
+1. `_AlphaOverride` 未绑定：拖尾材质 `alphaMap=null`、defines 无 `UBERFX_ALPHAOV`，而材质
+   `c_AlphaOverrideChannel=[10,0,0,0]`（权重 10 的遮罩，Unity 里负责把拖尾抠成斜切形状）。
+   这条路若在 Unity 里承担主体 alpha 的乘子，缺失会直接改变逐像素强度分布。
+2. 主体 ST 未进着色器：`uMainST=[1,1]`，但材质 `_MainTex_ST=(0.5,0.5)`（桥接层写的是
+   `render.uvScale`，store 里确实是 `{0:0.5,1:0.5}`，但实际装配出来的 uniform 是 1）——
+   说明转换器产出的字段与引擎实际构建用的 doc 之间有一处断链，panning 也因此在 uv 上双倍位移。
+3. ramp 前的 S：主贴图（512×256，colorSpace 原始、alpha 全 1）RGB 均值仅 0.192，
+   按 HLSL L866-901 的公式 S≈0.19 → C≈0.04×Mid（暗），而 Unity 同层是白热。
+   若 S 口径真是这样，Unity 不可能那么亮 ⇒ S 的取值或采样区域仍有一处与 Unity 不一致。
+
+**本轮无代码改动**：试过的 ST 修正（改从 `doc.mat.mainTex.st` 取）在本机实测对 uniform/截图零差分
+（`uMainST` 仍为 1），已回退，不留无效补丁。下一步 r131：先把 (1)(2) 的装配链量清并修好，
+再回头验 S。
