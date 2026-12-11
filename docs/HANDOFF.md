@@ -1723,3 +1723,19 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   颜色-透明度语义（这两层 kw 无通道掩码，我方 `alphaCh` 走默认 `saturate(r+g+b)`，
   Unity 简单粒子 shader 取 `texel.a`）。静态推演，等 Unity 批渲恢复再取真值。
 - 环境：C 盘已清（16.9 GB 空闲），dev server 已在跑（5273）。
+
+### 【r144 结论（覆盖上一条 r143 进度）】
+- **假设否掉**：`Fuzz_Dark` / `Fuzz_Dark_Ground` 的 alpha 语义不是缺陷。两层材质在
+  `unity-api/arpg_arcane_aura.json` 里**都显式带通道**（idx2 `c_MainAlphaChannel [1,1,1,0]`、
+  idx3 `[0,0,0,1]`），我方 `saturate(dot(texel.rgba,uAlphaCh))` 与 Unity `SG_ChannelPickerAdd`
+  同构 ⇒ **不动 `alphaCh`**。
+- **逐层消融量化**（`_probe_hide.mjs` 一次会话一帧 hide=k，t=0.4，seed 20261210，12 张；
+  `_ablate144.py` 按 128² 块算）：Unity 更亮块质量 75.99 vs 我方更亮 68.12，整帧均值
+  0.0384 vs 0.0379 ⇒ **合成已不偏暗**（r142 前 −23%）。差额是「同一层换位置」：Trails 的
+  `Pearson(C,D) = −0.47`（相位差），Fuzz_Dark +0.225 但自身覆盖区一半是 surplus；
+  最小二乘强度倍数在 −1.6~+0.9 乱跳、符号不一致 ⇒ **没有可调系数收得掉的公共残差**。
+- **本轮零代码改动**，只加快诊脚手架 `.qa-p28\_probe_hide.mjs` / `_ablate144.py`（未跟踪）。
+- **下一步唯一有意义的路**：拿 Unity 逐层 solo 真值（批渲仍因团结授权静默退出不可用，
+  需用户在团结 Hub 重新登录）把「相位差」与「形状/贴图差」分开；否则继续调参＝造指标。
+- 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
+  `vite build` 成功 `dist/assets/index-DCC_6ESy.js` 1,534.75 kB。

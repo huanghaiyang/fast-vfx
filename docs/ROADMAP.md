@@ -4485,3 +4485,53 @@ onMeshReady(meshKey, () => {
 **遗留待查（下一轮）**：合成叠图里「上部烟团 Unity 更亮更大」仍指向 `Fuzz_Dark` /
 `Fuzz_Dark_Ground` 的**颜色-透明度语义**（这两层 kw 无通道掩码，我方走 `alphaCh` 默认掩码
 `saturate(r+g+b)`，Unity 简单粒子 shader 是取 `texel.a`）。Unity 批渲仍不可用，先做静态推演。
+
+### 8.r144 · 通道掩码假线索结案 ＋ 逐层消融量化（残差是相位，不是强度）
+
+**上轮遗留的假设（本轮验证并否掉）**：`Fuzz_Dark` / `Fuzz_Dark_Ground` 层级「kw 无通道掩码，
+我方走默认掩码 `saturate(r+g+b)`，Unity 取 `texel.a`」。**查数据即可判定，不需要批渲**：
+
+- `unity-api/arpg_arcane_aura.json` 里两层材质**都显式带**通道属性：
+  idx2 `Fuzz_Dark_Ground`：`c_MainTextureChannel [1,1,1,0]`、`c_MainAlphaChannel [1,1,1,0]`；
+  idx3 `Fuzz_Dark`：`c_MainTextureChannel [1,1,1,0]`、`c_MainAlphaChannel ** [0,0,0,1]**`。
+- 我方片元 `chA = saturate(dot(texel.rgba, uAlphaCh))`，与 Unity 图 `SG_ChannelPickerAdd`
+  （`docs\uberfxsg.hlsl` L702-720：先逐分量乘、四分量和再 `saturate`，标量广播）**公式同构**。
+  ⇒ 两层 alpha 语义本来就是对的，`unityDocFromApi` 的 `c_MainAlphaChannel` 直通没漏字段。
+  **假设作废，不动 alphaCh。**
+
+**逐层消融（新脚手架 `.qa-p28\_probe_hide.mjs` + `_ablate144.py`）**
+一次会话一帧，`hide=k` 隐藏第 k 层，t=0.4，固定 seed 20261210，共 12 张（`-1` 基线 + 0..10）。
+把 1024² 亮度按 8px 块降到 128² 后再算，压掉相位/AA 级噪声：
+
+| 层 | 我方贡献总量 ΣC | 占 Unity 更亮区份额 | Pearson(C, D) | 贡献质心(px) |
+| --- | --- | --- | --- | --- |
+| Fuzz_Dark_Ground (idx2) | 16.94 | 5.8% | −0.070 | (515,661) |
+| Fuzz_Dark (idx3) | 90.35 | 31.7% | +0.225 | (515,520) |
+| Trails (idx4) | 36.25 | 4.9% | **−0.470** | (508,580) |
+| Aura_Vertical (idx5) | 27.37 | 11.7% | −0.048 | (509,544) |
+| Aura_Vertical_Back (idx6) | 32.42 | 18.7% | +0.193 | (515,521) |
+| Ground_Noise (idx7) | 29.03 | 8.4% | −0.155 | (518,652) |
+| Radial_Noise (idx8) | 13.80 | 4.3% | −0.095 | (508,658) |
+| Runes (idx9) | 1.25 | 0.0% | −0.091 | (491,652) |
+| Ring_Runes (idx10) | 3.24 | 1.1% | −0.018 | (547,537) |
+| idx0/idx1（renderer 关） | 0 | 0 | 0 | — |
+
+（`D = L_unity − L_ours(−1)`；`C = L_ours(−1) − L_ours(hide_k)`。）
+
+**读数**：
+- 总差额**两侧几乎等量**：Unity 更亮的块质量 75.99，我方更亮 68.12；整帧均值 0.0384 vs 0.0379
+  ⇒ 合成已经**不偏暗**了（r142 前是 −23%）。
+- 差额不是「某层缺一半」，而是**同一层换了个位置**：`Trails` 的 `Pearson(C,D)` 为 **−0.47**
+  —— 我方拖尾最亮的地方恰好是 Unity 最不亮的地方，即已知的随机相位差（r143 结论的量化复核）。
+  `Fuzz_Dark`（贡献最大 90.3，质心 y=520 正好是画面中上部烟体）+0.225，是唯一在 Unity 更亮区
+  「同向」的大层，但它自己覆盖区里也有一半是 surplus ⇒ 也是相位/形状错位，不是整体偏暗。
+- 最小二乘「若调强度」估出的每层倍数（`C·s ≈ D`）在 −1.6 到 +0.9 之间乱跳、符号不一致
+  ⇒ **不存在一个能靠调亮度/alpha 系数收掉的公共残差**，任何调系数都是在造指标。
+
+**结论**：`Fuzz_Dark` 透明度语义假设作废；合成残差是**逐层随机相位**（Unity `Math.random` 流
+与我方不同实现），不是强度或通道语义 bug。**本轮不改渲染代码。**
+下一轮若还要压像素，唯一有意义的路径是拿 **Unity 逐层 solo 真值**（批渲目前仍因授权静默退出
+不可用），才能把「相位差」与「形状/贴图差」分开；否则会一直在相位上做无效拟合。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 一致 1779 / 派生 104 / 无出处 22 /
+diffs 0（1905 行）；`npx vite build` 成功。本轮零代码改动，纯诊断 + 台账。
