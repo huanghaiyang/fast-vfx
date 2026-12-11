@@ -4543,3 +4543,48 @@ diffs 0（1905 行）；`npx vite build` 成功。本轮零代码改动，纯诊
 - 强杀后 **Hub 立刻起新 `tuanjie.exe`（D:\unity-editor\Tuanjie Cowork\hub\tuanjie.exe）**
   ＋ `Tuanjie.Licensing.Client`，编辑器本体不再重启 ⇒ 与之前一致，**必须用户在团结 Hub 重新登录**。
 - 顺手清掉 `%TEMP%\qa-*` 残留 **176 个 Chrome 临时 profile**，C 盘空闲从 ~17GB 回到 **22.3GB**。
+
+### 8.r147 · 授权恢复 → **第一批逐层 solo 真值**：Runes「压成薄片」＝ ConeVolume 轴向长度没被消费
+
+**批渲恢复**：用户重新登录团结 Hub 后，`RenderAll` 用 `cmd.exe /c` **同步**执行即可出图
+（`Successfully resolved entitlement details`）；`Start-Process ... -WindowStyle Hidden` 这条老模板
+这次仍然不出 log 也不出图。产物 `.qa-p28\r147-uni-solo\`：9 层（idx2..10）× t=0.4/0.6 + `_composite`，
+共 20 张，`index.json` / `times.json` 落盘。我方同口径 `.qa-p28\r147-ours\idx2..idx10`（`_shot.mjs` 一帧一会话）。
+
+**逐层对照（`_cmp147b.py`：减背景，阈值 0.015 算有效面积/bbox/加光总量/peak）**
+
+| 层 | Unity area / bbox | 我方 area / bbox | 判读 |
+| --- | --- | --- | --- |
+| idx2 Fuzz_Dark_Ground | 0.0356 / 0.374×0.121 | 0.0338 / 0.366×0.118 | 一致 |
+| idx3 Fuzz_Dark | 0.0873 / 0.332×0.334 · peak 0.175 | 0.0872 / 0.332×0.333 · peak 0.175 | **像素级一致** |
+| idx4 Trails | 0.0103 / 0.180×0.184 · add 0.0054 | 0.0062 / 0.158×0.133 · add 0.0028 | 早期偏弱 2×（相位，叠图同环不同相位） |
+| idx5 Aura_Vertical | 0.0158 / 0.103×0.234 | 0.0174 / 0.155×0.256 | 偏宽 50%（只有 2 颗，疑相位） |
+| idx6 Aura_Vertical_Back | 0.0019 add / peak 0.152 | 0.0029 add / peak 0.218 | 偏亮 ~50% |
+| idx7 Ground_Noise | 0.0087 / 0.208×0.069 · peak 0.613 | 0.0114 / 0.255×0.081 · peak 0.845 | 偏大 31%、偏亮 38% |
+| idx8 Radial_Noise | 0.0104 / peak 0.430 | 0.0102 / peak 0.489 | 基本一致 |
+| **idx9 Runes** | **0.0009 / 0.139×0.138** · peak 0.980 | **0.0002 / 0.099×0.046** · peak 0.980 | **我方压成水平薄片** |
+| idx10 Ring_Runes | 0.0005 / **0.021×0.152** · peak 0.599 | 0.0010 / 0.165×0.160 · peak 0.968 | 我方多画一整圈符文 |
+
+**根因（idx9）**：`unity-api` 里 `shape` = `type 8 ConeVolume / r 0.3 / length 0.7 / angle 0 /
+radiusThickness 0.5 / rotation[-90,0,0] / lossyScale 2.4`。Unity 的 **ConeVolume 在 angle=0 时是沿轴的
+圆柱体积**（高 0.7×2.4 = 1.68 世界单位）；我方 `Q.ConeEmitter` 只在 `z=0` 的圆盘上撒点
+（`ConeEmitter.initialize` 里 `p.position.z = 0`，`emission.length` **从来没被消费**）⇒ 压成 0.046 高。
+
+**修复**（`src\core\quarksBridge.ts` `case 'cone'`）：先建 vendor emitter，若 `length > 1e-6` 且
+`coneAngle <= 1e-6`，用 `wrapEmitter` 在 `base.initialize` 之后补轴向长度 `p.position.z = -rnd()*coneLen`；
+其余（含 `Ground_Noise` 的 `Cone angle=25 / length=5`）**原样返回**——该口径未实测，不拿猜测换回归。
+
+**方向实测**：`z = +rnd()*length` → bbox (468,564,**y705-822**) 掉到画面下方；
+`z = -rnd()*length` → bbox (464,567,**y483-613**)，与 Unity (446,587, y496-636) 贴住（高度 130 vs 140 px）。
+
+**修后读数**：bbox 已对齐、peak 0.980 与 Unity 相同；`_crop2.py` 放大看两侧都是同尺寸符文（我方略小略淡），
+**面积仍是 Unity 的 1/4**（0.0002 vs 0.0009）⇒ 剩下的不是位置而是「可见符文数量/亮度」，
+下一步单独查 `Mana_Runes_fb` 图集 + `_USEALPHAOVERRIDE` + `textureSheetAnimation`（4×4 WholeSheet、
+`startFrame` 随机 0~0.9999、`frameOverTime` 恒 0，框架侧已按格取）。
+
+**合成复核**：r150 全层 t=0.4 `0.0387/0.0327/0.0870`（lum 0.0379）vs Unity `_composite` `0.0373/0.0335/0.0868`
+（0.0381）；t=0.6 我方 0.0440 vs Unity 0.0419（+5%）。**holy_trail 回归逐位相同**（t=0.6 `0.0553/0.0622/0.0888`、
+t=2.0 `0.0550/0.0610/0.0891`）⇒ 圆柱化没有波及别的 preset。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
+`npx vite build` 成功（`dist/assets/index-vWj0M2cb.js` 1,534.86 kB）。

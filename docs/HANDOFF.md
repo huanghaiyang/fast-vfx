@@ -1739,3 +1739,17 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   需用户在团结 Hub 重新登录）把「相位差」与「形状/贴图差」分开；否则继续调参＝造指标。
 - 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
   `vite build` 成功 `dist/assets/index-DCC_6ESy.js` 1,534.75 kB。
+
+### 【r147 结论（覆盖上一条 r144 进度）】
+- 团结授权恢复后，批渲**必须** `cmd.exe /c` 同步执行才稳定出图；已拿到第一批 **逐层 solo 真值**
+  `.qa-p28\r147-uni-solo\`（9 层 × t=0.4/0.6 + `_composite`）与同口径我方帧 `.qa-p28\r147-ours\`。
+- 逐层数字见 `docs\ROADMAP.md` 8.r147 表：**Fuzz_Dark（idx3）已像素级一致**（area 0.0873 vs 0.0872、
+  bbox 0.332×0.334 vs 0.332×0.333、peak 0.175 相同）⇒ 之前「大烟偏暗」方向本来就是错的。
+- **已修**：`Runes(idx9)` 的 `ConeVolume(angle=0)` 是**沿轴圆柱**，我方只在圆盘上撒点 ⇒ 压成 0.046 高薄片。
+  `quarksBridge.ts case 'cone'` 现在在 `length>0 && coneAngle==0` 时补 `p.position.z = -rnd()*coneLen`，
+  其余 cone（`Ground_Noise angle=25`）不动。修后 bbox 130px 高贴住 Unity 140px、peak 相同。
+- **仍开**：Runes 面积只有 Unity 1/4（图集/alphaOverride 方向）；`Ring_Runes(idx10)` 我方多画整圈符文
+  （area 2×、peak 0.968 vs 0.599）；`Ground_Noise(idx7)` +23%/+38%；`Aura_Vertical_Back(idx6)` 偏亮 ~50%；
+  `Aura_Vertical(idx5)` 偏宽 50%（2 颗粒子，疑相位）；`Trails(idx4)` t=0.4 偏弱 2×（相位）。
+- 合成：t=0.4 lum 0.0379 vs Unity 0.0381（几乎完全对齐）；t=0.6 +5%。`holy_trail` 回归逐位相同。
+- 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行 diffs 0；`vite build` 成功。

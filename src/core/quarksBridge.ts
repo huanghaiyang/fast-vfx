@@ -556,10 +556,23 @@ function emitterOf(doc: AnyDoc): any {
   const emitterMode = arcMode <= 3 ? (arcMode as Q.EmitterMode) : Q.EmitterMode.Random
 
   switch (String(e.shape || 'sphere')) {
-    case 'cone':
+    case 'cone': {
       // Unity Cone：apex 在原点，底面圆盘在 XY 平面（z=0，探针 halfExtent z=0、x/y≈radius），沿本地 +Z 张开；
       // 传入 vendor 的 angle 已是换算后的速度半角 β（见上），arc 限制方位角扇区。
-      return new Q.ConeEmitter({ radius, angle, arc, thickness: thick, mode: emitterMode })
+      const emitter = new Q.ConeEmitter({ radius, angle, arc, thickness: thick, mode: emitterMode })
+      // Unity ConeVolume（shapeType 8）在 angle=0 时退化成圆柱：是**沿本地的体积**，不是一张圆盘。
+      // 证据：Runes 层 Unity solo t=0.4 bbox 0.139×0.138（高 ≈ length 0.7 × lossyScale 2.4 = 1.68 世界单位），
+      // 我方按圆盘出点是 0.099×0.046 —— 缺的就是这段轴向高度（长度字段此前根本没被消费）。
+      // angle>0 的 Cone（如 Ground_Noise angle 25）不改：口径未实测，避免拿猜测换回归。
+      const coneLen = Number(e.length) || 0
+      const halfAngleDeg = Number(e.coneAngle) || 0
+      if (coneLen > 1e-6 && halfAngleDeg <= 1e-6) {
+        return wrapEmitter(emitter, (p: any) => {
+          p.position.z = -rnd() * coneLen
+        })
+      }
+      return emitter
+    }
     case 'hemisphere':
       // 探针实测：Unity Hemisphere 占 +Z 半空间（z≥0），与 vendor 默认朝向一致。
       return new Q.HemisphereEmitter({ radius, arc, thickness: thick, mode: emitterMode })
