@@ -1676,3 +1676,16 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   ③ `TRAIL_POINT_LAYOUT`（WebGPU）仍缺 `custom1`（未同步）。
 - 探针备忘（沿用）：一帧一会话；`sleep(3000)` 后再 `loadUnityPreset`；读 `InterleavedBufferAttribute` 走 `attr.data.array`；
   `renderFrame(同 t)` 会短路，消融必须递进 t。
+
+
+### 【r141 指针 · 补充（异步建系统空层已修）】
+
+- 真 bug（本轮唯一行为改动）：`engine.ts` 里 Mesh 系统走 `onMeshReady(...)` 异步重建，
+  回调**没置 `dirty`** ⇒ 静止态下那次 seek 之后建好的层永远是空帧（`Ground_Noise`/`Radial_Noise`
+  是 burst-only，`rate=0` 只有 `burst@0`），要等用户再动时间轴才出现。已改为重建后 `this.dirty = true`。
+- 曾试过 `pendingReplay`（播放态也重放）**已撤**：`seek()` reset 所有系统，播放中会整团闪一次。
+- 回归：合成 t=0.6 与 r140 逐像素一致（`r141-full2-t06` vs `r140-full` 直方图逐项相同）；
+  11 层 settle 后全部就位（Ground_Noise 3 / Radial_Noise 1，与 Unity dump 同数）。
+- 抓帧口径已改：`_shot.mjs` 在 `renderFrame` 前轮询「所有非隐藏粒子 runtime 都已有 `qs`」。
+- **合成 t=0.4 偏暗 23% 不是缺层**，是逐层亮度差；Unity 侧那团大烟体更亮。
+- 仍阻塞：团结引擎批渲启动即静默退出（授权掉线），需要用户在团结 Hub 重新登录后补 t=2.4 合成真值。

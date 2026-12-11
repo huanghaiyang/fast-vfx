@@ -796,7 +796,12 @@ export class FXEngine {
       if (isMesh && meshKey && !getMesh(meshKey)) {
         // 网格异步拉取完成后再重建一次（与回退路径 particles.ts 同一门控）；
         // 否则首帧未命中缓存时 Mesh 系统会一直静默缺失。
-        onMeshReady(meshKey, () => this.syncQuarks(rt, obj, doc))
+        // 异步到位后重建一次；`dirty` 会让 loop 在静止态按当前时间重放（r141 实测：
+        // 重建发生在某次 seek 之后时，burst-only 层要等这一次重放才有粒子）。
+        onMeshReady(meshKey, () => {
+          this.syncQuarks(rt, obj, doc)
+          this.dirty = true
+        })
         return
       }
       const tid = obj.render.textureId

@@ -4364,3 +4364,35 @@ r140 台账里把它当成「t=0.6 合成真值」比较，属口径错配。本
 （solo idx4 七时间点 `.qa-p28\r128-uni-s4`、合成 t=0.4 `.qa-p28\r121-uni-texw`、粒子 dump `.qa-p28\r129-uni-dump`）。
 
 **门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过（1m36s）。
+
+
+#### 8.r141.1 · 异步建系统后空层（真 bug，已修）
+
+**现象**：探针在 `loadUnityPreset` 后立刻 `renderFrame(0.6)`，`Ground_Noise` / `Radial_Noise`
+这两层连 `rt.qs` 都还没有（map 里没有键）：`Mesh` 粒子的几何是异步拉取的，`syncQuarks`
+命中 `onMeshReady(...)` 分支后 `return`，那次 seek 的逐帧快进里根本没有这两个系统。
+这两层是 **burst-only**（`rate=0`，只有 `burst@0 count 3 / 1`），所以建好后也必须从 0 重放才该有粒子。
+
+**根因**：`onMeshReady` 回调只重建系统、**没有把 `dirty` 置位** ⇒ 静止态下 loop 不会重放，
+该层一直空到用户再动一次时间轴；`dirty` 在播放态被忽略，所以也不会闪烁。
+
+**改法**（`src/core/engine.ts`，唯一行为改动，6 行）：
+```ts
+onMeshReady(meshKey, () => {
+  this.syncQuarks(rt, obj, doc)
+  this.dirty = true   // 静止态由 loop 的 `else if (this.dirty…)` 触发 seek(st.time) 重放
+})
+```
+
+**验证**
+- 回归：合成 t=0.6 逐像素与 r140 完全一致（`r141-full2-t06` vs `r140-full`，亮度直方图逐项相同）。
+- 层数：settle ≥300ms 后 11 层全部建成（`Ground_Noise` 3 / `Radial_Noise` 1，与 Unity dump 一致）。
+- 过程记录：先写过一版 `pendingReplay`（播放态也强制重放）——**已撤**：`seek()` 会 reset 所有系统，
+  播放中每来一个异步网格就整团闪一次；`dirty` 方案只在静止态重建一次，代价最小。
+
+**抓帧口径（诊断脚本已改）**：`.qa-p28\_shot.mjs` 在 `renderFrame` 前轮询
+「所有 `kind==='particles' && !qsHidden && !qsNoDraw` 的 runtime 都有 `qs`」，最多等 6s。
+早抓会静默少层，r141 之前的探针踩过这个坑（这也是第一次探针看到"两层不存在"的原因）。
+
+**附带澄清**：这 11 层在正常抓帧里**都是画出来的**，所以合成 t=0.4 偏暗 23% **不是缺层**，
+而是逐层亮度差（Unity 侧那团大烟体更亮）。缺层只发生在「load 后立刻抓第一帧」这条路径上。
