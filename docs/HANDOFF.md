@@ -1708,3 +1708,18 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   发射器随时间旋转（我方 `transform` 目前只有静态 TRS）。
 - 仍阻塞：团结引擎批渲启动即静默退出（授权掉线），t=2.4 合成真值与逐层 solo 真值补不了，
   需用户重新登录团结 Hub。缺真值的这段时间按"已有 t=0.4 / 0.6 真值 + 内部一致性"推进。
+
+### 【r143 结论（覆盖上一条 r143 进度）】
+
+- **上轮的「宽度曲线没接上」是错误判断，已撤**：`_probe_trail_shape.mjs` 读的是批次自身
+  `material.userData`，而 `TrailBatch.rebuildMaterial()` 会 `new ShaderMaterial`、不继承 userData。
+  改读 `batch.settings.material` 后：`trailShape` 存在，LUT 33 点，`head 0.398 / max 1.532`，
+  等于 `0.26×1.531885` ⇒ `widthOverTrail` 与 `curveMultiplier` **都已接上**。
+- 拖尾层已到「同分布」：t=0.6 双方 9 颗、到发射器中心距离 0.70~0.72（ShapeSphere radius 0.7）、
+  size 0.276 vs 0.275、发射器位置 0.84（= 0.7×1.2 父级缩放）全部一致；
+  只有方位角分布不同（我方 x span 0.996≈90°，Unity 1.589≈180°）⇒ 随机流实现差异，不是建模错误。
+- 因此 `TrailBatch` / `trailsGate` 本轮不动。solo 笔画 8.2 vs 12.4px 是**重叠量**差，不是宽度公式差。
+- **下一轮方向**：合成叠图上半部 Unity 烟团更亮更大 → 查 `Fuzz_Dark` / `Fuzz_Dark_Ground` 的
+  颜色-透明度语义（这两层 kw 无通道掩码，我方 `alphaCh` 走默认 `saturate(r+g+b)`，
+  Unity 简单粒子 shader 取 `texel.a`）。静态推演，等 Unity 批渲恢复再取真值。
+- 环境：C 盘已清（16.9 GB 空闲），dev server 已在跑（5273）。

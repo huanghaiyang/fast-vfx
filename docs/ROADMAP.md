@@ -4449,9 +4449,39 @@ onMeshReady(meshKey, () => {
 - 回归 holy_trail（改动前 `r142-holy-before` / 后 `r142-holy-after`，同会话同 seed）：
   t=0.6 `0.0626→0.0627`、maskMean `0.3078→0.3086`；t=2.0 `0.0617→0.0618`、`0.2994→0.3003`，
   cover/bbox 完全不动 ⇒ 该规则不是"为某个 preset 开的后门"，是普适语义，换掉不伤别人。
-- 门禁三项：`vue-tsc` 0 / `qa-trace` 1905 行、`一致 1779 / 派生 104 / 无出处 22 / diffs 0` / `vite build` 3? 见提交。
+- 门禁三项：`vue-tsc` 退 0；`qa-trace` 1905 行（`一致 1779 / 派生 104 / 无出处 22 / diffs 0`）；
+  `vite build` 成功（`dist/assets/index-DCC_6ESy.js` 1,534.75 kB，gzip 431.42 kB）。
 
 **下一轮入口（r143）**：叠图 `r142-full-diff-t04.png`（红＝我方、绿＝Unity）显示
 ① 我方中段多出一条横向亮带（Unity 没有）；② 上部烟团 Unity 更亮更大。
 亮度量级已收口，接下来是**逐层位置/尺度/旋转**（尤其 `Aura_Vertical`、`Fuzz_Dark` 的
 缩放与 y 偏移，以及 idx4 弧线是否由发射器随时间旋转形成）。
+
+#### 8.r143 · 拖尾厚度是假线索；真残差是粒子随机相位
+
+**先纠一条上轮写的错判**：`_probe_trail_shape.mjs` 读的是**批次自己的** `material.userData`
+（`TrailBatch` 在 `rebuildMaterial()` 里 `new ShaderMaterial`，不继承来源材质的 userData），
+所以 `hasShape:false` 是探针误读，不是桥接没接 LUT。用 `settings.material` 重测：
+
+- `trailShape` 存在，`width` LUT 33 点，`head=0.398 / mid=1.215 / max=1.532`，
+  `head ≈ 0.26×1.531885` ⇒ **`widthOverTrail` 曲线与 `curveMultiplier` 都已接上**；
+  `sizeAffectsWidth=true`、`inheritColor=true`、`textureScale=[2,2]` 也都到位。
+- 顶点缓冲 `width` 属性：`max 0.4757`（≈ 粒子 size 0.31 × LUT 1.53），其余为 0 的未用槽位。
+- 所以「我方笔画 8.2px / Unity 12.4px」不是宽度公式差，是**丝带在画面上重叠量不同**。
+
+**真残差（t=0.6 双方都有粒子级真值）**
+- 我方（`_probe_pos24.mjs 0.6`，9 颗，局部坐标）：`x −0.432~0.564 / y −0.634~0.615 / z −0.433~0.516`。
+- Unity（`r129-uni-dump` idx4 frames[0.6]，9 颗，世界坐标）：`x −0.788~0.801 / y 0.042~1.571 / z −0.432~0.590`。
+- 逐颗用「到发射器中心 (0,0.84,0) 的距离」核：`0.71 / 0.70 / 0.72 / 0.72`，与 ShapeModule
+  `Sphere radius=0.7`（`radiusThickness=0`，表面采样）一致；size 均值 0.276 vs Unity 0.275。
+  ⇒ **半径、尺寸、数量、发射器位置（0.84 = 0.7 × 父级 1.2）全部对得上**。
+- 差异只在**方位角分布**：我方 x 跨度 0.996（≈90° 张角），Unity 1.589（≈180°）。
+  两边是同一分布的不同实现：球面方向随机流不同 ⇒ **同一时刻的相位不同，不是建模错误**。
+  这也解释了 solo 叠图里「绿＝Unity 在上左、红＝我方在下右」的两段弧。
+
+**结论**：拖尾层已到「同分布」；再往下抠单帧相位等于抠 Unity 的 RNG 序列，收益低，
+登记为已知缺口，本轮不再动 `TrailBatch` / `trailsGate`。
+
+**遗留待查（下一轮）**：合成叠图里「上部烟团 Unity 更亮更大」仍指向 `Fuzz_Dark` /
+`Fuzz_Dark_Ground` 的**颜色-透明度语义**（这两层 kw 无通道掩码，我方走 `alphaCh` 默认掩码
+`saturate(r+g+b)`，Unity 简单粒子 shader 是取 `texel.a`）。Unity 批渲仍不可用，先做静态推演。
