@@ -4535,3 +4535,11 @@ onMeshReady(meshKey, () => {
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 一致 1779 / 派生 104 / 无出处 22 /
 diffs 0（1905 行）；`npx vite build` 成功。本轮零代码改动，纯诊断 + 台账。
+
+#### 8.r144.1 · 团结批渲再试一次：仍卡在授权（证据记录）
+- 15:17 启动 `RenderAll -vfxSoloIndex "2,3"`（`-vfxTimes "0.4,0.6"`，1024，固定机位）：
+  进程起来（PID 30200，113MB），但 **4 分钟内 CPU 只涨 25s→25.3s**、`-logFile` 0 输出、
+  输出目录 0 文件 ⇒ 卡在授权握手，不是渲染慢。
+- 强杀后 **Hub 立刻起新 `tuanjie.exe`（D:\unity-editor\Tuanjie Cowork\hub\tuanjie.exe）**
+  ＋ `Tuanjie.Licensing.Client`，编辑器本体不再重启 ⇒ 与之前一致，**必须用户在团结 Hub 重新登录**。
+- 顺手清掉 `%TEMP%\qa-*` 残留 **176 个 Chrome 临时 profile**，C 盘空闲从 ~17GB 回到 **22.3GB**。
