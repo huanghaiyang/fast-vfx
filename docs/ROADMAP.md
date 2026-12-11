@@ -4588,3 +4588,43 @@ t=2.0 `0.0550/0.0610/0.0891`）⇒ 圆柱化没有波及别的 preset。
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
 `npx vite build` 成功（`dist/assets/index-vWj0M2cb.js` 1,534.86 kB）。
+
+### 8.r148 · `-vfxQuadDump` 真值：**Billboard 也吃 3D 初始旋转**；SVD 压扁路线证伪并撤回
+
+**取证**（`-vfxQuadDump 1`，`-vfxSoloIndex "2,10"`，t=0.4，1024，固定机位 `0,4,12`→`0,1.5,0` fov46；
+日志 `.qa-p28\logs\uni-r151-quad.log`）：
+
+| 层 | render mode | quadEdge(world) | 四角投影像素 | 判读 |
+| --- | --- | --- | --- | --- |
+| idx2 Fuzz_Dark_Ground | Billboard | 7.2 × 7.2 | (782,567)(242,567)(32,806)(992,806) | **梯形/斜置**：底边 540px、顶边 961px，侧边斜 238px |
+| idx3 Fuzz_Dark | Billboard | 7.2 × 7.2 | (166,307)(858,307)(858,999)(166,999) | 正交直角矩形（无 3D 旋转） |
+| idx5 Aura_Vertical | Stretch | 2.586 × 1.434 | (443,658)(440,411)(584,411)(581,658) | 竖直长条 |
+| idx7 Ground_Noise | Mesh | — | 342 顶点 | 网格 |
+| idx9 Runes | Billboard | 0.195 × 0.195 | (458,543)(477,543)(477,563)(458,563) | 正交矩形（X/Y 恒 0，只吃 Z） |
+| idx10 Ring_Runes | Billboard | 1.9 × 1.9 | (512,625)(489,710)(482,534)(508,468) | **几乎共线**的细条 ⇒ 面片被转得几乎侧对相机 |
+
+配合 `unity-api` 的 Rot 字段：idx2 `startRotation3D=true`、`startRotationX` = **Constant 1.5708（90°）**；
+idx10 `startRotation3D=true`、X/Y/Z 全是 `0..2π` 随机。idx9 X/Y 恒 0、Z 随机 ⇒ 只有 2D roll。
+**结论**：Unity 的 Billboard 面片先朝相机，**再被粒子 3D 初始旋转绕世界轴整体转走**；
+我方的 billboard 顶点路只吃 2D roll（`particle_vert.glsl.ts` 的 `rotate(rotation)`），
+所以 idx10 画成整圈正圆符文（Unity 是一条细椭圆），idx2 画成正对相机的方块。
+
+**试过的实现（已撤回）**：在 `three/ParticleSystem.ts` spawn 分支把粒子四元数投影成 2×2，
+做闭式 SVD 拆成「roll + size.xy 压扁」（圆环类贴图在正交投影下确实等价）。实测：
+- idx10 solo：area 0.0010 → **0.0005**、add 0.0003 → 0.0001（与 Unity 0.0005 / 0.0001 相等），
+  但 bbox 变成 165×79 的横向扁块，Unity 是 21×155 的竖向细条 ⇒ 压扁方向取决于随机抽到的轴。
+- idx2 solo：**整层消失**（`_probe_part.mjs` 打进粒子 `size=[6, 0, 6]`，y 恒 0）。
+  原因：idx2 的 X 是**定值 90°**，SVD 给 `sy=|cos90|=0`；而 Unity 那张梯形 quad 的 238px 高度
+  来自「平面包含视线方向时的透视消失带」——正交投影的 2×2 线性模型根本表达不了。
+- 合成整帧 t=0.4 lum 0.0379 → **0.0368**（Unity 0.0381），蓝通道 0.0870 → 0.0816 ⇒ 指标反而变差。
+故整段改动**回滚**（`git status` 干净，工作树 = `49b854b`）。
+
+**正确做法（下一轮）**：不能靠 size 压扁，必须在 billboard 顶点路里带**逐粒子四元数**：
+`BatchLayouts.ts` 给 BILLBOARD 布局加 `rotationQ`（vec4），`BaseSpriteBatch` 把
+`particle.rotation` 作为四元数写入（目前非 Mesh 分支写的是 float roll），
+`particle_vert.glsl.ts` 里把 `rotatedPosition` 用 `q_view` 旋转后再投影
+（`q_view = q_cam · q_particle · q_cam⁻¹`），WebGPU 镜像同步改。
+这样 idx2 的 90° 会正确地压成「透视消失带」，idx10 会得到细椭圆。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
+本轮无代码净改动（试探改动已回滚），只加诊断脚手架 `_prefab_probe.py` / `_probe_part.mjs` / `_uni151.cmd`（未跟踪）。

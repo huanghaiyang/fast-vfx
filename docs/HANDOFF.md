@@ -1753,3 +1753,17 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   `Aura_Vertical(idx5)` 偏宽 50%（2 颗粒子，疑相位）；`Trails(idx4)` t=0.4 偏弱 2×（相位）。
 - 合成：t=0.4 lum 0.0379 vs Unity 0.0381（几乎完全对齐）；t=0.6 +5%。`holy_trail` 回归逐位相同。
 - 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行 diffs 0；`vite build` 成功。
+
+### 【r148 结论（覆盖上一条 r147 进度）】
+- **新真值工具**：团结批渲 `-vfxQuadDump 1` 给出每层 quad 的四角屏幕像素（`[RTQ]` 行），
+  实测 ARPG idx10 Ring_Runes（Billboard）的 quad 四角几乎共线、idx2 的 quad 是梯形 ⇒
+  **Unity 的 Billboard 也吃 3D 初始旋转**（idx2 X 定值 90°，idx10 X/Y/Z 随机 0..2π），
+  idx9 Runes（X/Y=0）只吃 2D roll。我方 billboard 顶点路只吃 2D，故 idx10 画成整圈符文。
+- **试过 SVD 压扁（已回滚）**：画布侧把四元数投影成 2×2 再拆 roll+size 压扁，idx10 的 area/add
+  确实与 Unity 相等，但 idx2（X=90°）被压成 `size.y=0` 整层消失 —— 正交 2×2 模型无法表达
+  「平面含视线方向时的透视消失带」；合成 lum 0.0379 → 0.0368，指标反而更差。
+- **下一轮正解**：billboard 顶点路带逐粒子四元数（`BatchLayouts` 加 `rotationQ` vec4 +
+  `BaseSpriteBatch` 写四元数 + `particle_vert.glsl.ts` 用 `q_view = q_cam·q_particle·q_cam⁻¹`
+  旋转后再投影 + WebGPU 镜像）。计划已写进 ROADMAP 8.r148。
+- 本轮净代码改动为零；r147 的 Runes 圆柱化修复已提交（`49b854b`）。
+- 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行 diffs 0。
