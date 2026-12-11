@@ -4669,3 +4669,40 @@ idx10 `startRotation3D=true`、X/Y/Z 全是 `0..2π` 随机。idx9 X/Y 恒 0、Z
 （`TRAIL_POINT_LAYOUT`、WebGPU billboard 材质）仍未同步 rotationQ，本轮只覆盖 WebGL 路径。
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。
+
+### 8.r150 `_AlphaOverride` 图集 mipmap 与 Unity 导入口径对齐（idx9 Runes 面积 -76% 的真因）
+
+**现象**：全层复核表里 arpg_arcane_aura idx9 Runes solo t=0.4 遮罩面积 0.00025 vs Unity 0.0010
+（-76%），并排图（`.qa-p28\r172-idx9-sbs.png`）上我方一颗粒子里是「糊成一团的碎点阵」，
+Unity 是「单个清晰符文」。
+
+**排查（都不是 tile 映射问题）**：`[RTQ]` 真值（`.qa-p28\logs\uni-r184.log`）给出 Runes quad
+边长 0.195 世界单位（= size 0.081 × lossyScale 2.4，屏幕 19.6px）、uv0=(0.5,0.75)/uv1/uv2 恰好
+落在 4×4 图集第 3 列第 4 行；我方 `_probe_sz3.mjs` 实测 instance `size=0.173`（同口径正常）、
+`uvTile=2`、`tileCount=(4,4)`、`?dbgUv=1` 读出的 vUv 落在单格范围内、`?dbgTileIdx=1` 落在单格、
+`?dbgConst=1` 给出 quad 15–17px（Unity 19.6px）。即 UV/tile/quad 尺度的口径都对。
+
+**真因**：`_AlphaOverride` 图集是无 mip + LinearFilter（`src\core\textures.ts:1149-1152` 默认
+`generateMipmaps=false / LinearFilter`）。单格 1024² 压进 ~17px 的 quad 时缩比 60×，GL 只点采
+4 个纹素 ⇒ 薄笔画被采崩成稀疏碎片，积分面积远低于图集真值。Unity 侧该图导入是
+`enableMipMap 1 + maxTextureSize 2048`，天然带 mip 链（2048 级正好对上）。
+
+**修复**：`src\vendor\quarks\three\uberfxMaterial.ts` 在装配 `UBERFX_ALPHAMAP` 时，按 Unity 导入口径
+恒给遮罩图集开 mipmap（`generateMipmaps=true / minFilter=LinearMipmapLinearFilter /
+magFilter=LinearFilter`）；原来的诊断旋钮 `?aoMips=1` 反转成 `?aoNoMips=1`（反向 A/B 用）。
+不是系数补丁 —— 对应的是 Unity 的导入设置本身，语义一致。
+
+**A/B（t=0.4）**
+- idx9 solo：面积 0.00025 → **0.00084**（Unity 0.0010，从 -76% 收到 **-16%**）；
+  bbox 464..569/482..615 vs Unity 445..587/496..636；**mean 0.03159 vs Unity 0.03175（-0.5%）** ——
+  之前是「面积小 76% 但同样亮」的碎片，现在是「字形连通、亮度对齐」。
+- 并排 `.qa-p28\r189-sbs.png`（左开 mip / 右 Unity）：符文可读、体量一致。
+- 合成整帧 t=0.4：我方 `0.08697`（area 0.23524 / bbox 237..798×259..811）vs Unity `0.0863`
+  （area 0.23511 / bbox 223..793×270..822），总体无回归。
+- holy_trail 纯净基线回归：t=0.6 `0.0552/0.0622/0.0888` vs 基线 `0.0553/0.0622/0.0888`；
+  t=2.0 `0.0550/0.0610/0.0891` vs `0.0550/0.0611/0.0891`（±0.0001，无影响）。
+
+**遗留**：① idx9 仍差 16% 面积 + bbox 略小（随机 seed 不同决定粒子落点，未做逐粒子钉死对拍）；
+② idx05/06/07/10 的残差（宽/面积/peak）本轮未动；③ WebGPU 镜像仍未同步 rotationQ（r149 遗留）。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。

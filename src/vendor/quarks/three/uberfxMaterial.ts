@@ -43,10 +43,14 @@ const DBG_CONST = ( () => {
     return m ? parseFloat( m[ 1 ] ) : -1;
 } )();
 
-// r85 诊断（默认关）：`?aoMips=1` 给 _AlphaOverride 图集打开 mipmap。
-// 4096² 的 5×5 图集每格 819²，压进 ~190px 的 quad 时缩比 4.3×；没有 mip 的 LinearFilter
-// 只做 4 邻域点采，遮罩会退化成稀疏碎片（积分 0.028，图集真值 0.21）。Unity 侧带 mip。
-const AO_MIPS = typeof location !== 'undefined' && /(?:^|[?&])aoMips=1(?:[&#]|$)/.test( location.search );
+// r150：_AlphaOverride 图集按 Unity 导入设置（enableMipMap 1）恒开 mipmap。
+// 依据：图集单格（如 Runes 的 Mana_Runes_fb 4×4）压进 15~20px 的 quad 时缩比数十倍，
+// 无 mip 的 LinearFilter 只做 4 邻域点采 ⇒ 遮罩退化成稀疏碎片：arpg_arcane_aura idx9 solo
+// t=0.4 遮罩面积只有 Unity 的 24%（0.00025 vs 0.0010），符文看起来是「碎点阵」而不是单个符文；
+// 开 mip 后 0.00084（83%），字形连通度与 Unity 一致（.qa-p28\r171-ours vs \r189-mips vs
+// \r147-uni-solo）。Unity 侧导入是 enableMipMap 1 + maxTextureSize 2048，mip 链里正好含 2048 级。
+// `?aoNoMips=1` 保留为反向 A/B 旋钮（诊断用，不进产品语义）。
+const AO_NO_MIPS = typeof location !== 'undefined' && /(?:^|[?&])aoNoMips=1(?:[&#]|$)/.test( location.search );
 
 // r95 诊断（默认关）：`?aoZoom=<f>` 把 _AlphaOverride 的采样窗口绕「所在图集格中心」缩放。
 // 用途单一：r94 已排除贴图/mip/uv 拼接/格号/quad 边长，剩下唯一自洽的解释是
@@ -197,11 +201,9 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         // 第二张贴图（Unity 的 _AlphaOverride）：轮廓/遮罩放在这张上
         defines['UBERFX_ALPHAMAP'] = '';
         const aoTex = uberfxTexGet(uf.alphaMap);
-        // r85 诊断（默认关）：`?aoMips=1` 给这张 4096² 图集打开 mipmap。
-        // 单格 819² 被压进 ~190px 的 quad 时缩比 4.3×，minFilter 若是 LinearFilter 且无 mip，
-        // GL 只点采 4 个纹素 ⇒ 遮罩退化成稀疏碎片、积分值远低于图集真值（实测 0.028 vs 0.21）。
-        // Unity 侧导入是 enableMipMap 1 + maxTextureSize 2048，天然带 mip。
-        if (AO_MIPS && aoTex && (aoTex as any).isTexture) {
+        // r150：按 Unity 导入设置（enableMipMap 1）给遮罩图集恒开 mipmap。
+        // 无 mip 时图集单格压进十几像素的 quad 只会点采 4 个纹素 ⇒ 遮罩碎片化、面积只有 Unity 的 24%。
+        if (!AO_NO_MIPS && aoTex && (aoTex as any).isTexture) {
             const tx = aoTex as any;
             tx.generateMipmaps = true;
             tx.minFilter = LinearMipmapLinearFilter;

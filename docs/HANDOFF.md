@@ -1788,3 +1788,16 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **改动清单**：`BatchLayouts.ts`、`BaseSpriteBatch.ts`、`ParticleSystem.ts`、
   `shaders/particle_vert.glsl.ts`、`SpriteBatch.ts`、`core/quarksBridge.ts`；
   `D:\unity-editor\...\BatchRenderVFX.cs` 的 `rot3` dump 未提交（非 git 仓库）。
+
+### 【r150 结论】
+- **idx9 Runes 面积 -76% 的真因不是 tile/UV 映射，是遮罩图集没有 mip。** `[RTQ]` 真值证明
+  Unity 侧 quad 0.195 世界单位 / 19.6px、uv0=(0.5,0.75) 恰好落在 4×4 第 3 列第 4 行；我方
+  `size=0.173`、`uvTile=2`、vUv 落在单格、quad 15–17px，口径全对。
+- **修复**：`uberfxMaterial.ts` 装配 `UBERFX_ALPHAMAP` 时按 Unity 导入（`enableMipMap 1`）
+  恒开 mipmap；诊断旋钮反转成 `?aoNoMips=1`。
+- **数字**（t=0.4）：idx9 solo 面积 0.00025→0.00084（Unity 0.0010，-16%），mean 0.03159 vs
+  0.03175；合成 0.08697 vs Unity 0.0863；holy_trail 基线 ±0.0001 无回归。
+- **下一步**：idx9 剩余 16% 面积与 bbox 差需要逐粒子钉死（seed/起始角）才能再收；接着
+  修 idx07 Ground_Noise +33% 面积 / peak 0.92 vs 0.61、idx05 宽度 159 vs 105。
+- **门禁全绿**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
+- **改动清单**：`src\vendor\quarks\three\uberfxMaterial.ts`（单文件）。
