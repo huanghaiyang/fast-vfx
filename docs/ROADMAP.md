@@ -4240,3 +4240,37 @@ solo idx4：maskMean 0.4708~0.7177（Unity 0.4864~0.5598）、cover 0.0066~0.031
 - 截图：`.qa-p28/r138-unitytab.png`、`r138-unitytab2.png`（Fuzz_Dark 的发射形状标「Unity 未启用」，字段仍可读）、`r138-fxtab.png`。
 
 **门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
+
+
+### 8.r139 · 拖尾长度时间口径改造 + A/B 探针口径纠正
+
+**改动（语义修正，不是产品补丁）**
+- `TrailParticle` 增 `lengthSec / baseLengthSec`、`RecordState` 增 `ageAt`、`TrailSettings` 增可选 `trailLengthSec`；
+  `TrailParticle.update()` 在 `lengthSec > 0` 时按「秒」逐点出队（`this.age - head.ageAt > lengthSec`），否则退回旧的样本数口径；
+  `BaseTrailBatch.sampleTable()` 的 sizeAffects 缩放优先缩 `baseLengthSec`。
+- 桥接层 Trails 分支传 `trailLengthSec = trailLifeSec`（Unity `TrailModule.time` 语义），样本数只作旧口径兜底。
+
+**结论：这条不是「solo idx4 面积/亮度偏大」的根因**
+- 该 preset 粒子寿命 1s、拖尾 time 1s ⇒ 采样点数 ≈ age × 30 约 12~21 点，**从未触及旧 60 样本上限**；
+  改造前后 t=0.6 / t=2.4 的 cover / bright60 / maskMean **逐位相同**（探针 `_probe_len3.mjs` 已证 `trailSec=1`、粒子 `lengthSec=1`、`previous.length` 12~21 生效）。
+- 保留改动：它是 Unity 语义层的正确实现（旧样本数口径在 30fps 重放步长下等于 2 秒，对寿命 >1s 的拖尾会翻倍），只是本预设不命中。
+
+**两个曾被否定的方向被证伪（探针口径错误，不是产品问题）**
+1. 拖尾宽度消融「三档画面完全相同」→ 假象。`renderFrame(同一个 t)` 对同一时间点会短路，`batch.update()` 没重跑。
+   按 t 递进重放（2.40 / 2.41 / 2.42 …）后：`lineWidth = 4` ⇒ cover 0.0308 → 0.0740；宽度 LUT ×2 ⇒ 0.0308 → 0.1578；
+   颜色 LUT 归零 ⇒ 0.0308 → 0.0249。**宽度/颜色 LUT 都在生效。**
+2. 「改宽度 LUT 无效」是因为改的是 `qs.rendererSettings.material`，而实际批次挂在 `e.quarks.batches[i].settings.material`
+   上（两者不是同一对象）。A/B 必须改 batch 上的那份。
+
+**当前证据与残差方向**
+- 粒子级已对齐：t=2.4 ours count 14 / size 0.2372 vs Unity 14 / 0.2396。
+- 画面：t=0.6 面积比 1.06×（基本贴合），t=2.4 面积 0.0315 vs Unity 0.0200、bright60 0.0241 vs 0.0141（≈1.6~2.0×），
+  **差异随年龄增长** ⇒ 不是恒定宽度/裁剪问题，指向「每颗粒子的运动弧长（速度 × 年龄）比 Unity 大」，
+  即 `velocityOverLifetime`（拖尾粒子 dump 里 velocity 恒 0，拿不到真值）这一侧。
+- Unity 拖尾几何真值仍未取到：`-vfxTrailDump` 的 `BakeMesh` 对 Trail 渲染器返回 NaN bounds，异常中断批渲，该路径已废。
+
+**探针口径修正（写进脚本注释）**
+- `InterleavedBufferAttribute` 没有 `.array`，必须 `attr.data.array[v*stride + offset]`；直接把它当 float 数组读会得到 -1.2…20 的垃圾值。
+- 抓帧统计必须「一个时间点一个会话」，同会话连续 render 会带上一帧拖尾残留。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。

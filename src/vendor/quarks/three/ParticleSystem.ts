@@ -915,6 +915,11 @@ export class ParticleSystem implements IParticleSystem {
                     emissionState.time / this.duration,
                 );
                 trail.baseLength = trail.length;
+                // Unity TrailModule.time（秒）：由桥接层写入，逐粒子拷一份做时间裁剪；
+                // 0/缺省时退回上面的样本数口径。
+                const lenSec = Number((this.rendererEmitterSettings as any).trailLengthSec) || 0;
+                (trail as any).lengthSec = lenSec;
+                (trail as any).baseLengthSec = lenSec;
             }
 
             this.emitterShape.initialize(particle, emissionState);
@@ -1082,7 +1087,12 @@ export class ParticleSystem implements IParticleSystem {
                 if (sizeAffects) {
                     const startY = particle.startSize.y || 1;
                     const sizeRatio = Math.max(0.001, particle.size.y / startY);
-                    particle.length = Math.max(1, Math.round(particle.baseLength * sizeRatio));
+                    // 时间口径（Unity 秒）优先：拖尾时长按尺寸比例缩放；样本数口径保留旧行为。
+                    if ((particle as any).baseLengthSec > 0) {
+                        (particle as any).lengthSec = Math.max(0.001, (particle as any).baseLengthSec * sizeRatio);
+                    } else {
+                        particle.length = Math.max(1, Math.round(particle.baseLength * sizeRatio));
+                    }
                 }
                 particle.update();
             }
@@ -1278,6 +1288,9 @@ export class ParticleSystem implements IParticleSystem {
             rendererSettingsJSON = {
                 startLength: (this.rendererEmitterSettings as TrailSettings).startLength.toJSON(),
                 followLocalOrigin: (this.rendererEmitterSettings as TrailSettings).followLocalOrigin,
+                trailLengthSec: (this.rendererEmitterSettings as any).trailLengthSec,
+                sizeAffectsLifetime: (this.rendererEmitterSettings as TrailSettings).sizeAffectsLifetime,
+                dieWithParticles: (this.rendererEmitterSettings as TrailSettings).dieWithParticles,
             };
         } else if (this.renderMode === RenderMode.Mesh) {
             rendererSettingsJSON = {};
@@ -1361,6 +1374,9 @@ export class ParticleSystem implements IParticleSystem {
                         ? ValueGeneratorFromJSON(trailSettings.startLength)
                         : new ConstantValue(30),
                 followLocalOrigin: trailSettings.followLocalOrigin,
+                trailLengthSec: (trailSettings as any).trailLengthSec,
+                sizeAffectsLifetime: trailSettings.sizeAffectsLifetime,
+                dieWithParticles: trailSettings.dieWithParticles,
             };
         } else if (json.renderMode === RenderMode.Mesh) {
             rendererEmitterSettings = {};
@@ -1511,6 +1527,9 @@ export class ParticleSystem implements IParticleSystem {
             rendererEmitterSettings = {
                 startLength: (this.rendererEmitterSettings as TrailSettings).startLength.clone(),
                 followLocalOrigin: (this.rendererEmitterSettings as TrailSettings).followLocalOrigin,
+                trailLengthSec: (this.rendererEmitterSettings as any).trailLengthSec,
+                sizeAffectsLifetime: (this.rendererEmitterSettings as TrailSettings).sizeAffectsLifetime,
+                dieWithParticles: (this.rendererEmitterSettings as TrailSettings).dieWithParticles,
             };
         } else if (this.renderMode === RenderMode.StretchedBillBoard) {
             rendererEmitterSettings = {

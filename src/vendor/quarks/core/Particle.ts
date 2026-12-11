@@ -264,11 +264,13 @@ export class RecordState {
      * @param {Vector3} position - The position of the particle.
      * @param {number} size - The size of the particle.
      * @param {Vector4} color - The color of the particle.
+     * @param {number} ageAt - 该采样点记录时的粒子年龄（秒），供按秒裁剪使用。
      */
     constructor(
         public position: Vector3,
         public size: number,
-        public color: Vector4
+        public color: Vector4,
+        public ageAt = 0
     ) {}
 }
 
@@ -339,6 +341,18 @@ export class TrailParticle implements Particle {
      */
     baseLength = 100;
     /**
+     * Unity TrailModule.time（秒）。>0 时拖尾按「年龄差 > trailLengthSec」裁剪采样点，
+     * 与 Unity 的秒语义一致；此时 `length`（样本数）不再作为上限，只保留一个硬上限
+     * 防止极小步长下无界增长。0 表示退回旧的样本数口径。
+     * @type {number}
+     */
+    lengthSec = 0;
+    /**
+     * 出生时记录的 trailLengthSec 基值，供 sizeAffectsLifetime 逐帧比例缩放。
+     * @type {number}
+     */
+    baseLengthSec = 0;
+    /**
      * Speed modifier of the particle.
      * @type {number}
      */
@@ -366,14 +380,29 @@ export class TrailParticle implements Particle {
      */
     update() {
         if (this.age <= this.life) {
-            this.previous.push(new RecordState(this.position.clone(), this.size.x, this.color.clone()));
+            this.previous.push(new RecordState(this.position.clone(), this.size.x, this.color.clone(), this.age));
         } else {
             if (this.previous.length > 0) {
                 this.previous.dequeue();
             }
         }
-        while (this.previous.length > this.length) {
-            this.previous.dequeue();
+        if (this.lengthSec > 0) {
+            // Unity TrailModule.time 是秒：最旧采样点只要「当前年龄 - 记录年龄」超过
+            // trailLengthSec 就出队。这样拖尾的世界长度 = 速度 × 秒数，与模拟步长无关
+            // （旧的样本数口径在 1/30 快进时会变成 2 秒，导致拖尾长度翻倍）。
+            while (this.previous.length > 1) {
+                const head = this.previous.front();
+                if (!head || this.age - head.ageAt <= this.lengthSec) break;
+                this.previous.dequeue();
+            }
+            // 硬上限：拖动时间轴时步长很小时避免无界增长（1s @1/240 = 240 点，留足余量）。
+            while (this.previous.length > 1024) {
+                this.previous.dequeue();
+            }
+        } else {
+            while (this.previous.length > this.length) {
+                this.previous.dequeue();
+            }
         }
     }
 

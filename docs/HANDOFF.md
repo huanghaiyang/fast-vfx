@@ -1627,3 +1627,14 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   粒子级曲线没有上提到 `doc.tracks`，顶层时间轴仍是编辑层。
 - 下一步主线不变：solo idx4 cover 偏大 1.4×、合成 meanLum 低 10~20%（逐层 idx5/7/9/10）；
   另 `TRAIL_POINT_LAYOUT`（WebGPU 拖尾）尚未同步 `custom1`。
+
+
+## 【r139 当前指针】（覆盖 r138 指针）
+
+- 本轮：拖尾长度按「秒」改造（`TrailParticle.lengthSec` / `RecordState.ageAt` / `TrailSettings.trailLengthSec` / 桥接 `trailLengthSec = trailLifeSec`）。
+  语义正确但对 `arpg_arcane_aura` **零画面变化**（寿命 1s ⇒ 采样点 12~21，从未触及旧 60 上限）。
+- 重要纠正：r139 早期「宽度 LUT 改了画面不变」是**探针假象**——`renderFrame(同 t)` 短路不重跑 batch；
+  按 t 递进重放后宽度 LUT / `lineWidth` / 颜色 LUT 全部生效，且必须改 `e.quarks.batches[i].settings.material`（不是 `qs.rendererSettings.material`）。
+- 残差定位更新：solo idx4 差异**随年龄增长**（t=0.6 ≈1.06×、t=2.4 ≈1.6~2×），粒子数量/尺寸已对齐 ⇒
+  下一步查 `velocityOverLifetime`（拖尾粒子位置/速度 dump 目前拿不到，velocity 恒 0）。
+- 下一步：① 给拖尾层取速度真值（`ParticleSystem.GetParticles` 不返回 trail 速度，需换手段，例如按多时间点位置差分）；② 合成整帧 meanLum 低 10~20%（逐层 idx5/7/9/10）；③ `TRAIL_POINT_LAYOUT`（WebGPU）尚未同步 `custom1`。

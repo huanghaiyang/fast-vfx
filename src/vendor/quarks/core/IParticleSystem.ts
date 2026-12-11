@@ -72,6 +72,13 @@ export interface TrailSettings {
      * @type {boolean}
      */
     dieWithParticles?: boolean;
+    /**
+     * Unity TrailModule.time（秒）：拖尾本身的存活时间。>0 时 TrailParticle 按时间裁剪
+     * 采样点（age - 采样时刻 > time 的最旧点出队），与 Unity 的秒语义一致；
+     * 缺省/0 时退回 vendor 旧的「样本数」口径（startLength）。
+     * @type {number}
+     */
+    trailLengthSec?: number;
 }
 
 export interface MeshSettings {

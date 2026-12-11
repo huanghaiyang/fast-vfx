@@ -1228,6 +1228,8 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   )
   // vendor TrailParticle.length 是「样本数（帧数）」不是秒；lifetime 秒 → 样本数按 60fps
   // 折算（无帧节拍真值，登记为口径近似）。缺省 0.2s → 12 样本，夹在 1..200。
+  // r139：样本数只作旧口径兜底，真正的拖尾长度按 `trailLengthSec` 走时间裁剪
+  // （见 TrailParticle.update 与 ParticleSystem 的 trailLengthSec 传递）。
   // Curve/TwoCurves 轨无常数分量，按生命中点采样；常数轨取标量。
   const trailLifeSec = trailLifeT
     ? trailLifeT.mode === 'Curve' || trailLifeT.mode === 'TwoCurves'
@@ -1252,6 +1254,10 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   const rendererEmitterSettings = trailsGate
     ? {
         startLength: new Q.ConstantValue(trailSamples),
+        // Unity TrailModule.time 是**秒**：拖尾按时间裁剪（1s = 速度 × 1s 的世界长度）。
+        // 之前只给样本数、按 60fps 折算成 60 点，但引擎快进步长是 1/30（engine.seekQuarks），
+        // 60 点 = 2 秒 → 拖尾长度翻倍（solo idx4 t=2.4 cover 0.0315 vs Unity 0.0200）。
+        trailLengthSec: trailLifeSec,
         followLocalOrigin: false,
         // Unity TrailModule.dieWithParticles（默认 true）：粒子死亡时拖尾立即消失；
         // false 时拖尾按自身寿命逐渐缩短（vendor TrailParticle.update 的 dequeue 路径）。
