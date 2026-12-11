@@ -11,6 +11,11 @@ attribute vec3 offset;
 attribute float rotation;
 attribute vec3 size;
 
+// r149：Billboard 的逐粒子 3D 初始旋转（四元数，相机基解释）。billboard 布局恒带这个属性，
+// 布局外的层（拖尾等用别的 shader）不声明；uBBRot3D 是逐层的 gating（0 = 只吃 2D roll）。
+attribute vec4 rotationQ;
+uniform float uBBRot3D;
+
 #ifdef BB_PIVOT
     // Unity 的 m_Pivot：0.5 是中心，0 是左下角。四边形按 pivot 相对粒子中心展开，
     // 这样火焰/烟柱可以把「底边」钉在发射点上，而不是以中心为锚点上下各溢出一半。
@@ -65,7 +70,18 @@ void main() {
     mvPosition.x += rotatedPosition.x;
 #else
     vec4 mvPosition = modelViewMatrix * vec4( offset, 1.0 );
-    mvPosition.xy += rotatedPosition;
+    // r149：billboard 四边面在视空间是 z=0 的平面。Unity 的 3D 初始旋转把整个面片转走，
+    // 逐角点带上 z 位移，透视投影后自然得到梯形/消失带（idx2 定值 90°、idx10 随机三轴）。
+    // 旋转轴取面片自身的相机对齐基，所以在视空间直接转，不再做世界→视的共轭。
+    if ( uBBRot3D > 0.5 && dot( rotationQ, rotationQ ) > 1e-6 ) {
+        // v' = v + 2·( w·(q×v) + q×(q×v) )，q 已归一化（w 分量与 xyz 同取一半角）
+        vec3 qv = rotationQ.xyz;
+        vec3 p = vec3( rotatedPosition, 0.0 );
+        p = p + 2.0 * ( rotationQ.w * cross( qv, p ) + cross( qv, cross( qv, p ) ) );
+        mvPosition.xyz += p;
+    } else {
+        mvPosition.xy += rotatedPosition;
+    }
 #endif
 
 #ifdef UBERFX_VO

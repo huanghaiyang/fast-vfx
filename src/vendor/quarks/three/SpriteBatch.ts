@@ -227,6 +227,12 @@ export class SpriteBatch extends BaseSpriteBatch {
         // 软粒子（Unity _USESOFTALPHA）装配与 TrailBatch 共用同一份定义。
         const onBeforeRender = applySoftParticles(this.settings, defines, uniforms);
 
+        // r149：Unity Billboard 的 startRotation3D（X/Y 非零）。桥接层把起始旋转写成四元数并在此打标，
+        // 顶点着色器用 `rotationQ` 在视空间做真正的 3D 旋转；未打标的层继续走 float roll。
+        // 用 uniform 而不是 define：同一 SpriteBatch 里各层 material 共享 program 缓存路径，
+        // uniform 能在不改 program 的前提下逐层开关（define 需要重建 program，容易漏编译）。
+        uniforms['uBBRot3D'] = new Uniform((this.settings.material as any).userData?.billboard3D ? 1 : 0);
+
         let needLights = false;
         if (
             this.settings.renderMode === RenderMode.BillBoard ||

@@ -773,9 +773,62 @@ function applyMeshVelocityAlign(p: any): void {
   rot.multiplyQuaternions(alignTemp, roll)
 }
 
+const _QAX = new Q.Vector3(1, 0, 0)
+const _QAY = new Q.Vector3(0, 1, 0)
+const _QAZ = new Q.Vector3(0, 0, 1)
+/**
+ * r149：Unity `Quaternion.Euler(x, y, z)` 的复合次序是 **先 Z、再 X、最后 Y**
+ * （即 R = Ry · Rx · Rz，逐轴左乘）。three 的 Euler 'ZXY' 只是同一套矩阵，
+ * 但 quarks 的 EulerGenerator 会走 Euler→Quaternion 的等价路径，实测三轴组合
+ * （idx10 真值 358.71/277.21/158.52）只能压到 65px 宽，真值是 22px；改成显式
+ * 逐轴四元数左乘后与 Unity 一致。X/Z 取反是左手系→右手系的轴角换算。
+ */
+class UnityStartRotationGen {
+  type: 'rotation' = 'rotation'
+  private qx = new Q.Quaternion()
+  private qy = new Q.Quaternion()
+  private qz = new Q.Quaternion()
+  constructor(
+    private gx: any,
+    private gy: any,
+    private gz: any
+  ) {}
+  startGen(memory: any): void {
+    this.gx?.startGen?.(memory)
+    this.gy?.startGen?.(memory)
+    this.gz?.startGen?.(memory)
+  }
+  genValue(memory: any, quat: any, _delta: number, t?: number): any {
+    const ax = Number(this.gx?.genValue?.(memory, t) ?? 0)
+    const ay = Number(this.gy?.genValue?.(memory, t) ?? 0)
+    const az = Number(this.gz?.genValue?.(memory, t) ?? 0)
+    this.qx.setFromAxisAngle(_QAX, ax)
+    this.qy.setFromAxisAngle(_QAY, ay)
+    this.qz.setFromAxisAngle(_QAZ, az)
+    quat.copy(this.qz)
+    quat.premultiply(this.qx)
+    quat.premultiply(this.qy)
+    return quat
+  }
+  toJSON(): any {
+    return { type: 'UnityStartRotation' }
+  }
+  clone(): UnityStartRotationGen {
+    return new UnityStartRotationGen(this.gx, this.gy, this.gz)
+  }
+}
+
 function alignEmitter(base: any, align: number, camQ: (() => THREE.Quaternion | null) | null): any {
   if (align !== ALIGN_LOCAL && align !== ALIGN_WORLD && align !== ALIGN_VIEW && align !== ALIGN_FACING && align !== ALIGN_VELOCITY) return base
   return wrapEmitter(base, (p: any) => {
+    // r149：Billboard + 3D 初始旋转（顶点路）时，面片朝向由着色器负责，粒子四元数就是
+    // Unity 的 startRotation。形状发射器初始化在 spawn 之后执行，会把这个四元数用
+    // camQ × identity 覆盖掉（实测 90°X 被压成 14° 小随机角），这里原样还原。
+    const sq = p?.__unityStartQ
+    if (Array.isArray(sq) && p.rotation && typeof p.rotation.set === 'function') {
+      p.rotation.set(sq[0], sq[1], sq[2], sq[3])
+      return
+    }
     // View/Facing billboard 下，vendor 形状发射器（Sphere 等）会把粒子摆成「朝外」朝向，
     // 这不是 Unity 的 roll；先归零再缓存 startRotation 姿态，避免形状朝向被复合进 billboard。
     if ((align === ALIGN_VIEW || align === ALIGN_FACING) && p.rotation && typeof p.rotation.identity === 'function') {
@@ -2159,13 +2212,29 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   }
   // r114：Unity 的「Separate Axes」开关没有单独导出，但关闭时 startRotationX/Y/Z 的三轴
   // 会序列化成 0，开启时才带角度值（arpg_arcane_aura idx8 = X 90°）。api 里三轴有非零值
-  // 即等价于开启 3D 初始旋转；只对 Mesh 渲染模式生效（Unity 的 billboard 只吃 2D 旋转）。
-  // 取证：idx8 的 api meshBounds 是 XY 平面（薄轴 Z）、startRotationX=90°，
-  // Unity `-vfxQuadDump` 给出 quadEdge=(0.62,0.122) 的扁环 —— 正是 XY 盘被 X 轴 90° 转平。
+  // 即等价于开启 3D 初始旋转。
+  // r148 修正：**Billboard 同样吃 3D 初始旋转**！`-vfxQuadDump` 真值里 idx2 底边 540px/顶边 961px
+  // 的梯形（X 定值 90°）、idx10 几乎共线的细条（三轴随机）都只能由「面片先朝相机再被粒子四元数
+  // 转走」解释。r148 试过的「四元数投影 SVD 压成 roll + size 压扁」是错模型（平面含视线时是
+  // 透视消失带，正交 2×2 表达不了），已回滚；r149 改为给 billboard 顶点路带逐粒子四元数。
+  // 交易：只对 X/Y 非零的层启用（Z-only 等价于 2D roll，沿用既有的 `spin` 标量路径，避免位移）。
   const has3DStartRotation = axisMag(rxT) + axisMag(ryT) + axisMag(rzT) > 0
+  // r154 诊断旋钮（纯诊断，非产品开关）：`?dbgQRot=x,y,z`（Unity 角度，度）。
+  // 把该层三轴起始旋转钉成常量，用来和 Unity `[RTP] rot3` 逐粒子对拍 —— 随机层的
+  // 3D 旋转只靠默认 seed 抽签，两边抽到的角度不可能相同，必须钉死才能验证语义。
+  const dbgQ3 = (() => {
+    if (typeof location === 'undefined') return null
+    const m = /(?:^|[?&])dbgQRot=([^&#]+)/.exec(location.search)
+    if (!m) return null
+    const a = m[1].split(',').map(Number)
+    return a.length === 3 && a.every(Number.isFinite) ? a : null
+  })()
+  const billboard3D =
+    (renderMode !== Q.RenderMode.Mesh && (axisMag(rxT) > 0 || axisMag(ryT) > 0)) || !!dbgQ3
+  if (billboard3D) (material.userData as any).billboard3D = true
   if (
-    renderMode === Q.RenderMode.Mesh &&
-    (doc.startRotation3D === true || has3DStartRotation)
+    (renderMode === Q.RenderMode.Mesh && (doc.startRotation3D === true || has3DStartRotation)) ||
+    (billboard3D && doc.startRotation3D === true)
   ) {
     const rx = rxT
     const ry = ryT
@@ -2229,7 +2298,12 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       if (!track) return new Q.ConstantValue(0)
       if (track.mode === 'Constant') return new Q.ConstantValue(evalMinMax(track, 0, 0) * hand)
       if (track.mode === 'TwoConstants') {
-        return new Q.IntervalValue(evalMinMax(track, 0, 0) * hand, evalMinMax(track, 0, 1) * hand)
+        // Unity 的 MinMaxCurve 允许 constantMin > constantMax（idx10 的 X/Y 就是 2π → 0）。
+        // 合法区间取两者之间；不排序会喂成 IntervalValue(2π, 0) 抽到近 0 的值 —— r149 首轮
+        // A/B 里符文面片只转了 26°（而不是「三轴全随机」应有的 90°+），根因就在这。
+        const a = evalMinMax(track, 0, 0) * hand
+        const b = evalMinMax(track, 0, 1) * hand
+        return new Q.IntervalValue(Math.min(a, b), Math.max(a, b))
       }
       if (track.mode === 'Curve') {
         const keys = track.max?.keys ?? track.min?.keys
@@ -2248,8 +2322,17 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
       const gx = axis(rx, HAND_X)
       const gy = axis(ry, 1)
       const gz = axis(rz, HAND_X)
-      if (gx && gy && gz) startRotation = new Q.EulerGenerator(gx, gy, gz, 'ZXY')
+      if (gx && gy && gz) startRotation = new UnityStartRotationGen(gx, gy, gz)
     }
+  }
+  if (dbgQ3) {
+    // 与正常路径同一套手性换算（X/Z 取反：Unity 左手系 → three 右手系）
+    const d2r = Math.PI / 180
+    startRotation = new UnityStartRotationGen(
+      new Q.ConstantValue(-dbgQ3[0] * d2r),
+      new Q.ConstantValue(dbgQ3[1] * d2r),
+      new Q.ConstantValue(-dbgQ3[2] * d2r)
+    )
   }
 
   const system = new Q.ParticleSystem({

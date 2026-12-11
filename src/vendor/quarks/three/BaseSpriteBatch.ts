@@ -157,6 +157,7 @@ export abstract class BaseSpriteBatch extends VFXBatch {
         const oColor = full.color.offset;
         const oCustom1 = full.custom1.offset;
         const oVelocity = full.velocity ? full.velocity.offset : -1;
+        const oRotationQ = full.rotationQ ? full.rotationQ.offset : -1;
         const isMesh = this.settings.renderMode === RenderMode.Mesh;
         const array = this.scratch_ ?? (this.instanceBuffers[0].array as Float32Array);
 
@@ -220,7 +221,34 @@ export abstract class BaseSpriteBatch extends VFXBatch {
                     array[base + oRotation + 2] = q.z;
                     array[base + oRotation + 3] = q.w;
                 } else {
-                    array[base + oRotation] = particle.rotation as number;
+                    // r149：Billboard 的 3D 初始旋转。Unity 会把「已经朝向相机的面片」再按粒子旋转
+                    // 转走（旋转轴取面片自身的相机对齐基），所以这里只写四元数、roll 归零，
+                    // 顶点着色器在视空间绕角点做真正的 3D 旋转（透视下自然得到梯形/消失带）。
+                    const r = particle.rotation as unknown;
+                    // r149：用 spawn 时缓存的 Unity startRotation 姿态 —— 形状发射器/对齐环节会
+                    // 覆盖 particle.rotation，缓存的这一份才是 Unity 语义上的起始旋转。
+                    const sq = (particle as any).__unityStartQ;
+                    if (oRotationQ >= 0 && Array.isArray(sq)) {
+                        array[base + oRotationQ] = sq[0];
+                        array[base + oRotationQ + 1] = sq[1];
+                        array[base + oRotationQ + 2] = sq[2];
+                        array[base + oRotationQ + 3] = sq[3];
+                        array[base + oRotation] = 0;
+                    } else if (oRotationQ >= 0 && r instanceof Quaternion) {
+                        array[base + oRotationQ] = r.x;
+                        array[base + oRotationQ + 1] = r.y;
+                        array[base + oRotationQ + 2] = r.z;
+                        array[base + oRotationQ + 3] = r.w;
+                        array[base + oRotation] = 0;
+                    } else {
+                        array[base + oRotation] = r as number;
+                        if (oRotationQ >= 0) {
+                            array[base + oRotationQ] = 0;
+                            array[base + oRotationQ + 1] = 0;
+                            array[base + oRotationQ + 2] = 0;
+                            array[base + oRotationQ + 3] = 0;
+                        }
+                    }
                 }
 
                 // position & size

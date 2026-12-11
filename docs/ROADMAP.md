@@ -4628,3 +4628,44 @@ idx10 `startRotation3D=true`、X/Y/Z 全是 `0..2π` 随机。idx9 X/Y 恒 0、Z
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；
 本轮无代码净改动（试探改动已回滚），只加诊断脚手架 `_prefab_probe.py` / `_probe_part.mjs` / `_uni151.cmd`（未跟踪）。
+
+### 8.r149 — Billboard 3D 初始旋转：顶点路四元数（r148 计划落地）
+
+**症状**：idx10 Ring_Runes 我方画成整圈符文（168×168 / peak 0.97），Unity 是近乎共线的
+细条（22×156 / peak 0.6）；idx2 的梯形同理。r148 已用 `[RTQ]` 四角真值证明
+「Unity 的 Billboard 也吃 3D 初始旋转」。
+
+**实现（5 处源码 + 1 处 vendor）**
+1. `BatchLayouts.ts`：`BILLBOARD_LAYOUT` 末尾加 `rotationQ`（vec4，offset 14），stride 14→18；
+   `STRETCHED_BILLBOARD_LAYOUT` 改显式属性表（不含 rotationQ）；`BILLBOARD_HALF_LAYOUT` 同步。
+2. `BaseSpriteBatch.ts`：非 Mesh 分支写四元数（roll 归零）；**并优先用 `particle.__unityStartQ`
+   缓存**（见下条，形状/对齐环节会覆盖 `particle.rotation`）。
+3. `ParticleSystem.ts`：spawn 时 `material.userData.billboard3D` 为真 → `sprite.rotation` 写
+   Unity startRotation 四元数，并缓存 `__unityStartQ`；`emitterShape.initialize` 之后再还原一次。
+4. `particle_vert.glsl.ts`：`attribute vec4 rotationQ; uniform float uBBRot3D;`，`#else` 分支
+   用 `v' = v + 2·( w·(q×v) + q×(q×v) )` 在**视空间**转四角，透视下自然得到梯形/消失带。
+5. `SpriteBatch.ts`：`uniforms.uBBRot3D = userData.billboard3D ? 1 : 0`（define 方案无效）。
+6. `quarksBridge.ts`：新增 `UnityStartRotationGen`（Unity `Quaternion.Euler` 是 **先 Z 再 X 最后 Y**，
+   `q = qY·qX·qZ` 逐轴左乘；three 的 Euler 'ZXY' 实测只能压到 65px，真值 22px）；X/Z 轴角取反；
+   `alignEmitter` 对带 `__unityStartQ` 的粒子原样还原（否则 Sphere 形状初始化会用 `camQ×identity`
+   覆盖，实测把 90°X 压成 14° 随机角）。
+
+**三个根因（都是「看起来没生效」的真凶）**
+- `particle.rotation` 在 spawn 后立刻被两处覆盖：`alignEmitter` 的 `identity()`+`camQ` 复合、
+  以及 `emitterShape.initialize`；四元数必须缓存到 `__unityStartQ`，写入端读缓存。
+- 顶点旋转公式写错成 `cross(q, cross(q,v) + w·v)`（那是 w·v 而非 w·(q×v)），会缩放顶点；
+  正确是 `v + 2(w·(q×v) + q×(q×v))`。
+- 欧拉复合次序：`EulerGenerator(..., 'ZXY')` 与 Unity 的 `Ry·Rx·Rz` 不等价。
+
+**A/B 结果（`?dbgQRot` 钉死 Unity 真值角 358.71,277.21,158.52）**
+- idx10 solo t=0.4：我方 **23×163 / peak 0.925**，Unity **22×156 / peak 0.599** —— 宽度
+  与「近乎共线的细条」形态一致，高度差 7px（4%，与 size/lossyScale 1.2 口径有关，未收口）。
+- 角度响应验证：`0,0,0` → 168×168；`90,0,0` → 165×12（压成水平细线）；三轴真值 → 23×163。
+- 非钉死（逐粒子随机）时 160×91：两边随机抽签角度本就不同，不能逐像素对拍。
+- idx2（X 定值 90°，生产路径）：我方 0.0338 / 375×121 / peak 0.074，Unity 0.0356 / 383×124 / 0.077。
+- 合成整帧 t=0.4：我方 `0.0386/0.0327/0.0870`，Unity `0.0373/0.0337/0.0863`。
+
+**遗留**：① idx10 高度 163 vs 156、宽度 peak 0.925 vs 0.599（亮度/尺寸口径）；② WebGPU 镜像
+（`TRAIL_POINT_LAYOUT`、WebGPU billboard 材质）仍未同步 rotationQ，本轮只覆盖 WebGL 路径。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。

@@ -49,6 +49,12 @@ export interface SpriteInstanceLayout {
     rotation: InstanceField;
     /** 1 for billboards, 4 for meshes */
     rotationSize: number;
+    /**
+     * r149：Billboard 的逐粒子**四元数**（vec4，世界空间）。Unity 的 billboard 面片先朝相机，
+     * 再被粒子 3D 初始旋转整体转走 —— 只有逐角点在深度上的位移（交给透视投影）才能重现
+     * 梯形/消失带。`rotation` 的 float roll 继续保留给纯 2D 自转，二者取其一。
+     */
+    rotationQ?: InstanceField | null;
     /** vec3 size */
     size: InstanceField;
     /** float sprite sheet tile index */
@@ -76,11 +82,11 @@ function layout(
 
 // ---- float32 layouts (WebGL + default WebGPU) ---------------------------------------------------------------
 
-// | offset.xyz rotation | size.xyz uvTile | color.rgba | custom1.xy |  56 bytes
+// | offset.xyz rotation | size.xyz uvTile | color.rgba | custom1.xy | rotationQ.xyzw |  72 bytes
 const BILLBOARD_LAYOUT = layout(
     [
         {
-            stride: 14,
+            stride: 18,
             half: false,
             attributes: [
                 {name: 'offset', itemSize: 3, offset: 0},
@@ -89,6 +95,7 @@ const BILLBOARD_LAYOUT = layout(
                 {name: 'uvTile', itemSize: 1, offset: 7},
                 {name: 'color', itemSize: 4, offset: 8},
                 {name: 'custom1', itemSize: 2, offset: 12},
+                {name: 'rotationQ', itemSize: 4, offset: 14},
             ],
         },
     ],
@@ -100,6 +107,7 @@ const BILLBOARD_LAYOUT = layout(
         uvTile: {buffer: 0, offset: 7},
         color: {buffer: 0, offset: 8},
         custom1: {buffer: 0, offset: 12},
+        rotationQ: {buffer: 0, offset: 14},
         velocity: null,
     }
 );
@@ -110,7 +118,16 @@ const STRETCHED_BILLBOARD_LAYOUT = layout(
         {
             stride: 18,
             half: false,
-            attributes: [...BILLBOARD_LAYOUT.buffers[0].attributes, {name: 'velocity', itemSize: 4, offset: 14}],
+            attributes: [
+                {name: 'offset', itemSize: 3, offset: 0},
+                {name: 'rotation', itemSize: 1, offset: 3},
+                {name: 'size', itemSize: 3, offset: 4},
+                {name: 'uvTile', itemSize: 1, offset: 7},
+                {name: 'color', itemSize: 4, offset: 8},
+                {name: 'custom1', itemSize: 2, offset: 12},
+                // 拖尾/拉伸片还没有 3D 初始旋转需求，这里不放 rotationQ，velocity 仍从 14 起
+                {name: 'velocity', itemSize: 4, offset: 14},
+            ],
         },
     ],
     {
@@ -160,12 +177,13 @@ const MESH_LAYOUT = layout(
 const BILLBOARD_HALF_LAYOUT = layout(
     [
         {
-            stride: 5,
+            stride: 9,
             half: false,
             attributes: [
                 {name: 'offset', itemSize: 3, offset: 0},
                 {name: 'rotation', itemSize: 1, offset: 3},
                 {name: 'uvTile', itemSize: 1, offset: 4},
+                {name: 'rotationQ', itemSize: 4, offset: 5},
             ],
         },
         {
@@ -186,6 +204,7 @@ const BILLBOARD_HALF_LAYOUT = layout(
         color: {buffer: 1, offset: 0},
         size: {buffer: 1, offset: 4},
         custom1: {buffer: 1, offset: 8},
+        rotationQ: {buffer: 0, offset: 5},
         velocity: null,
     }
 );

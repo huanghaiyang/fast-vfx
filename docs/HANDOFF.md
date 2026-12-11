@@ -1767,3 +1767,24 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   旋转后再投影 + WebGPU 镜像）。计划已写进 ROADMAP 8.r148。
 - 本轮净代码改动为零；r147 的 Runes 圆柱化修复已提交（`49b854b`）。
 - 门禁全绿：`vue-tsc` 0；`qa-trace` 1905 行 diffs 0。
+### 【r149 结论】Billboard 3D 初始旋转已落地（像素级形态对上）
+
+- **一句话**：Unity 的 Billboard 面片先朝相机、再被逐粒子四元数转走；我方把四元数送进
+  顶点着色器后，idx10 从「整圈符文 168×168」变成「近乎共线细条 23×163」（Unity 22×156）。
+- **真凶三条**（下一轮别重踩）：
+  1. `particle.rotation` 在 spawn 后会被 `alignEmitter`（`identity()` + `camQ×roll`）和
+     `emitterShape.initialize` 连覆盖两次 ⇒ 必须缓存 `__unityStartQ`，写入端读缓存。
+  2. 顶点旋转公式必须是 `v + 2(w·(q×v) + q×(q×v))`；写成 `cross(q, cross(q,v)+w·v)` 会缩放顶点。
+  3. Unity `Quaternion.Euler` 复合是 `qY·qX·qZ`（先 Z、再 X、最后 Y），不是 three 的 'ZXY'；
+     实测 'ZXY' 只能压到 65px 宽，真值 22px。
+- **诊断旋钮**：`?dbgQRot=x,y,z`（Unity 角度）把某层起始旋转钉成常量，用来和 `[RTP] rot3`
+  对拍；随机层两边抽签角度不同，只有钉死才可比。
+- **数字**（t=0.4 solo）：idx10 我方 23×163/peak 0.925 vs Unity 22×156/0.599；
+  idx2 我方 0.0338/375×121 vs Unity 0.0356/383×124；合成 `0.0386/0.0327/0.0870`
+  vs Unity `0.0373/0.0337/0.0863`。
+- **未收口**：idx10 高度差 7px（size/lossyScale 1.2 口径）、peak 偏亮 0.93 vs 0.60；
+  WebGPU 镜像（billboard rotationQ）未同步，本轮只覆盖 WebGL。
+- **门禁全绿**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
+- **改动清单**：`BatchLayouts.ts`、`BaseSpriteBatch.ts`、`ParticleSystem.ts`、
+  `shaders/particle_vert.glsl.ts`、`SpriteBatch.ts`、`core/quarksBridge.ts`；
+  `D:\unity-editor\...\BatchRenderVFX.cs` 的 `rot3` dump 未提交（非 git 仓库）。

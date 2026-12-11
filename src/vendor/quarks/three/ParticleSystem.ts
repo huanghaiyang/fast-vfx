@@ -898,7 +898,24 @@ export class ParticleSystem implements IParticleSystem {
                         );
                     }
                 } else {
-                    if (this.startRotation.type === 'rotation') {
+                    // r149：Billboard 也要 3D 初始旋转（Unity 面片先朝相机再被粒子四元数转走）。
+                    // 只有材质标了 `userData.billboard3D` 的层写四元数，其余保持 2D roll，
+                    // 免得「只有 Z 轴」的层把既有 roll 路径换掉。
+                    const wantsQ =
+                        (this.rendererSettings as any).material?.userData?.billboard3D === true;
+                    if (this.startRotation.type === 'rotation' && wantsQ) {
+                        if (!(sprite.rotation instanceof Quaternion)) {
+                            sprite.rotation = new Quaternion();
+                        }
+                        this.startRotation.genValue(
+                            particle.memory,
+                            sprite.rotation as Quaternion,
+                            1,
+                            emissionState.time / this.duration,
+                        );
+                        const qq = sprite.rotation as Quaternion;
+                        (sprite as any).__unityStartQ = [qq.x, qq.y, qq.z, qq.w];
+                    } else if (this.startRotation.type === 'rotation') {
                         sprite.rotation = 0;
                     } else {
                         sprite.rotation = this.startRotation.genValue(
@@ -923,6 +940,15 @@ export class ParticleSystem implements IParticleSystem {
             }
 
             this.emitterShape.initialize(particle, emissionState);
+            // r149：形状发射器（Sphere 等）初始化时会按自身朝向重写粒子旋转，把 spawn 阶段
+            // 写好的 Unity startRotation 四元数覆盖掉。这里在形状之后再还原一次。
+            {
+                const sp = particle as SpriteParticle;
+                const sq = (sp as any).__unityStartQ;
+                if (Array.isArray(sq) && sp.rotation instanceof Quaternion) {
+                    sp.rotation.set(sq[0], sq[1], sq[2], sq[3]);
+                }
+            }
             if (
                 this.rendererSettings.renderMode === RenderMode.Trail &&
                 (this.rendererEmitterSettings as TrailSettings).followLocalOrigin
