@@ -4274,3 +4274,36 @@ solo idx4：maskMean 0.4708~0.7177（Unity 0.4864~0.5598）、cover 0.0066~0.031
 - 抓帧统计必须「一个时间点一个会话」，同会话连续 render 会带上一帧拖尾残留。
 
 **门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
+
+### 8.r140 · 噪声时间轴口径纠正（solo idx4 「面积随年龄膨胀」根因）
+
+**根因（真值已闭合）**：Unity 的 `noise.frequency` 是**空间**频率 —— 噪声场抽样坐标是
+`simplex(pos × frequency + t × scrollSpeed)`，粒子靠自身位移/场滚动在噪声空间里移动。
+我方 vendor `Noise` 没有 per-particle 噪声场，只能把它的 y 轴当时间轴（`y = age × freq + elapsed × scroll`），
+桥接此前把 `frequency` 直接塞进时间轴 ⇒ 时间演化速率 0.5/秒，是 Unity 口径（`scrollSpeed` 0.1/秒）的 **5 倍**，
+拖尾弧长随年龄线性膨胀，t=2.4 面积 1.6×。
+
+**顺带修掉的真 bug**：`Noise.elapsed += delta` 写在 `update()`（**逐粒子调用**）里，而 `frameUpdate()` 才是一帧一次 ——
+世界时钟被放大到「粒子数」倍（此层 14×）。已移到 `frameUpdate()`，`reset()` 语义不变。
+
+**改法**（`quarksBridge.ts` Noise 分支）：时间轴改用 `noise.scrollSpeed`（= Unity 噪声坐标/秒）单参数，
+`nz.scrollSpeed` 置 0 防止 elapsed 项重复计入；Unity 的空间频率不另造系数，粒子间空间差异由
+`Noise.initialize` 的随机 `generatorIndex` 承担 —— 这是**建模缺口**（无 per-particle 噪声场），已登记，不是拟合参数。
+
+**A/B（Unity 真值 vs 我方，solo idx4，单时间点单会话，seed 20261210）**
+
+| t | 指标 | 改前 | 改后 | Unity |
+|---|---|---|---|---|
+| 0.6 | cover | 0.0181 | **0.0155** | 0.0172 |
+| 0.6 | bright60 | 0.0138 | **0.0119** | 0.0117 |
+| 2.4 | cover | 0.0315 | **0.0244** | 0.0200 |
+| 2.4 | bright60 | 0.0241 | **0.0206** | 0.0141 |
+| 2.4 | bbox | 0.235×0.201 | **0.199×0.174** | 0.195×0.195 |
+
+合成整帧 t=0.6：meanLum 0.0365 / bright60 0.0230 / cover 0.1436 / bbox 0.444×0.413，
+Unity 0.0383 / 0.0238 / 0.1401 / 0.433×0.410（各指标 ≤6%）——合成没有被这轮改动带偏。
+
+**仍残差**：t=2.4 solo cover +22%、bright60 +46%、maskMean 0.734 vs Unity 0.585（拖尾叠加过亮/过长），
+下一轮从「拖尾顶点叠加与 alpha 累积」侧查（不是噪声）。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。

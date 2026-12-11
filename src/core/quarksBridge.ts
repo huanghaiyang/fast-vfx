@@ -1838,13 +1838,21 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
     nz.scrollSpeed = nScrollT ? scalarNum(nScrollT, 0) : Number(legacy?.scroll) || 0
   }
   if (modOn('noise') && (nStrength || nFreq)) {
+    // Unity 的 noise.frequency 是**空间**频率：噪声场抽样坐标是 simplex(pos × frequency + t × scrollSpeed)，
+    // 粒子靠自身位移 / 场滚动在噪声空间里移动。我方 vendor Noise 没有 per-particle 噪声场，
+    // 只能把它的 y 轴当时间轴（y = age × freq + elapsed × scroll）。若把 frequency 直接当时间频率，
+    // 等于给该层凭空加了 5 倍速的时间演化：idx4 拖尾 t=2.4 cover 0.0315 vs Unity 0.0200。
+    // 因此时间轴只保留 Unity 的 scrollSpeed 口径（= 噪声坐标/秒，此层 0.1），
+    // 每粒子之间的空间差异交给 Noise.initialize 的随机 generatorIndex；quarks 自己的 scroll 项置 0 防重复计入。
+    const nzTemporal = new TrackCurveGen(nScrollT, 0)
     const nz: any = new Q.Noise(
-      new TrackCurveGen(nFreq, 1),
+      nzTemporal,
       new TrackCurveGen(nStrength, 0.5),
       new Q.ConstantValue(1),
       new Q.ConstantValue(0)
     )
     applyNoiseParams(nz, null)
+    nz.scrollSpeed = 0
     behaviorList.push(nz)
   } else if (doc.noise?.enabled) {
     const nz: any = new Q.Noise(

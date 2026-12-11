@@ -1638,3 +1638,19 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - 残差定位更新：solo idx4 差异**随年龄增长**（t=0.6 ≈1.06×、t=2.4 ≈1.6~2×），粒子数量/尺寸已对齐 ⇒
   下一步查 `velocityOverLifetime`（拖尾粒子位置/速度 dump 目前拿不到，velocity 恒 0）。
 - 下一步：① 给拖尾层取速度真值（`ParticleSystem.GetParticles` 不返回 trail 速度，需换手段，例如按多时间点位置差分）；② 合成整帧 meanLum 低 10~20%（逐层 idx5/7/9/10）；③ `TRAIL_POINT_LAYOUT`（WebGPU）尚未同步 `custom1`。
+
+
+## 【r140 当前指针】（覆盖 r139 指针）
+
+- 本轮：**噪声时间轴口径纠正** —— Unity `noise.frequency` 是空间频率（`simplex(pos×freq + t×scroll)`），
+  桥接此前把 `freq`(0.5) 当时间频率用 ⇒ 时间演化 5× 于 Unity 的 `scrollSpeed`(0.1) 口径，拖尾弧长随年龄膨胀。
+  改成时间轴只吃 `noise.scrollSpeed`、`nz.scrollSpeed=0`；空间差异由随机 generatorIndex 承担（建模缺口，已登记）。
+- 同一轮修掉 `Noise.elapsed` 在 `update()`（逐粒子）里累加的真 bug → 移到 `frameUpdate()`（帧级）。
+- 结果：solo idx4 t=2.4 cover 0.0315 → **0.0244**（Unity 0.0200），bright60 0.0241 → **0.0206**（Unity 0.0141），
+  t=0.6 0.0181 → 0.0155（Unity 0.0172）；合成整帧 t=0.6 各指标与 Unity 差 ≤6%。
+- 改动文件：`src/core/quarksBridge.ts`（Noise 分支）、`src/vendor/quarks/core/behaviors/Noise.ts`。
+- 下一步：① t=2.4 仍亮 46% / maskMean 0.734 vs 0.585 → 查拖尾顶点叠加与 alpha 累积（宽度×颜色×叠加次序），
+  不是噪声；② 合成 meanLum 仍低 5~10%，逐层 idx5/7/9/10 继续；③ `TRAIL_POINT_LAYOUT`（WebGPU）尚未同步 `custom1`。
+- 探针备忘：① 单帧统计必须「一个时间点一个会话」（同会话多帧带残留）；② 探针必须 `await sleep(3000)`
+  再 `loadUnityPreset`，否则启动期 `loadAbort` 会把载入打断后再回读默认 demo；③ 读轨迹类对象属性要直接取值，
+  `JSON.stringify` 对带 getter 的轨迹对象会得到 `{}`。

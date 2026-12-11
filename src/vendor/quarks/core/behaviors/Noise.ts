@@ -60,7 +60,6 @@ export class Noise implements Behavior {
     }
 
     update(particle: Particle, delta: number): void {
-        this.elapsed += delta;
         const t01 = particle.age / particle.life;
         let frequency = this.frequency.genValue(particle.memory, t01);
         let power = this.power.genValue(particle.memory, t01);
@@ -135,6 +134,8 @@ export class Noise implements Behavior {
 
     frameUpdate(delta: number): void {
         this.duration += delta;
+        // 世界时钟只在帧级推进一次；update() 是逐粒子调用的，在那里累加会把速率放大到「粒子数」倍。
+        this.elapsed += delta;
     }
 
     static fromJSON(json: any): Behavior {
