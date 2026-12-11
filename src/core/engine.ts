@@ -867,14 +867,44 @@ export class FXEngine {
     }
     // quarks 接管渲染后，旧的自研粒子壳只留作编辑拾取，不参与绘制
     if (rt.particle) rt.particle.root.visible = false
-    // Unity 里 alpha 混合的烟层压在加色火焰前面，会把亮部吃掉一截；
-    // quarks 的批次网格按创建顺序画，加色层反而盖在烟上面，整团越叠越亮。
-    // 这里强制：加色先画（renderOrder 0），alpha 混合后画（1）。
-    const batches = (this.quarks as any)?.batches as any[] | undefined
-    for (const b of batches || []) {
-      const blending = (b.material as any)?.blending
-      b.renderOrder = blending === THREE.NormalBlending ? 1 : 0
-    }
+    // 画序不再在这里硬编码：见 updateBatchOrder（Unity 透明排序＝按包围盒中心距离从远到近）。
+    // 旧实现写死「加色先画、alpha 后画」，那是为 holy_trail 单个现象调出来的；
+    // arpg_arcane_aura 正好相反 —— alpha 烟层晚画会把加色弧线压暗（r142 单变量实测 maskMean 0.1127 vs Unity 0.1463）。
+    this.updateBatchOrder()
+  }
+
+  private _camPos = new THREE.Vector3()
+
+  /**
+   * 透明批次的画序：Unity 对透明渲染器按「包围盒中心到相机的距离」从远到近排序，
+   * 后画的盖在先画的上面。quarks 的批次是一批一网格（≈ 一个系统的材质），
+   * 因此逐帧按批次包围球中心距离排序即等价语义。
+   * 没有可靠包围球的批次（拖尾在部分帧 NaN bounds）按「最近」处理，排在最后画。
+   */
+  private updateBatchOrder() {
+    const list = ((this.quarks as any)?.batches || []) as any[]
+    if (!list.length) return
+    this.camera.getWorldPosition(this._camPos)
+    const items = list.map((b) => {
+      const g = b.geometry
+      if (g && !g.boundingSphere) {
+        try {
+          g.computeBoundingSphere()
+        } catch {
+          /* 空批次/退化几何没有包围球，按最近处理 */
+        }
+      }
+      const c = g && g.boundingSphere ? g.boundingSphere.center : null
+      const d = c && Number.isFinite(c.x) && Number.isFinite(c.y) && Number.isFinite(c.z)
+        ? this._camPos.distanceToSquared(c)
+        : -1
+      return { b, d }
+    })
+    // 远的先画（d 大的先画 ⇒ renderOrder 小）；同距时 sort 稳定、保持创建顺序
+    items.sort((x, y) => y.d - x.d)
+    items.forEach((it, i) => {
+      it.b.renderOrder = i
+    })
   }
 
   /** 时间轴定位：quarks 系统没有"跳到某一秒"，只能重置后按固定步长快进 */
@@ -1062,6 +1092,7 @@ export class FXEngine {
     this.syncUberfxTime(time)
     this.applyTransforms(time)
     this.controls.update()
+    this.updateBatchOrder()
     this.renderDepthPrepass()
     if (this.state.doc.bloom) this.composer.render()
     else this.renderer.render(this.scene, this.camera)
@@ -1142,6 +1173,7 @@ export class FXEngine {
     // 之前只有 renderFrame（成片抓帧）会同步，实时播放时这些时钟停在 0。
     this.syncUberfxTime(st.time)
     this.controls.update()
+    this.updateBatchOrder()
 
     // FPS
     this.fpsAcc += dt

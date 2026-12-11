@@ -4396,3 +4396,62 @@ onMeshReady(meshKey, () => {
 
 **附带澄清**：这 11 层在正常抓帧里**都是画出来的**，所以合成 t=0.4 偏暗 23% **不是缺层**，
 而是逐层亮度差（Unity 侧那团大烟体更亮）。缺层只发生在「load 后立刻抓第一帧」这条路径上。
+
+### 8.r142 · 合成整帧偏暗 23% ＝ **画序**（透明排序语义纠错）
+
+**结论先给**：t=0.4 合成 `maskMean` 比 Unity 低 23%，不是材质、不是缺层、不是噪声，
+是 `engine.ts` 里写死的「加色先画 / alpha 后画」把亮度压掉了。按 Unity 语义
+（透明渲染器按包围盒中心到相机距离**从远到近**）逐帧排序后，合成几乎重合。
+
+**排除路径（逐层粒子级全对齐）**
+- t=0.6 逐层粒子对照（我方 probe vs Unity dump）：count 全部一致
+  （`0/0/1/1/9/2/5/3/1/11/1`）；`sizeMean` 仅 Runes 0.073 vs 0.084（−13%）、
+  Ring_Runes 1.683 vs 1.857（−9%），其余层 6/6、0.276/0.275、0.639/0.621、0.872/0.859、
+  0.95/0.95、2.2/2.2 全部对得上；`colorMean` 逐层也一致（Trails `0.383/0.289/0.87/1` vs
+  `0.373/0.293/0.869/1`）。⇒ **粒子状态已对齐，亮度差不在这一层。**
+- 大烟层材质（idx3 `Fuzz_Dark`）：kw 只有 `_SURFACE_TYPE_TRANSPARENT,_USESOFTALPHA,_DOUBLESIDED_ON`
+  （无 `_USERAMP`、无通道掩码），`f_SrcBlend=5 / f_DstBlend=10` 普通 alpha 混合，
+  mainTex `Default-Particle`。我方 solo 实测该两层本身就很暗（idx2 peak 0.1325、idx3 peak 0.2021），
+  属设计如此，不是缺陷。
+
+**单变量实验（决定性）**
+只动 `renderOrder`，其余全不动，同 t=0.4 抓两张：
+
+| 口径 | meanLum | bright60 | maskMean | cover | bbox |
+|---|---|---|---|---|---|
+| 旧画序（加色 0 / alpha 1） | 0.0336 | 0.0180 | 0.1127 | 0.1409 | 0.429×0.411 |
+| 交换（alpha 先、加色后） | 0.0380 | 0.0261 | 0.1440 | 0.1409 | 0.429×0.411 |
+| Unity 真值（`r121-uni-texw`，t=0.4） | 0.0383 | 0.0238 | 0.1463 | 0.1401 | 0.433×0.410 |
+
+`cover / bbox` 两张完全相同 ⇒ 覆盖范围没问题，差的纯粹是**叠加顺序**。
+机制：alpha 层的 `Dst = OneMinusSrcAlpha` 会把**已经画上去的加色亮度乘掉**
+（该层 alpha ≈ 0.67，等于把下层打七折）；旧实现强制加色先画，于是 Unity 里更亮的合成被我方压暗。
+
+**改法（`src\core\engine.ts`）**
+删掉 `syncQuarks()` 末尾的硬编码：
+
+```ts
+// 旧（已删）：为 holy_trail 单个现象调出来的
+// for (const b of batches || []) {
+//   b.renderOrder = (b.material as any)?.blending === THREE.NormalBlending ? 1 : 0
+// }
+```
+
+新增 `updateBatchOrder()`：`camera.getWorldPosition()` 后按批次几何包围球中心距离平方
+**降序**（远的先画、renderOrder 小），`sort` 稳定故同距保持创建顺序；
+没有可用包围球的批次（拖尾在部分帧 bounds 为 NaN）按「最近」处理、排最后画。
+`renderFrame()` 与 `loop()` 各调一次（`syncQuarks` 里那次也换成它）。
+
+**验证**
+- 合成 t=0.4：`meanLum 0.0380 / bright60 0.0261 / maskMean 0.1438 / cover 0.1409 / bbox 0.429×0.411`
+  （Unity `0.0383 / 0.0238 / 0.1463 / 0.1401 / 0.433×0.410`）—— 亮度差从 −23% 收到 −1.7%。
+- 合成 t=0.6：`0.0442 / 0.0313 / 0.1846 / 0.1436 / 0.444×0.413`（无 Unity 合成 t=0.6 真值可比）。
+- 回归 holy_trail（改动前 `r142-holy-before` / 后 `r142-holy-after`，同会话同 seed）：
+  t=0.6 `0.0626→0.0627`、maskMean `0.3078→0.3086`；t=2.0 `0.0617→0.0618`、`0.2994→0.3003`，
+  cover/bbox 完全不动 ⇒ 该规则不是"为某个 preset 开的后门"，是普适语义，换掉不伤别人。
+- 门禁三项：`vue-tsc` 0 / `qa-trace` 1905 行、`一致 1779 / 派生 104 / 无出处 22 / diffs 0` / `vite build` 3? 见提交。
+
+**下一轮入口（r143）**：叠图 `r142-full-diff-t04.png`（红＝我方、绿＝Unity）显示
+① 我方中段多出一条横向亮带（Unity 没有）；② 上部烟团 Unity 更亮更大。
+亮度量级已收口，接下来是**逐层位置/尺度/旋转**（尤其 `Aura_Vertical`、`Fuzz_Dark` 的
+缩放与 y 偏移，以及 idx4 弧线是否由发射器随时间旋转形成）。
