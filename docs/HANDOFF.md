@@ -1654,3 +1654,25 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - 探针备忘：① 单帧统计必须「一个时间点一个会话」（同会话多帧带残留）；② 探针必须 `await sleep(3000)`
   再 `loadUnityPreset`，否则启动期 `loadAbort` 会把载入打断后再回读默认 demo；③ 读轨迹类对象属性要直接取值，
   `JSON.stringify` 对带 getter 的轨迹对象会得到 `{}`。
+
+
+## 【r141 当前指针】（覆盖 r140 指针）
+
+- 本轮结论：solo idx4 t=2.4 的残差**不是结构 bug**——噪声侧已在 r140 收口，本轮把 bloom / 混合模式 /
+  「custom1 未被消费」三条全部排除（后者是探针假象：chunk 里的 `vCustom1` 不在未展开的 `fragmentShader` 串里）。
+- 口径纠错：`.qa-p28\r121-uni-texw\times.json` 是 **t=0.4**，不是 r140 记录里的 t=0.6。
+  按 t=0.4 重对合成：cover 0.1409 vs 0.1401、bbox 0.429×0.411 vs 0.433×0.410 已对齐，
+  maskMean 0.1127 vs 0.1463（−23%）、bright60 0.0180 vs 0.0238（−24%）→ **合成偏暗**，
+  与 solo 偏亮方向相反 ⇒ 残差在其它层（idx5/7/10），不能靠单层系数修。
+- solo 曲线（我方/Unity）：0.2 0.0040/0.0043、0.4 0.0060/0.0103、0.6 0.0155/0.0172、2.4 0.0244/0.0200；
+  Unity 自身 1.0~2.4 cover 在 .0150~.0200 非单调波动 ⇒ 2.4 的 +22% 含采样相位噪声。
+- 粒子级：我方 span `(1.402,1.312,0.954)` vs Unity `(1.561,1.761,1.411)/1.2=(1.30,1.47,1.18)`，
+  差异来自 `Noise.generatorIndex` 随机场（建模缺口）。拖尾采样点我方 2~30、Unity 12~21（口径不同，不影响覆盖）。
+- 代码改动只有一处**注释纠错**：`quarksBridge.ts` `uberfxOf()` 的 `_USERAMP` 注释与 api 真值矛盾，已改对
+  （本 preset 确实走 ramp 开启分支，`unityDocFromApi` 用 `/_USERAMP/.test(m.kw)` 判定）。
+- **阻塞**：团结引擎批渲现在启动即静默退出（`-logFile` 0 字节、`EXIT=0`），授权客户端被我清理后掉线。
+  需用户在团结 Hub 重新登录；在那之前只能用已落盘真值（solo 七时间点 / 合成 t=0.4 / 粒子 dump）。
+- 下一步：① 用户重登团结后补 **t=2.4 合成真值**（本轮唯一缺口）；② 合成偏暗按层查 idx5/7/10（各层单独 solo 对比）；
+  ③ `TRAIL_POINT_LAYOUT`（WebGPU）仍缺 `custom1`（未同步）。
+- 探针备忘（沿用）：一帧一会话；`sleep(3000)` 后再 `loadUnityPreset`；读 `InterleavedBufferAttribute` 走 `attr.data.array`；
+  `renderFrame(同 t)` 会短路，消融必须递进 t。

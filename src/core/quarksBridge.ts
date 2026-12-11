@@ -980,9 +980,12 @@ function uberfxOf(doc: AnyDoc, texelAlpha = false) {
   const fres = m.fresnel || null
   // 材质级强度：`_SoftFadeFactor` 是软粒子深度淡出距离，不是透明度上限。
   // 三色带（_WhiteColor/_MidColor/_LastColor，含 >1 的 HDR 值）由 HLSL `#if defined(_USERAMP)`
-  // 门控，本预设 7 个材质运行时 shaderKeywords 均无 `_USERAMP`（MatProbe 实测，`_USERAMP=0`、
-  // `_Desaturate=0`），色带在 Unity 侧休眠；我方片元也未接 ramp 管线。这里不再做任何「HDR 折返」
-  // 除法——旧代码按白场亮度把 uAlpha 压成 1/lum，属于无真值支撑的暗化，且对本预设本就惰性。
+  // 门控，开关真值只看 api 导出的 `kw`：`unityDocFromApi` 用 `/_USERAMP/.test(m.kw)` 置
+  // `rampOn`，本 preset 的 7 个材质 kw 里确实带 `_USERAMP`（例：idx4 拖尾
+  // `_SURFACE_TYPE_TRANSPARENT,_USERAMP,_USEUVOFFSET,_CONSERVATIVE_DEPTH_OFFSET`），
+  // 色带走开启分支（r141 纠正此处旧注释「本预设无 _USERAMP」的错记）。
+  // 这里不再做任何「HDR 折返」除法——旧代码按白场亮度把 uAlpha 压成 1/lum，
+  // 属于无真值支撑的暗化。
   const alpha = 1
   return {
     alpha,

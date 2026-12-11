@@ -4307,3 +4307,60 @@ Unity 0.0383 / 0.0238 / 0.1401 / 0.433×0.410（各指标 ≤6%）——合成�
 下一轮从「拖尾顶点叠加与 alpha 累积」侧查（不是噪声）。
 
 **门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过。
+
+
+### 8.r141 · 拖尾残差归因（噪声侧排除）+ 口径纠错 + 合成真值重对
+
+**本轮口径纠错（重要）**：`.qa-p28\r121-uni-texw\times.json` 记的是 **t=0.4**（`count:1, times:[0.4]`），
+r140 台账里把它当成「t=0.6 合成真值」比较，属口径错配。本轮按 t=0.4 重抓我方合成帧后重对：
+
+| 指标（合成整帧 t=0.4） | 我方 | Unity | 差 |
+|---|---|---|---|
+| cover | 0.1409 | 0.1401 | +0.6% |
+| bbox | 0.429×0.411 | 0.433×0.410 | ≤1% |
+| maskMean | 0.1127 | 0.1463 | **−23%** |
+| bright60 | 0.0180 | 0.0238 | **−24%** |
+| meanLum | 0.0336 | 0.0383 | −12% |
+
+即覆盖与包围盒已对齐、**亮度偏低**；这与「solo idx4 偏亮」不矛盾——合成主要由其它层（idx5/7/10）贡献，
+说明残差不是单层的单调偏移，各层方向相反。
+
+**solo idx4 曲线（同 t 对齐，单时间点单会话，seed 20261210）**
+
+| t | cover 我方/Unity | maskMean 我方/Unity |
+|---|---|---|
+| 0.2 | 0.0040 / 0.0043 | 0.441 / 0.344 |
+| 0.4 | 0.0060 / 0.0103 | 0.486 / 0.543 |
+| 0.6 | 0.0155 / 0.0172 | 0.656 / 0.560 |
+| 2.4 | 0.0244 / 0.0200 | 0.734 / 0.585 |
+
+早期（0.4）面积偏小、晚期（2.4）偏大且更亮；Unity 自身 1.0~2.4 的 cover 在 0.0150~0.0200 **非单调波动**
+（.0150/.0156/.0152/.0200），故 2.4 的 +22% 含 Unity 采样相位噪声，不能直接当成 1.5× 结构差。
+
+**已排除的三条（真值/代码闭合，勿重复）**
+- bloom：`?nobloom` 与正式帧逐位相同（该 preset `doc.bloom=false`，引擎 `bloomPass.enabled = state.doc.bloom`）。
+- 混合：Unity `f_SrcBlend=5(SrcAlpha) / f_DstBlend=1(One)` ⇒ 加色；我方 `(5,1)→CustomBlending + SrcAlphaFactor + OneFactor`，
+  现场探针 `blending=5 / blendSrc=204 / blendDst=201`，两侧一致。
+- 「`custom1` 没被着色器消费」是**探针假象**：`vCustom1` 声明在 `uberfx_pars_*` chunk 里，
+  而 `material.fragmentShader` 存的是**未展开**的 `#include` 源串；`TrailBatch` 手工写了 `USE_COLOR_ALPHA` define，
+  所以 `vertexColors:false` 不影响 `vColor = color` 生效。
+
+**粒子级真值对照（t=2.4，14 颗）**
+- 我方（emitter 局部、scale=1）span `(1.402, 1.312, 0.954)`；Unity world `(1.561, 1.761, 1.411)`
+  除以 lossyScale 1.2 ⇒ `(1.30, 1.47, 1.18)`。X 偏大 7%、Z 基本一致、Y 偏小 9%。
+- 我方拖尾采样 2~30 点/颗（age=1.0 时 30），Unity 12~21 点/颗 ⇒ 采样率口径不同（我方更密），
+  密采样不改变覆盖，只让弧线更连贯。
+- 分布差异属 `Noise.generatorIndex` 随机场差异（r140 已登记的建模缺口），**不是结构性 bug**。
+
+**代码改动（仅注释纠错，无行为变化）**：`src/core/quarksBridge.ts` `uberfxOf()` 顶部旧注释称
+「本预设 7 个材质 kw 均无 `_USERAMP`（MatProbe 实测 `_USERAMP=0`）」，与 api 导出真值矛盾
+（idx4 拖尾 kw = `_SURFACE_TYPE_TRANSPARENT,_USERAMP,_USEUVOFFSET,_CONSERVATIVE_DEPTH_OFFSET`）。
+已改写为「开关只看 api `kw`，本 preset 走开启分支」，并注明 `unityDocFromApi` 判定位置，防后人按错注释改代码。
+
+**环境故障（阻塞项）**：团结引擎批渲本轮不可用 —— 清理授权客户端进程后，editor 启动即静默退出
+（`-logFile` 0 字节、`cmd` 回显 `EXIT=0`、`Tuanjie.Licensing.Client` 在但 hub 无会话），
+即 `[Licensing::Client] Error: Code 10 / Access token unavailable` 的硬化版本。
+恢复需在团结 Hub 重新登录授权；在此之前只能复用已落盘真值
+（solo idx4 七时间点 `.qa-p28\r128-uni-s4`、合成 t=0.4 `.qa-p28\r121-uni-texw`、粒子 dump `.qa-p28\r129-uni-dump`）。
+
+**门禁**：`vue-tsc --noEmit` exit 0；`qa-trace` 1905 行 diffs=0；`vite build` 通过（1m36s）。
