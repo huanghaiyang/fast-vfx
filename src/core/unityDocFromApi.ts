@@ -902,6 +902,10 @@ function convertSystem(s: AnyObj, reg: TextureRegistry, meshesIndex: ConverterIn
   if (s.sizeOLAxes && typeof s.sizeOLAxes === 'object') {
     base.sizeOL = { ...(base.sizeOL || {}), separateAxes: !!s.sizeOLAxes.separateAxes }
   }
+  // r270 实测注记：`sizeCurve` 不是渲染输入。贴片走 quarks 路径，起始尺寸只吃 `size/sizeX/sizeY`
+  // （quarksBridge 的 sizeXGen/sizeYGen 按 TwoConstants 随机），生命内倍率吃 `sizeOL` 行为；
+  // 这里若把 sizeOL 回填成 sizeCurve，画面逐像素不变（aura idx6 同机位 A/B: diff_px=0），
+  // 只会让 fx 属性页显示一条与渲染无关的曲线，故保持原状。
   if (s.rotOL) {
     base.overLife = {
       ...(base.overLife || {}),

@@ -5140,3 +5140,15 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
 - **为什么不顺手改路由**：全库 1556 个 `size3D=false` 的 Stretch 层（多为 velocity=0 的圆形 flare）走 StretchedBillBoard 时，单层画面亮度统计漂 ~2%（`1_character_speed_buff` idx2 实测；该层本身 run-to-run 有随机，差值在噪声内），且手上没有这层的 Unity 真值 ⇒ 不做无真值的改动，`mode` 字符串只承担面板/导出语义。
 - **排除的假设**：converter 漏 `startSizeX`。审计 `public/unity-presets/unity-api` 全部 17728 个 system（其中 3036 个 `size3D`）：`size` 与 `sizeX` 的 max 差异为 **0** —— X 轴没有丢值，idx6 宽度残差不是「丢 sizeX」。
 - **验证**：`?` 无。像素 A/B（同机位 `0,4,12 / 0,1.5,0 / fov46`、1024、t 固定、`_shot.mjs`）：`arpg_arcane_aura` idx6 `diff=0`、`arpg_arcane_cage` t=0.4/1.1 `diff=0`、`holy_trail` t=1.2 `diff=0`；UI 实测属性页文案为「拉伸贴片（沿长度轴）」+「拉伸贴片 StretchedBillboard」。门禁：`vue-tsc` 0 错、`qa-trace` rows 1905 / 一致 1779 / 派生 104 / 无出处 22 / diffs 0、`vite build` js 1,553.19 kB / gzip 438.35 kB。
+
+#### 10.r270 · idx6 宽度残差归因：先量清楚「几何 vs 亮度剖面」（本轮无产品改动）
+
+- **做法**：同一机位（`0,4,12 / 0,1.5,0 / fov46`、1024、t=0.4）对 Unity 真值与 frame 做 **阈值扫描**（`th = 8/12/24/48/64/96/128`），量每个阈值下的 bbox 宽高与覆盖率，用来区分「几何更小」和「alpha/亮度更弱」。
+- **读数**：高度几乎完全一致（th=8 → 269 vs 271，th=128 → 231 vs 246）；**宽度**在低阈值只差 11%（202 vs 228），阈值越高差得越多（th=64 → 101 vs 143，th=128 → 79 vs 115）。⇒ 残差主要是**单粒子宽度方向的亮度剖面偏窄**（亮核窄、翼部接近），不是整体几何缩水。
+- **归因链（本轮新证）**：
+  1. `[RTQ] quadEdge` 的分量顺序是 **(长度, 宽度)**，不是 (宽, 高)：Unity idx6 `quadEdge=(2.642, 2.048)`，而 `lossyScale=2.4`、`sizeX=0.8~1`、`sizeY=1~1.5` ⇒ 2.642/2.4=1.10（长度轴 sizeY 抽样）、2.048/2.4=0.853（宽度轴 sizeX 抽样），与屏幕 253×205 的长宽比 1.23 自洽。r80 的「quad = sizeY×lengthScale × sizeX」结论与此一致，只是当时没把分量顺序写死。
+  2. Runes（Billboard）交叉校准同一个口径：`quadEdge=0.195` ↔ 屏幕 19.6 px ↔ 100 px/unit，验证了 quadEdge 确实是世界尺寸。
+  3. `sizeX ≡ size`（17728 个 system 审计，差 0），起点尺寸没有丢轴。
+- **否掉的假设**：`sizeCurve`（fx 属性页那条曲线）是渲染输入。把 `sizeOL` 回填成 `sizeCurve` 后画面 **逐像素 diff=0**（aura idx6 同机位），因为贴片的实际渲染走 quarks 路径：起始尺寸只吃 `size/sizeX/sizeY` 的 TwoConstants 随机、生命内倍率吃 `sizeOL` 行为。改动已回退，只在代码里留了注记（`unityDocFromApi.ts` `sizeOLAxes` 段后）。
+- **曾误判并已纠正**：拿我方 SpriteBatch 的 `iSize` 单实例读数（0.47~0.62）与 Unity 单 quad 尺寸对比得出「我方单粒子小 3.7×」——该批属性来自 CPU 路径（`particles.ts`），且单实例是随机抽样，不能当均值；真正的渲染路径是 quarks，逐像素 A/B 才是判定口径。
+- **下一轮入口**：宽度方向的亮度剖面 —— 优先查主贴图在宽度轴的采样（`uUvScale/uUvOffset`、mip 选择、`_MainTex_ST`）与 `alphaOvST` 是否把 X 轴压窄；用 `_sweep270.py` 做同一阈值扫描验收。
