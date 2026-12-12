@@ -2060,3 +2060,10 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - `[TEXW]` 临时日志（`?dbgTexW=1`）读数后已删除；`getTexture` 的 clampU/clampV 推导正确，不必改。
 - ST 生效复证：`uvScale=[1,1]` 重建 132× vs 基线 172× ⇒ 残差仍在 quad 内 alpha 落点。
 - 下一入口：`uAlphaOv` 是否被转成「只用 A」而非 Unity 的 `(5,0,0,0)` 通道点乘（预期把钟形剖面变平带）。
+
+【r275】四变体 A/B：AO 空转、ST 不改包络（无产品改动）
+- 新增 `_shot275.mjs`（单会话、seeded、固定机位、`readPixels` 导出，1024×1024；变体走 deleteSystem+sync 重建）。
+- base w=270 / `uvScale=[1,1]` 271 / `[3,3]` 272（`uf.mainST` 已确认 = [3,3]，传播成立）⇒ **ST 不是横向包络来源**。
+- `alphaTexId=null` 与 base **逐像素相同** ⇒ `_AlphaOverride` 在本层空转（`saturate(5×R)` ≈ 1），AO 不再列为成因。
+- quad 世界宽自证一致：Unity `quadEdge` 宽 2.048 ≈ 我方 `size.x 0.85 × group.scale 2.4`。
+- 变体帧 `.qa-p28\r275-variants\`。下一步：直出 `texelColor.rgb` 的单变量帧，定位是 uv.x 映射还是 `chRGB` 之后的链。
