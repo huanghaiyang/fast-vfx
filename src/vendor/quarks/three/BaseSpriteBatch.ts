@@ -57,6 +57,9 @@ export abstract class BaseSpriteBatch extends VFXBatch {
     /** repack table: [dstBuffer, dstOffset, srcOffset, count] per attribute of the split layout */
     private repack_: Int32Array | null = null;
 
+    /** r240：Custom1.z 的逐粒子随机相位缓存（同一粒子终身固定，见 fill 循环注释）。 */
+    private custom1Phase_ = new WeakMap<object, number>();
+
     /** The first (float32) per-instance buffer. */
     get instanceBuffer(): InstancedInterleavedBuffer {
         return this.instanceBuffers[0];
@@ -194,8 +197,9 @@ export abstract class BaseSpriteBatch extends VFXBatch {
             // Unity Custom Data 的 Custom1（UberFXSG 拿它当 uv0.zw）：
             // x 进颜色链 ×(x+1)，y 进 erosion 阈值 remap(y−1)。桥接层按归一化寿命烘好两条表，
             // 这里逐粒子线性采样。没有表的系统写 (0,0)，等价 Unity 未启用 Custom1 流的情形。
-            const c1 = (system as unknown as {uberfxCustom1?: {xTable: Float32Array; yTable: Float32Array}})
-                .uberfxCustom1;
+            const c1 = (system as unknown as {
+                uberfxCustom1?: {xTable: Float32Array; yTable: Float32Array; zRange?: number[]; wRange?: number[]}
+            }).uberfxCustom1;
 
             let speedFactor = 0;
             let lengthFactor = 0;
@@ -308,6 +312,29 @@ export abstract class BaseSpriteBatch extends VFXBatch {
                 } else {
                     array[base + oCustom1] = 0;
                     array[base + oCustom1 + 1] = 0;
+                }
+                // r240：Custom1.z / .w —— Unity Custom1XYZW 的后半段，走 uv1.xy，是 _USEUVOFFSET
+                // 时叠到主贴图 UV 上的偏移。z 为 TwoConstants(min,max) 时它是**逐粒子随机常量**
+                // （idx6 实测 0.939/0.503/0.398/0.361/0.481），所以这里按粒子对象缓存一次随机值：
+                // 同一粒子在整条寿命里相位固定，不同粒子错开。
+                {
+                    const zr = c1 && Array.isArray(c1.zRange) ? c1.zRange : null;
+                    let z = 0;
+                    if (zr && Math.abs(Number(zr[1]) - Number(zr[0])) > 1e-6) {
+                        const cached = this.custom1Phase_.get(particle as unknown as object);
+                        if (cached === undefined) {
+                            const lo = Number(zr[0]) || 0;
+                            const hi = Number(zr[1]) || 0;
+                            z = lo + Math.random() * (hi - lo);
+                            this.custom1Phase_.set(particle as unknown as object, z);
+                        } else {
+                            z = cached;
+                        }
+                    } else if (zr) {
+                        z = Number(zr[0]) || 0;
+                    }
+                    array[base + oCustom1 + 2] = z;
+                    array[base + oCustom1 + 3] = c1 && Array.isArray(c1.wRange) ? Number(c1.wRange[0]) || 0 : 0;
                 }
 
                 // velocity (stretched billboards)

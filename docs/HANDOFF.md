@@ -1861,3 +1861,28 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **其余层无回归**：idx2 `0.03988/407×130`、idx3 `0.11787/395×397`、idx4 `0.00718/166×138`、
   idx5 `0.01482/88×264/0.826`、idx7 `0.00819/203×60/0.721`、idx9 `0.00075/105×133`、idx10 `0.00154/163×93`。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
+
+### 【r240 / r241 结论】Custom1 四分量落地 + 拉伸 UV 换轴否定（已提交）
+
+- **做了什么（r240，真语义）**：`_USEUVOFFSET` 的 `IN.uv1.xy` = Shuriken `Custom1.z/.w`。把 `custom1`
+  从 vec2 扩到 vec4：`BatchLayouts.ts` itemSize 2→4、float32 `stride 18→20`、半精度 `10→12 / 14→16`；
+  `BaseSpriteBatch.ts` 新增 `custom1Phase_`（同粒子终身固定随机相位）并写 `z/w`；`tile_pars_vertex/fragment`
+  → vec4；stretch 顶点 `vUv += vCustom1.zw`；mesh 顶点 `vUv += meshUv2 + vec2(z,w)`；
+  `quarksBridge.bakeCustom1` 返回 `zRange/wRange`、`uberfxOf` 出 `uv1Offset`；`uberfxMaterial` 打 define。
+- **收益**：idx6 `0.01942→0.02089`（Unity `0.03366`，仅 +7.6%）；**idx5 `0.01482→0.01794`（Unity `0.01740`，
+  面积基本对齐）**，peak `0.826→0.796`；合成 mean `8.87/8.01/20.87 → 8.9231/8.0252/21.0916`（Unity `9.51/8.60/22.01`）。
+- **两条否定（别重跑）**：
+  ① **相位不是面积成因**：`#if 1` / `?uv1=1` 强制开与正常逐像素相同；`DEBUG_UV` 直出 `vCustom1.zw`
+  证明数据非零且逐粒子随机 ⇒ 「五条色带相位错开」立论被否。
+  ② **拉伸 UV 换轴也否**：`vUv = vUv.yx` 单变量给出 idx6 `0.02605/204×247/span 177px`（看着像对），
+  但写死成产品后 idx6 `219×158`、idx5 `158×160` ⇒ 内容由「窄高」变「宽扁」，而 Unity 两轴都宽高
+  ⇒ 换轴把长轴上的铺法一起转了，不是 Unity 语义。**已整体回退，含 `?stretchFlipUv` 旋钮**，回退后
+  idx6 与 r240 逐项相同（`0.02089/118×269/0.161`）。
+- **CURRENT 状态**：idx6 残差停在 `118×269 vs Unity 187×263`，几何（`?dbgConst` 222×269）反而比 Unity
+  205×253 大 ⇒ 差在「横向 alpha 衰减削掉两侧」，可见/几何 55% vs 91%。
+- **唯一下一步**：`?dbgAlpha=1`（chA 灰度）+ `?dbgAoTex`（遮罩 texel）做**同列横向剖面**，判「`TX_Trail_01`
+  的 `.a` 横向本来就窄」还是「`chA × aoTex` 多乘一次」，再决定改采样还是改乘链。禁碰相位 / 换轴 / roll。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓（r240+r241 一起跑的）。
+- **坑（会复发）**：shader 是 TS 模板字符串，**注释里出现反引号会让 esbuild 直挂**（现象：`_shot.mjs`
+  抛 `Cannot destructure property 'A'`、`window.__fastvfx_store` undefined）⇒ 注释里写 `?knob=1` 不要加反引号。
+

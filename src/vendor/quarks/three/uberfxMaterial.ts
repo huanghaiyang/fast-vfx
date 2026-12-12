@@ -131,6 +131,9 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
 
     if (uf.fresnelScale > 0) defines['UBERFX_FRESNEL'] = '';
     if (uf.clip > 0) defines['UBERFX_CLIP'] = '';
+    // r240：Unity `_USEUVOFFSET` —— 主贴图 UV = uv0 + IN.uv1.xy。billboard/stretch 渲染器没有
+    // 独立 UV2 流，IN.uv1.xy 就是 Custom1 的 z/w（逐粒子随机相位），顶点端在 vUv 上叠加。
+    if (uf.uv1Offset) defines['UBERFX_UV1OFFSET'] = '';
 
     // 播放时间（Unity `IN.TimeParameters.x`）：panning 全靠它推进，由引擎逐帧灌入。
     uniforms['uUberfxTime'] = new Uniform(0);

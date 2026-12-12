@@ -99,8 +99,12 @@ function evalCustom1(c: Custom1Component | undefined, t: number): number {
   return c.constant
 }
 
-/** 把一个系统的 Custom1 分量烘成两条长度 C1_STEPS 的采样表，供 BaseSpriteBatch 逐粒子查表。 */
-function bakeCustom1(c1: Custom1Track | undefined): { xTable: Float32Array; yTable: Float32Array } | null {
+/** 把一个系统的 Custom1 分量烘成两条长度 C1_STEPS 的采样表，供 BaseSpriteBatch 逐粒子查表。
+ *  r240：z / w 两路不再只取中值 —— TwoConstants 时 Unity 是**逐粒子稳定随机**，
+ *  交给 BaseSpriteBatch 用 zRange 现场抽（同一粒子整条寿命固定，不同粒子错开相位）。 */
+function bakeCustom1(
+  c1: Custom1Track | undefined
+): { xTable: Float32Array; yTable: Float32Array; zRange?: number[]; wRange?: number[] } | null {
   if (!c1 || !c1.enabled) return null
   const xTable = new Float32Array(C1_STEPS)
   const yTable = new Float32Array(C1_STEPS)
@@ -109,7 +113,13 @@ function bakeCustom1(c1: Custom1Track | undefined): { xTable: Float32Array; yTab
     xTable[i] = evalCustom1(c1.x, t)
     yTable[i] = evalCustom1(c1.y, t)
   }
-  return { xTable, yTable }
+  const range = (c: Custom1Component | undefined): number[] | undefined => {
+    if (!c) return undefined
+    if (c.mode === 'TwoConstants') return [c.constantMin, c.constantMax]
+    const v = evalCustom1(c, 0)
+    return [v, v]
+  }
+  return { xTable, yTable, zRange: range(c1.z), wRange: range(c1.w) }
 }
 
 type AnyDoc = any
@@ -1056,6 +1066,8 @@ function uberfxOf(doc: AnyDoc, texelAlpha = false) {
   return {
     alpha,
     clip,
+    // r240：_USEUVOFFSET —— 主贴图 UV 叠 IN.uv1.xy（billboard/stretch 下就是 Custom1.z/.w）。
+    uv1Offset: String(m.kw || '').includes('_USEUVOFFSET'),
     channel: ch,
     alphaCh: aCh,
     alphaOv: Array.isArray(m.alphaOv) ? m.alphaOv : null,

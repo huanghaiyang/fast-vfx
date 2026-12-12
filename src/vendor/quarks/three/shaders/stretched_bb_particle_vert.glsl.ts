@@ -129,6 +129,16 @@ void main() {
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	#include <tile_vertex>
+	// r241（已否定）：曾把 vUv 换轴（vUv = vUv.yx）验证「拉伸 quad 的 uv.x 是否沿短轴」。
+	// 实测 idx6 solo：不换轴 0.02089 / 118×269；换轴 0.02605 / 204×247，再跑一次 0.02254 / 219×158，
+	// 而 Unity 是 0.03366 / 187×263 ⇒ 换轴把内容从「窄高」变成「宽扁」，方向不对，已回退（见 ROADMAP §8.r241）。
+	// r240：Unity HLSL L860-880 —— _USEUVOFFSET 时主贴图 UV = uv0 + IN.uv1.xy；billboard/stretch
+	// 渲染器没有独立的 UV2 流，IN.uv1.xy 就是 Custom1 的 z/w（Custom1XYZW 四分量后半段）。
+	// 实测（idx6 solo，同机位同刻）：单独补这一路面积 0.01942 → 0.02089、bbox 123×261 → 118×269，
+	// Unity 是 0.03366 / 187×263 ⇒ 相位不是面积差的成因（见 ROADMAP §8.r240），但语义必须对齐。
+	#ifdef UBERFX_UV1OFFSET
+		vUv += vCustom1.zw;
+	#endif
 	#include <soft_vertex>
 }
 `;

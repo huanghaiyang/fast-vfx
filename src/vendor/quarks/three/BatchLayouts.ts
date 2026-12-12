@@ -82,11 +82,14 @@ function layout(
 
 // ---- float32 layouts (WebGL + default WebGPU) ---------------------------------------------------------------
 
-// | offset.xyz rotation | size.xyz uvTile | color.rgba | custom1.xy | rotationQ.xyzw |  72 bytes
+// | offset.xyz rotation | size.xyz uvTile | color.rgba | custom1.xyzw | rotationQ.xyzw |  80 bytes
+// r240：custom1 从 vec2 扩到 vec4 —— Unity 的 Custom1XYZW 四分量在 Shuriken 里是
+// x,y → uv0.zw（颜色增益 / 侵蚀）、z,w → uv1.xy（_USEUVOFFSET 的主贴图 UV 偏移）。
+// billboard/stretch 路径此前只有 xy，z 相位（逐粒子随机 U 偏移）整条丢失。
 const BILLBOARD_LAYOUT = layout(
     [
         {
-            stride: 18,
+            stride: 20,
             half: false,
             attributes: [
                 {name: 'offset', itemSize: 3, offset: 0},
@@ -94,8 +97,8 @@ const BILLBOARD_LAYOUT = layout(
                 {name: 'size', itemSize: 3, offset: 4},
                 {name: 'uvTile', itemSize: 1, offset: 7},
                 {name: 'color', itemSize: 4, offset: 8},
-                {name: 'custom1', itemSize: 2, offset: 12},
-                {name: 'rotationQ', itemSize: 4, offset: 14},
+                {name: 'custom1', itemSize: 4, offset: 12},
+                {name: 'rotationQ', itemSize: 4, offset: 16},
             ],
         },
     ],
@@ -107,16 +110,16 @@ const BILLBOARD_LAYOUT = layout(
         uvTile: {buffer: 0, offset: 7},
         color: {buffer: 0, offset: 8},
         custom1: {buffer: 0, offset: 12},
-        rotationQ: {buffer: 0, offset: 14},
+        rotationQ: {buffer: 0, offset: 16},
         velocity: null,
     }
 );
 
-// ... | velocity.xyz lengthFactor |  72 bytes
+// ... | velocity.xyz lengthFactor |  80 bytes
 const STRETCHED_BILLBOARD_LAYOUT = layout(
     [
         {
-            stride: 18,
+            stride: 20,
             half: false,
             attributes: [
                 {name: 'offset', itemSize: 3, offset: 0},
@@ -124,9 +127,9 @@ const STRETCHED_BILLBOARD_LAYOUT = layout(
                 {name: 'size', itemSize: 3, offset: 4},
                 {name: 'uvTile', itemSize: 1, offset: 7},
                 {name: 'color', itemSize: 4, offset: 8},
-                {name: 'custom1', itemSize: 2, offset: 12},
-                // 拖尾/拉伸片还没有 3D 初始旋转需求，这里不放 rotationQ，velocity 仍从 14 起
-                {name: 'velocity', itemSize: 4, offset: 14},
+                {name: 'custom1', itemSize: 4, offset: 12},
+                // 拖尾/拉伸片还没有 3D 初始旋转需求，这里不放 rotationQ，velocity 仍从 16 起
+                {name: 'velocity', itemSize: 4, offset: 16},
             ],
         },
     ],
@@ -138,15 +141,15 @@ const STRETCHED_BILLBOARD_LAYOUT = layout(
         uvTile: {buffer: 0, offset: 7},
         color: {buffer: 0, offset: 8},
         custom1: {buffer: 0, offset: 12},
-        velocity: {buffer: 0, offset: 14},
+        velocity: {buffer: 0, offset: 16},
     }
 );
 
-// | offset.xyz uvTile | rotation.xyzw | size.xyz (pad) | color.rgba | custom1.xy |  72 bytes
+// | offset.xyz uvTile | rotation.xyzw | size.xyz (pad) | color.rgba | custom1.xyzw |  80 bytes
 const MESH_LAYOUT = layout(
     [
         {
-            stride: 18,
+            stride: 20,
             half: false,
             attributes: [
                 {name: 'offset', itemSize: 3, offset: 0},
@@ -154,7 +157,7 @@ const MESH_LAYOUT = layout(
                 {name: 'rotation', itemSize: 4, offset: 4},
                 {name: 'size', itemSize: 3, offset: 8},
                 {name: 'color', itemSize: 4, offset: 12},
-                {name: 'custom1', itemSize: 2, offset: 16},
+                {name: 'custom1', itemSize: 4, offset: 16},
             ],
         },
     ],
@@ -173,7 +176,7 @@ const MESH_LAYOUT = layout(
 // ---- half-float layouts (WebGPU) ----------------------------------------------------------------------------
 // float16 attributes only use 2 or 4 components (WebGPU has no float16x3 vertex format).
 
-// f32 | offset.xyz rotation uvTile |  f16 | color.rgba | size.xyz pad | custom1.xy |  20 + 20 = 40 bytes
+// f32 | offset.xyz rotation uvTile |  f16 | color.rgba | size.xyz pad | custom1.xyzw |  20 + 24 = 44 bytes
 const BILLBOARD_HALF_LAYOUT = layout(
     [
         {
@@ -187,12 +190,12 @@ const BILLBOARD_HALF_LAYOUT = layout(
             ],
         },
         {
-            stride: 10,
+            stride: 12,
             half: true,
             attributes: [
                 {name: 'color', itemSize: 4, offset: 0},
                 {name: 'size', itemSize: 4, offset: 4},
-                {name: 'custom1', itemSize: 2, offset: 8},
+                {name: 'custom1', itemSize: 4, offset: 8},
             ],
         },
     ],
@@ -209,14 +212,14 @@ const BILLBOARD_HALF_LAYOUT = layout(
     }
 );
 
-// ... f16 | ... | velocity.xyz lengthFactor |  20 + 28 = 48 bytes
+// ... f16 | ... | velocity.xyz lengthFactor |  20 + 32 = 52 bytes
 const STRETCHED_BILLBOARD_HALF_LAYOUT = layout(
     [
         BILLBOARD_HALF_LAYOUT.buffers[0],
         {
-            stride: 14,
+            stride: 16,
             half: true,
-            attributes: [...BILLBOARD_HALF_LAYOUT.buffers[1].attributes, {name: 'velocity', itemSize: 4, offset: 10}],
+            attributes: [...BILLBOARD_HALF_LAYOUT.buffers[1].attributes, {name: 'velocity', itemSize: 4, offset: 12}],
         },
     ],
     {
@@ -227,11 +230,11 @@ const STRETCHED_BILLBOARD_HALF_LAYOUT = layout(
         color: {buffer: 1, offset: 0},
         size: {buffer: 1, offset: 4},
         custom1: {buffer: 1, offset: 8},
-        velocity: {buffer: 1, offset: 10},
+        velocity: {buffer: 1, offset: 12},
     }
 );
 
-// f32 | offset.xyz uvTile |  f16 | rotation.xyzw | color.rgba | size.xyz pad | custom1.xy |  16 + 28 = 44 bytes
+// f32 | offset.xyz uvTile |  f16 | rotation.xyzw | color.rgba | size.xyz pad | custom1.xyzw |  16 + 32 = 48 bytes
 const MESH_HALF_LAYOUT = layout(
     [
         {
@@ -243,13 +246,13 @@ const MESH_HALF_LAYOUT = layout(
             ],
         },
         {
-            stride: 14,
+            stride: 16,
             half: true,
             attributes: [
                 {name: 'rotation', itemSize: 4, offset: 0},
                 {name: 'color', itemSize: 4, offset: 4},
                 {name: 'size', itemSize: 4, offset: 8},
-                {name: 'custom1', itemSize: 2, offset: 12},
+                {name: 'custom1', itemSize: 4, offset: 12},
             ],
         },
     ],

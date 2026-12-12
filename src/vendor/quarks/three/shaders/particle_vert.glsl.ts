@@ -118,7 +118,9 @@ void main() {
 	// r151：_USEUVOFFSET —— HLSL 主贴图 UV = uv0 + IN.uv1.xy (+ 扰动)。
 	// Unity 的 IN.uv1 在 Mesh 模式下是粒子网格 TEXCOORD1（BakeMesh 的 uv2）。
 #ifdef UBERFX_UV1OFFSET
-	vUv += meshUv2;
+	// r240：billboard 没有 UV2 流时 IN.uv1.xy 就是 Custom1.z/.w（逐粒子随机相位）；
+	// mesh 模式由 meshUv2 提供第二套 UV，二者取和（没有对应数据的属性由 WebGL 给 0）。
+	vUv += meshUv2 + vec2( vCustom1.z, vCustom1.w );
 #endif
 	#include <soft_vertex>
 }

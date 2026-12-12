@@ -339,6 +339,11 @@ export class SpriteBatch extends BaseSpriteBatch {
                 .concat(Array.isArray(uf?.detailAdd) ? uf.detailAdd : [])
                 .some((v: any) => Math.abs(Number(v) || 0) > 1e-6);
             if (uf && (uf.rampOn === true || alphaOvOn || detailOn)) applyUberfx(defines, uniforms, uf);
+            // r240 诊断（默认关）：`?aoNoST=1` 撤掉 _AlphaOverride 的 ST/OF，只留 uv0+panning，
+            // 用来单变量判断 idx6 遮罩横向变窄是不是被 ST 推进了暗区。不进产品路径。
+            if (typeof location !== 'undefined' && /(?:^|[?&])aoNoST=1(?:[&#]|$)/.test(location.search)) {
+                defines['UBERFX_AONOST'] = '';
+            }
             // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
             // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
             defines['ZERO_SPEED_STRETCH'] = ''

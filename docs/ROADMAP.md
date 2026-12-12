@@ -4881,3 +4881,54 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
 - **下一步（唯一方向）**：拿 `?dbgAlpha=1`（`chA` 灰度）与 `?dbgAoTex`（遮罩 texel）做横向剖面，
   逐段比 Unity `solo6` 同列剖面：先判「`TX_Trail_01` 的 `.a` 横向本来就窄」还是「我方 `chA × aoTex`
   又被额外乘了一次」，再决定改采样还是改乘链。别再去动相位/旋转。
+
+#### 8.r240 Custom1 四分量补齐（已提交，含一条否定结论）
+
+- **背景**：`_USEUVOFFSET` 在 Unity 里把主贴图 UV 写成 `uv0.xy + IN.uv1.xy`，而 Shuriken 的 `Custom1XYZW`
+  是四分量打包：`x,y → uv0.zw`、`z,w → uv1.xy`。idx6 `customData = {mode1:Vector, comp1:4,
+  custom1:[Curve×5, Const 1, TwoConstants 0..1, Const 0]}` ⇒ 我方 billboard / stretch 路径缺这一路。
+- **改动（真实语义，非旋钮）**：
+  - `BatchLayouts.ts`：`custom1` itemSize `2 → 4`。float32 三张表 `stride 18 → 20`（BILLBOARD `rotationQ`
+    偏移 14→16、STRETCHED `velocity` 14→16、MESH custom1 16..20）；半精度 `BILLBOARD_HALF` stride 10→12、
+    `STRETCHED_BILLBOARD_HALF` 14→16、`MESH_HALF` 14→16。
+  - `BaseSpriteBatch.ts`：新增 `custom1Phase_` WeakMap，`zRange` 有跨度时按粒子对象缓存一次随机相位
+    （同粒子终身固定），写 `custom1[2] = z`、`custom1[3] = wRange[0]`；`c1` 类型扩 `{xTable,yTable,zRange,wRange}`。
+  - `tile_pars_vertex/fragment.glsl.ts`：`custom1` / `vCustom1` 均 `vec4`。
+  - `stretched_bb_particle_vert.glsl.ts`：`#include <tile_vertex>` 之后 `#ifdef UBERFX_UV1OFFSET → vUv += vCustom1.zw`。
+  - `particle_vert.glsl.ts`：Mesh 路径 `vUv += meshUv2 + vec2(vCustom1.z, vCustom1.w)`。
+  - `quarksBridge.ts`：`bakeCustom1()` 返回 `{xTable,yTable,zRange,wRange}`；`uberfxOf()` 新增 `uv1Offset`
+    （kw 含 `_USEUVOFFSET`）；`uberfxMaterial.ts` 据此打 `UBERFX_UV1OFFSET`。
+- **实测（idx6 solo，同机位同刻 1024）**：面积 `0.01942 → 0.02089`、bbox `123×261 → 118×269`、
+  横向 span（y∈[420,640) 阈值 8）`93 → 88px`，Unity `0.03366 / 187×263 / 151px` ⇒ **+7.6%，不足以解释面积差**。
+- **否定结论（别重跑）**：「五条色带遮罩相位错开」不是 idx6 面积差的成因。
+  验证链：① `?uv1dbg=1` 打印到实绘材质的 `defines` 确实含 `UBERFX_UV1OFFSET`、`alphaOv=[5,0,0,0]`、
+  `sys.uberfxCustom1={zRange:[0,1],wRange:[0,0],x0:5}`；② 把 `#ifdef` 临时改 `#if 1`、或 `?uv1=1` 强制开，
+  与 r241 **逐像素完全相同**；③ 反向对照往 shader 塞常量 `vUv += vec2(0.5,0.25)` 立刻改画面（bbox 403..622/389..658）
+  ⇒ 编辑路径是活的；④ `DEBUG_UV` 分支临时输出 `vCustom1.zw` 读出绿≈5（w≈0.02）、红逐粒子随机
+  （36/78/91/109/133/162…）⇒ 相位数据非零且逐粒子不同。
+- **顺带收益**：idx5 `Aura_Vertical`（同属 `_USEUVOFFSET` Stretch，n=?) 面积 `0.01482 → 0.01794`
+  （Unity `0.01740`），peak `0.826 → 0.796`（Unity `1.0`），bbox `88×264 → 89×265`（Unity `110×243`）
+  ⇒ idx5 面积已基本对齐，剩「更窄更长、峰值偏低」。
+- **合成帧**：mean `8.9231/8.0252/21.0916`（r234 `8.87/8.01/20.87`，Unity `9.51/8.60/22.01`）。
+
+#### 8.r241 拉伸 quad UV 换轴（已否定，已回退）
+
+- **立论**：`applyUnityStretch` 用 `position.x` 当长轴，而 quad 的 `uv.x` 跟几何 x 走 ⇒ 我方拉伸层的
+  `uv.x` 沿长轴，Unity 是「uv.x 铺宽度」，遮罩/主贴图被转置 90°。对应「可见/几何 55% vs Unity 91%」。
+- **单变量 A/B**（URL 旋钮 `?stretchFlipUv=1` → `vUv = vUv.yx`，默认关）：
+  idx6 `area 0.02089→0.02605`、`bbox 118×269→204×247`、横向 `span 88→177px`、peak `0.161→0.110`
+  （Unity `0.03366 / 187×263 / 151px / 0.174`）⇒ 宽度确实拉近，**方向疑似成立**。
+- **提升为产品改动后再次实测**（去掉旋钮、换轴写死）：idx6 `0.02254 / 219×158 / 0.155`、
+  idx5 `0.01708 / 158×160 / 0.738`（Unity `0.0174 / 110×243 / 1.0`）、idx4 完全不变 `0.00718/166×138`。
+  ⇒ 换轴把内容从「窄高」变成「**宽扁**」，Unity 是「宽高」，idx5 也从「窄高」变「宽扁」
+  ⇒ **换轴错在把长轴上的铺法一起转置了，不是 Unity 的语义**，改动已整体回退（`vUv = vUv.yx` 与
+  `UBERFX_STRETCHFLIPUV` 旋钮都已删除，只留注释记结论）。
+- **回退验证**：idx6 回到 `0.02089 / 118×269 / 0.161`（与 r240/r249 逐项相同）；idx5 回到
+  `0.01794 / 89×265 / 0.796`（r240 收益保留）；合成 mean `8.9231/8.0252/21.0916`，与 r240 一致。
+- **下一步（收敛后的单一方向）**：几何没问题（`?dbgConst` idx6 222×269 甚至比 Unity 205×253 还大），
+  差在「横向 alpha 衰减把两侧削掉」55% vs 91%。按 r236 定的口径走：拿 `?dbgAlpha=1`（`chA` 灰度）
+  与 `?dbgAoTex`（遮罩 texel 直出）做**同列横向剖面**，先判「`TX_Trail_01` 的 `.a` 横向本来就窄」
+  还是「`chA × aoTex` 被多乘了一次」，再决定改采样还是改乘链。别碰相位、别碰换轴、别碰 roll。
+
+**门禁（r240+r241）**：`npx vue-tsc --noEmit` 0 错 / `node tools/qa-trace.mjs` 1905 行 `diffs 0` / `npx vite build` ✓。
+

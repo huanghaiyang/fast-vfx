@@ -40,10 +40,12 @@ mat3 makeTileTransform(float tileIndex) {
 // 不经过 _MainTex 的 tiling/pan/翻转（见 color-chain.md §1.3）。
 varying vec2 vRawUv;
 
-// Unity Custom1 自定义顶点流（UberFXSG 里它就是 IN.uv0.zw，因为这些渲染器没有 UV2 流）：
-// x → 颜色链 ×(x+1)（HLSL L967-970）；y → erosion 阈值 remap(y-1)（HLSL L1003-1019）。
-attribute vec2 custom1;
-varying vec2 vCustom1;
+// Unity Custom1 自定义顶点流（UberFXSG 里它就是 IN.uv0.zw + IN.uv1.xy，因为这些渲染器没有
+// 独立的 UV2 流）：x → 颜色链 ×(x+1)（HLSL L967-970）；y → erosion 阈值 remap(y-1)；
+// z,w → _USEUVOFFSET 时叠到主贴图 UV 上（HLSL L860-880 的 IN.uv1.xy）。
+// r240：从 vec2 扩到 vec4，z 分量（逐粒子随机 U 相位）此前整条丢失。
+attribute vec4 custom1;
+varying vec4 vCustom1;
 #ifdef USE_MAP
 
 \tuniform mat3 mapTransform;

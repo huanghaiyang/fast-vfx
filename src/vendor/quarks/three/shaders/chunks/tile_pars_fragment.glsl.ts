@@ -15,8 +15,8 @@ export default /* glsl */ `
 // r44 起 _AlphaOverride 一律用 vUv（见 tile_fragment）；此 varying 只保留给
 // 非图集层的羽化（非图集时 vUv==vRawUv，逐像素等价）。
 varying vec2 vRawUv;
-// Unity Custom1（uv0.zw）：x = 颜色亮度乘子，y = erosion 阈值驱动，见 tile_pars_vertex。
-varying vec2 vCustom1;
+// Unity Custom1（uv0.zw + uv1.xy）：x = 颜色亮度乘子，y = erosion 阈值驱动，z/w = 主贴图 UV 偏移。
+varying vec4 vCustom1;
 #ifdef USE_MAP
 
 \tuniform mat3 mapTransform;

@@ -151,8 +151,14 @@ export default /* glsl */ `
             vec2 aoUv = vUv;
             // Unity _AlphaOverride 贴图槽 ST：uv = uv0 * ST + OF（材质里 1.2/0.8 + (-0.12,0.2)）。
             // 缺了它遮罩被按 1/1.2 缩小采样、四边裁不到，粒子会露出方形 quad 边。
+            #ifdef UBERFX_AONOST
+                // r240 诊断：把 _AlphaOverride 的 ST/OF 撤掉（只留 uv0 + panning），
+                // 单变量判断「遮罩横向变窄」是不是 ST 把采样窗口推进了暗区。
+                aoUv = vUv;
+            #else
             #ifdef UBERFX_AOST
                 aoUv = aoUv * uAlphaOvST + uAlphaOvOff;
+            #endif
             #endif
             #ifdef DEBUG_AO_CELL
                 // r85 诊断：把遮罩采样钉到「已知第 N 格 + 原始 uv0」，与 uvTile 推导出的
