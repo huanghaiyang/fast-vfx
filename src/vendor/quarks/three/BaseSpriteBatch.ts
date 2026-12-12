@@ -59,6 +59,8 @@ export abstract class BaseSpriteBatch extends VFXBatch {
 
     /** r240：Custom1.z 的逐粒子随机相位缓存（同一粒子终身固定，见 fill 循环注释）。 */
     private custom1Phase_ = new WeakMap<object, number>();
+    /** r242：相位取值的确定性序列号（代替 Math.random，保证同 seed 同 URL 逐像素可复现）。 */
+    private phaseSeq_ = 0;
 
     /** The first (float32) per-instance buffer. */
     get instanceBuffer(): InstancedInterleavedBuffer {
@@ -325,7 +327,13 @@ export abstract class BaseSpriteBatch extends VFXBatch {
                         if (cached === undefined) {
                             const lo = Number(zr[0]) || 0;
                             const hi = Number(zr[1]) || 0;
-                            z = lo + Math.random() * (hi - lo);
+                            // r242：相位必须可复现 —— 模拟本身是 seed 锁定的，这里用「第 N 个被首见粒子」
+                            // 过一个固定整数哈希取 0..1，而不是 Math.random()。否则每次刷新相位都变，
+                            // 同一 URL 两次出帧不同，像素级 A/B 的差值里会混进这份噪声（r241 就吃到了：
+                            // 同参数换轴两次得到 204×247 与 219×158 两个 bbox）。
+                            this.phaseSeq_ += 1;
+                            const h = ((Math.imul(this.phaseSeq_ + 1, 2654435761) >>> 8) % 10000) / 10000;
+                            z = lo + h * (hi - lo);
                             this.custom1Phase_.set(particle as unknown as object, z);
                         } else {
                             z = cached;

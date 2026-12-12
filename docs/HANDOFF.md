@@ -1886,3 +1886,29 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **坑（会复发）**：shader 是 TS 模板字符串，**注释里出现反引号会让 esbuild 直挂**（现象：`_shot.mjs`
   抛 `Cannot destructure property 'A'`、`window.__fastvfx_store` undefined）⇒ 注释里写 `?knob=1` 不要加反引号。
 
+
+### 【r242 结论】相位确定性修复 + 拉伸 uv 轴向源码定论（已提交）
+
+- **必须记住的一条工程纪律**：任何新加的 per-particle 随机都**不能**用 `Math.random()`。
+  r240 的 Custom1.z 相位就是用它，导致同一 URL 两次出帧不同（r241 两次换轴 bbox 一个 `204×247`、
+  一个 `219×158`，把结论带偏）。已改成「第 N 个被首见粒子 → 固定整数哈希」，**两次跑逐像素相同**
+  （`0.02094 / 119×269 / 0.162`）。以后凡是要做像素级 A/B，先确认确定性。
+- **拉伸 quad 轴向（源码级，永久关闭这个假设）**：Unity `[RTQ]` idx6 四角
+  `uv0=(1,1)/uv1=(0,1)/uv2=(0,0)/uv3=(1,0)` 与屏幕位置对应 ⇒ **uv.y 铺宽度、uv.x 铺长度**，
+  与 quarks `PlaneGeometry` 一致 ⇒ 我方 uv 没有转置。换轴（`vUv.yx`）实测
+  `0.02227 / 218×158`（Unity `0.03366 / 187×263`），把「窄高」变「宽扁」⇒ 维持不换轴，
+  `?stretchFlipUv=1` 只留作诊断旋钮（默认关）。
+- **贴图已排除**：`TX_Trail_01` RGB 只沿 v 有亮带（v≈0.5，A 全 255）；我方 png 与 Unity tga 剖面逐列一致。
+- **CURRENT 待办（按证据排序）**：
+  ① **发射数**：idx6 我方 runtime `n=18`，Unity `[RTP]` `n=5`（duration 1 + rate 1/s + burst t=0 count 5）。
+     我方 `bursts` 在 runtime emitter 上是空的 ⇒ burst 没进 quarks，rate 却把粒子堆到 18；
+     先查 `quarksBridge` 的 `emissionBursts` 是否真的传进 quarks 的 `Emitter.emissionBursts`，
+     以及 shot 脚本注入的时间步进是否与 Unity 的 `t=0.4` 同口径（我方粒子 `age=1.08` > Unity `0.38`，
+     这一条本身就说明**时间口径不一致**，优先级最高）。
+  ② **尺寸分布**：我方 `sx 0.748~1.3`、`size3D=false`；Unity `size` 是 `TwoConstants(1,0.8)` ⇒ `0.8~1.0`、
+     `sizeY` `1~1.5`、`size3D=true`。`sizeAxisPerm` 与 `sizeXGen/sizeYGen` 的区间要按 api 重新对一遍。
+  ③ 上面两条落定后，再回来看 idx6 的 `118 vs 187` 宽度差是否自然收敛。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
+- **新脚本**：`.qa-p28\_probe255.mjs`（逐粒子位置/size/emitter rate+bursts 探针，可复用）、
+  `.qa-p28\_axis254.py`（uv 轴向粗测，已被 `[RTQ]` 直接取代，可弃用）。
+

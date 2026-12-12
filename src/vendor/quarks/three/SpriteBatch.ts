@@ -344,6 +344,11 @@ export class SpriteBatch extends BaseSpriteBatch {
             if (typeof location !== 'undefined' && /(?:^|[?&])aoNoST=1(?:[&#]|$)/.test(location.search)) {
                 defines['UBERFX_AONOST'] = '';
             }
+            // r242 诊断（默认关）：?stretchFlipUv=1 把拉伸 quad 的 uv 换轴，配合 r242 的确定性相位
+            // 重做 r241 的 A/B（r241 两次出帧 bbox 不同，差值里混了 Math.random 噪声）。
+            if (typeof location !== 'undefined' && /(?:^|[?&])stretchFlipUv=1(?:[&#]|$)/.test(location.search)) {
+                defines['UBERFX_FLIPUV'] = '';
+            }
             // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
             // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
             defines['ZERO_SPEED_STRETCH'] = ''

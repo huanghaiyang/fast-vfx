@@ -4932,3 +4932,30 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
 
 **门禁（r240+r241）**：`npx vue-tsc --noEmit` 0 错 / `node tools/qa-trace.mjs` 1905 行 `diffs 0` / `npx vite build` ✓。
 
+
+#### 8.r242 相位确定性 + 拉伸 uv 轴向定论（已提交）
+
+- **修 bug（真语义）**：`BaseSpriteBatch.ts` 的 Custom1.z 相位原来用 `Math.random()`，导致**同一 URL 两次出帧
+  不同**（r241 就踩到：换轴两次分别得到 `204×247` 与 `219×158`，差值里混进了相位噪声）。改成按
+  「第 N 个被首见粒子」过固定整数哈希（`Math.imul(seq+1, 2654435761) >>> 8 % 10000 / 10000`），
+  模拟本身是 seed 锁定的，于是整条渲染链路逐像素可复现。
+- **确定性验证**：同 URL（无旋钮）连跑两次，`area 0.02094 / bbox 119×269 / peak 0.162` 两次完全相同。
+- **拉伸 quad 的 uv 轴向：有了源码级真值，不必再 A/B**。Unity `[RTQ]`（`logs\uni-r231.log`）idx6 四角：
+  `v0=(413.8,657.8) uv0=(1,1)`、`v1=(409.4,405.1) uv1=(0,1)`、`v2=(614.6,405.1) uv2=(0,0)`、`v3=(610.2,657.8) uv3=(1,0)`
+  ⇒ **x 从 409→610 时 uv.y 由 1 变 0（uv.y 铺宽度），y 从 405→657 时 uv.x 由 0 变 1（uv.x 铺长度）**
+  ⇒ Unity 的 uv 轴向与 quarks 的 `PlaneGeometry` 完全一致（uv.x 跟着被 `position.x` 拉长的那条轴）。
+  **「我方 uv 转置 90°」这个假设从根上不成立**，r241 的换轴方向被彻底关闭。
+- **确定性下重做换轴 A/B（`?stretchFlipUv=1` 保留为诊断旋钮，默认关）**：
+  不换轴 `0.02094 / 119×269 / span 88px / peak 0.162`；换轴 `0.02227 / 218×158 / span 214px / peak 0.162`
+  （两次跑完全相同 ⇒ 数据干净）。Unity `0.03366 / 187×263 / 151px / 0.174`
+  ⇒ 换轴把「窄高」变「宽扁」，**长轴铺法被一起转了**，方向错误，维持不换轴。
+- **纹理真值核对（排除贴图差异）**：`TX_Trail_01` 的 RGB 只沿 **v** 有亮带（v≈0.5，半宽约 0.25，`A` 全 255），
+  我方 `public\unity-presets\textures\TX_Trail_01.png` 与 Unity `Assets\Piloto Studio\Textures\TX_Trail_01.tga`
+  逐列剖面**完全一致** ⇒ 宽度差不来自贴图本身或导入。
+- **换了新方向（本轮新证据，下一轮主攻）**：runtime 逐粒子对账（`_probe255.mjs`）显示 idx6
+  **我方 n=18，Unity `[RTP]` n=5**（`age 0.38/3`，duration 1 + `rateOverTime=1` + `bursts t=0 count 5`）；
+  我方 `size` 摊得过宽（`sx 0.748~1.3`，Unity `0.816~0.96` = `size` 的 `TwoConstants(1,0.8)`）、
+  `size3D=false`（Unity `size3D=true`，`sizeY` 区间 `1~1.5`）。
+  ⇒ 面积/形态差更可能是**发射数与逐粒子尺寸分布**，不是 uv。
+- **门禁**：`vue-tsc` 0 错 / `qa-trace` 1905 行 `diffs 0` / `vite build` ✓。
+

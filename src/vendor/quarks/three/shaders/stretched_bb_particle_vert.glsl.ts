@@ -129,7 +129,10 @@ void main() {
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	#include <tile_vertex>
-	// r241（已否定）：曾把 vUv 换轴（vUv = vUv.yx）验证「拉伸 quad 的 uv.x 是否沿短轴」。
+	// r242 诊断（默认关）：?stretchFlipUv=1 把 vUv 换轴，重做 r241 的 A/B（相位已改成确定性）。
+	#ifdef UBERFX_FLIPUV
+		vUv = vUv.yx;
+	#endif
 	// 实测 idx6 solo：不换轴 0.02089 / 118×269；换轴 0.02605 / 204×247，再跑一次 0.02254 / 219×158，
 	// 而 Unity 是 0.03366 / 187×263 ⇒ 换轴把内容从「窄高」变成「宽扁」，方向不对，已回退（见 ROADMAP §8.r241）。
 	// r240：Unity HLSL L860-880 —— _USEUVOFFSET 时主贴图 UV = uv0 + IN.uv1.xy；billboard/stretch
