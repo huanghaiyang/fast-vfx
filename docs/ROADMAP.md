@@ -5292,3 +5292,36 @@ Unity 侧一次批渲出 5 个绝对时刻（`-vfxTimes "0.2,0.4,0.6,0.8,1.0"`�
 - **结论**：残差在「采样之后的乘法链」——`diffuseColor.rgb *= chRGB` 之后那些逐项乘子把亮度沿 x 压到
   base 的钟形，而 Unity 的肩部保留更多能量。下一入口：按 `?dbgTexRgb` 的同一把尺子，逐条裁掉
   `chRGB`→`vCustom1.x+1`→gamma 三段，找出是哪一段把肩部吃掉。
+
+### §10.r280 跨特效切换 + 视角自适应的三处硬故障（paladin_empower 实测）
+
+上一轮用户要求「不要死磕一个特效，切换到其他 Unity 特效继续」。本轮先做**跨组抽样扫描**（19 个 group × 3 = 57 个 preset，`.qa-p28\_sweep279b.mjs` + `_sweep279c.py`），
+每帧按「4 个时刻取覆盖率最大帧」量测（原先只测 0.4×duration，会把已经结束的尾声帧误判成全黑）。
+
+扫描结论（57 个样本）：
+- **2 个全黑**：`arpg_paladin_empower`、`arpg_poison_arrow_projectile`（cover=0，max=5）；
+- **9 个「DIM」**：cover 0.02~0.19 但亮核（>64）几乎为 0，整体压在暗雾里（`blood_crystal_clusters`、`arpg_blood_circleofconviction`、`demonic_orb`、`blood_cross_explosions`、`blood_falling_orb`、`shield_buff`、`multi_vertical_strikes` …）；
+- 其余分布正常，无过曝/死白（hotC 全为 0）。
+
+`arpg_paladin_empower` 用团结批渲取真值（`.qa-p28\_uni280a.cmd` → `r280-uni-emp\`，5 个时刻）：Unity 在 t=0.3 是一块 **直径约 7 单位的地面光环 + 烟**（cover 0.204、core 0.134、p99 211），t=1.0 之后已空。
+我方同机位同刻只有一颗 **约 1 单位的亮球**（cover 0.982 全是暗雾、core 0.047），并排见 `.qa-p28\r280-sbs-paladin.png`。
+
+顺着这条线实测出三处**通用**故障（不是这一个特效的个例）：
+
+1. **视角自适应在「爆发只在开头」的特效上必然读到空帧**。`sampleTimes()` 原来固定取 duration 的 1/6…5/6；paladin 时长 5.51s、可见窗口只有 0.3~0.7s ⇒ 所有取样点都空。
+   修法：改成偏前密偏后疏的 9 个分位点（0.03/0.07/0.12/0.18/0.26/0.36/0.5/0.68/0.86）。
+2. **拉近阶梯没有下限，会把相机缩进内容里**。paladin 从 35 单位一路 8× 拉到 **0.4 单位**，相机落在粒子内部 ⇒ `autoFitView` 返回 true 而画面全黑（也就是 r267 那个「看不到内容」的复发形态）。
+   修法：`minDist = max(0.4, 初始距离 × 0.02)`。
+3. **拟合结果没有自检**。修法：拟合完按 doc 机位渲一帧读回可见像素，覆盖率必须 ≥ `max(0.0015, 原机位覆盖率×0.6)`（相对判据，稀疏特效不会被绝对阈值判死）；不过关就退回几何包围盒再验，仍不过关则**还原原机位**并返回 false——绝不把视口留在空机位上。`frameEffect()` 同样加这道自检。
+   自检的时刻也要补：首帧空时再试 0.06/0.2/0.5/0.86 四个时刻取最大（`arpg_arcane_embers` 的亮点在 t≈4.2s）。
+
+回归（`.qa-p28\_probe280.mjs`）：
+- `arpg_arcane_cage`：fit=true，机位 (−7.93,5.12,22.45)，覆盖率 0.13~0.17，侧视保留；
+- `arpg_arcane_aura`：fit=true，机位 (−3.35,3.29,10.73)，覆盖率 0.06~0.09；
+- `arpg_arcane_embers`：fit=true，机位 (1.93→4.23)，与 r268 的 3.56 同量级（绝对阈值版会把它误判成「看不见」）；
+- `arpg_poison_arrow_projectile`：fit=false，机位保持导出值（122 单位），不再出现「自适应后贴脸全黑」。
+
+paladin 剩下的**内容差异**（本轮只定位未修，记成下一轮入口）：
+- Mesh 层（`Shockwave_Distorted` / `Radial_Noise_Big×2` / `Shockwave`，guid 83eaf810… = `UV_Distorted_PolarCords`，nativeSpan=[200, 0.0001, 200]）单层 solo 渲出来是**一整块竖直白墙**（`.qa-p28\r281-solo2\02_Shockwave_Distorted.png`），而 Unity 同层是躺在地面的环——`alignMeshAxis` 依据 `render.meshBounds size=[2,2,0]`（薄轴 Z）把它旋成了 XY 竖直面，但实际画面证明这层的正确姿态是**平铺 XZ**；
+- 归一化后的几何 bbox 是 ±1（跨度 2），而 Unity 的地面环直径≈7 ↔ `Radial_Noise_Big` 的 size 6.27 ⇒ Unity 的语义是「span=1 的网格 × size」，我方相当于放大了 2 倍；
+- 逐层 solo（同机位 t=0.3）：`Ground` 0.123 / `Flare` 0.120 / `Stardust` 0.045 / `Clair_Smoke` 0.030 / `Shockwave` 0.043，而 `Shockwave_Distorted` 0.0027、`Radial_Noise_Big` 0.0157、`Radial_Noise_Big_02` 0.000 —— 地面环这条链几乎没贡献。

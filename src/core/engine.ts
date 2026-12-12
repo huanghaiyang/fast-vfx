@@ -1363,12 +1363,60 @@ export class FXEngine {
     return this.measureBright(th)
   }
 
-  /** 取样时刻：当前时刻 + 整段时长均匀 5 点（长延时预设的起爆窗口也能被扫到） */
+  /**
+   * 取样时刻：当前时刻 + 一组**偏前密、偏后疏**的分位点。
+   *
+   * r280：原来只取整段时长的 1/6…5/6，遇到「爆发只在开头」的特效（`ARPG_Paladin_Empower`
+   * 时长 5.51s，可见窗口只有 0.3~0.7s）会在所有取样点上都读到空帧，于是拟合退到最坏分支
+   * （拉到 0.4 单位、落进内容里、画面全黑）。真实特效的起爆窗口几乎总是靠前，所以前 1/3
+   * 时长里放 5 个取样点，后段只兜 3 个。
+   */
   private sampleTimes(): number[] {
     const dur = Math.max(0.2, typeof this.state.doc.duration === 'number' ? this.state.doc.duration : 1)
+    const fracs = [0.03, 0.07, 0.12, 0.18, 0.26, 0.36, 0.5, 0.68, 0.86]
     const out = [this.state.time]
-    for (let i = 1; i <= 5; i++) out.push(Math.min(dur * 0.95, (dur * i) / 6))
+    for (const f of fracs) out.push(Math.min(dur * 0.95, Math.max(0.02, dur * f)))
     return out
+  }
+
+  /**
+   * 机位自检：按 doc 里的机位渲一帧指定时刻，读回可见像素覆盖率。
+   * 拟合出来的机位必须过这一关——否则会出现「自适应成功但视口全黑」。
+   * 首帧为空时再补几个偏前/偏后的时刻取最大覆盖率：内容只在某一小段时间出现
+   * （`arpg_arcane_embers` 的亮点在 t≈4.2s）时，不能因为「当前时刻刚好没有」就判机位无效。
+   */
+  private checkCameraCover(time: number, th = 14): number {
+    this.lastCameraKey = ''
+    this.applyCamera(true)
+    this.renderFrame(time)
+    let best = this.measureBright(th).cover
+    if (best >= 0.006) return best
+    const dur = Math.max(0.2, typeof this.state.doc.duration === 'number' ? this.state.doc.duration : 1)
+    for (const f of [0.06, 0.2, 0.5, 0.86]) {
+      this.renderFrame(Math.min(dur * 0.95, dur * f))
+      const c = this.measureBright(th).cover
+      if (c > best) best = c
+      if (best >= 0.006) break
+    }
+    return best
+  }
+
+  /** 按几何包围盒框住内容（像素一个都读不到时的兜底），只写 doc.camera，不渲染 */
+  private fitToWorldBox(box: THREE.Box3, dir: [number, number, number], fill: number): boolean {
+    const cam = this.state.doc.camera
+    const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
+    const radius = Math.max(0.25, size.length() / 2)
+    const fovHalf = (Math.max(5, Math.min(120, num(cam.fov, 45))) * Math.PI) / 360
+    const dist = radius / (Math.tan(fovHalf) * Math.max(0.2, fill / 2))
+    cam.target = [Number(center.x.toFixed(2)), Number(center.y.toFixed(2)), Number(center.z.toFixed(2))]
+    cam.position = [
+      Number((center.x + dir[0] * dist).toFixed(2)),
+      Number((center.y + dir[1] * dist).toFixed(2)),
+      Number((center.z + dir[2] * dist).toFixed(2))
+    ]
+    return true
   }
 
   /**
@@ -1429,14 +1477,17 @@ export class FXEngine {
     const dirs: [number, number, number][] = [dirNow, norm([0, 0.32, 0.95]), norm([0.55, 0.28, 0.79])]
     const times = this.sampleTimes()
     const prevTime = this.state.time
+    const origPos: [number, number, number] = [num(cam.position[0]), num(cam.position[1]), num(cam.position[2])]
     let dist = dl > 1e-6 ? dl : 8
+    const minDist = Math.max(0.5, (dl > 1e-6 ? dl : 8) * 0.02)
     // 只按**当前视线**做 8× 逐级拉近：远处 1000 单位时其它方向也会读到几个噪声像素，
     // 若一路上「谁高听谁」，会把 authored 的侧视机位换成正面（cage 上就是这么丢掉侧视的）。
     // 逐级拉近只抽 3 个时刻（整段时长 1/3、1/2、5/6），每次点击的总渲帧数控制在 20 上下。
     const ladderTimes = times.filter((_, i) => i % 2 === 1)
     let found = this.findContent(dist, at, [dirNow], times, 0.08)
+    const baseCover = found.m.cover
     for (let k = 0; k < 3 && found.m.cover < 0.06; k++) {
-      dist = Math.max(0.5, dist / 8)
+      dist = Math.max(minDist, dist / 8)
       found = this.findContent(dist, at, [dirNow], ladderTimes, 0.06)
     }
     // 当前视线在整段时长里都看不见（相机被转到背面/侧面）才换备选视线，保持 r266 的机位取向
@@ -1444,7 +1495,7 @@ export class FXEngine {
       dist = dl > 1e-6 ? dl : 8
       found = this.findContent(dist, at, dirs.slice(1), ladderTimes, 0.06)
       for (let k = 0; k < 3 && found.m.cover < 0.02; k++) {
-        dist = Math.max(0.5, dist / 8)
+        dist = Math.max(minDist, dist / 8)
         found = this.findContent(dist, at, [found.dir], ladderTimes, 0.06)
       }
     }
@@ -1466,6 +1517,16 @@ export class FXEngine {
     // 否则失败分支会让视口停在探针距离上（近到几乎全空，接着点「自适应」就会读到 0）
     this.lastCameraKey = ''
     this.applyCamera(true)
+    // r280：改过的机位必须过自检（按新机位渲一帧读回可见像素）。新品种特效里
+    // 「所有的均匀取样时刻都空」时拟合会给出噪声机位（拉进到贴脸、画面全黑），
+    // 这类机位比不放宽更糟：还原成导出机位，交给用户按 F 手动自适应。
+    if (changed && this.checkCameraCover(found.time) < Math.max(0.0015, baseCover * 0.6)) {
+      cam.position = origPos
+      this.lastCameraKey = ''
+      this.applyCamera(true)
+      this.renderFrame(prevTime)
+      changed = false
+    }
     return changed
   }
 
@@ -1485,6 +1546,16 @@ export class FXEngine {
     const prevTime = this.state.time
     const at0: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
     const dRaw: [number, number, number] = [num(cam.position[0]) - at0[0], num(cam.position[1]) - at0[1], num(cam.position[2]) - at0[2]]
+    const origPos: [number, number, number] = [num(cam.position[0]), num(cam.position[1]), num(cam.position[2])]
+    const origTarget: [number, number, number] = [at0[0], at0[1], at0[2]]
+    /** 拟合失败时把机位还原成调用前的样子，绝不把视口留在空机位上 */
+    const restore = () => {
+      cam.position = [...origPos] as [number, number, number]
+      cam.target = [...origTarget] as [number, number, number]
+      this.lastCameraKey = ''
+      this.applyCamera(true)
+      this.renderFrame(prevTime)
+    }
     const dl = Math.hypot(dRaw[0], dRaw[1], dRaw[2])
     const norm = (v: [number, number, number]): [number, number, number] => {
       const l = Math.hypot(v[0], v[1], v[2]) || 1
@@ -1494,8 +1565,7 @@ export class FXEngine {
     const dirs: [number, number, number][] = [dirNow, norm([0, 0.32, 0.95]), norm([0.55, 0.28, 0.79])]
     let curDist = dl > 1e-6 ? dl : 8
     const dur = Math.max(0.2, num(doc.duration, 1))
-    const times: number[] = [prevTime]
-    for (let i = 1; i <= 5; i++) times.push(Math.min(dur * 0.95, (dur * i) / 6))
+    const times: number[] = this.sampleTimes()
     // 扫一遍「时刻 × 方向」，取覆盖率最大的帧当拟合依据；一帧就够（≥12%）立即收手
     // 先只看用户当前朝向：有内容就沿这个方向拟合（保持 r267 的观感），
     // 当前朝向逐帧全空时才换两条备选视线（避免像 r267 那样在背面/侧面读 0 后直接报「看不见」）
@@ -1507,9 +1577,15 @@ export class FXEngine {
     // 内容稀薄或离得远（几颗 spark/embers 在画面里不到一个像素）时覆盖率为 0，量不出包围盒：
     // 沿最佳方向逐级 8× 拉近（与 frameEffect 同口径，最多 3 级），只在拿到更高覆盖率时采纳；
     // 同样只抽 3 个时刻，控制一次点击的总渲帧数
+    // 原始机位能看到的覆盖率：自检用**相对判据**（新机位不许比原机位更空），
+    // 否则稀疏特效（embers 的星点只有 ~0.1%）会被绝对阈值一律判死。
+    const baseCover = found.m.cover
     const ladderTimes = times.filter((_, i) => i % 2 === 1)
+    // 拉近下限：机位距离再远，也不能一路缩到 0.4 单位钻进内容里（r280 实测 paladin 从 35 缩到 0.4，
+    // 相机落在粒子内部 ⇒ 自适应「成功」但视口全黑）
+    const minDist = Math.max(0.4, (dl > 1e-6 ? dl : 8) * 0.02)
     for (let k = 0; k < 3 && m.cover < 0.06; k++) {
-      curDist = Math.max(0.4, curDist / 8)
+      curDist = Math.max(minDist, curDist / 8)
       const f = this.findContent(curDist, at0, [dir], ladderTimes, 0.06)
       if (f.m.cover > m.cover) {
         m = f.m
@@ -1519,30 +1595,19 @@ export class FXEngine {
     }
     if (m.cover < 0.005) {
       // 兜底：像素里一个都读不到（内容过于稀疏/透明，或整层贴图在空黑背景上贡献≈0）时，
-      // 退回几何包围盒框机位，保证按钮永远给出一个能看内容的机位，而不是一句「看不见」
+      // 退回几何包围盒框机位，保证按钮永远给出一个能看内容的机位，而不是一句「看不见」。
+      // r280：框完还要**自检**一次（按新机位渲一帧读回可见像素）。自检不过就把机位还原，
+      // 不再把视口留在空机位上。
       const box = this.worldContentBox()
-      if (!box) {
-        this.renderFrame(prevTime)
-        this.lastCameraKey = ''
-        this.applyCamera(true)
-        return false
+      if (box) {
+        this.fitToWorldBox(box, dirNow, fill)
+        if (this.checkCameraCover(time) >= Math.max(0.0015, baseCover * 0.6)) {
+          this.renderFrame(prevTime)
+          return true
+        }
       }
-      this.renderFrame(prevTime)
-      this.lastCameraKey = ''
-      this.applyCamera(true)
-      const center = box.getCenter(new THREE.Vector3())
-      const size = box.getSize(new THREE.Vector3())
-      const radius = Math.max(0.25, size.length() / 2)
-      const fovHalf = (Math.max(5, Math.min(120, num(cam.fov, 45))) * Math.PI) / 360
-      const dist = radius / (Math.tan(fovHalf) * Math.max(0.2, fill / 2))
-      cam.target = [Number(center.x.toFixed(2)), Number(center.y.toFixed(2)), Number(center.z.toFixed(2))]
-      cam.position = [
-        Number((center.x + dirNow[0] * dist).toFixed(2)),
-        Number((center.y + dirNow[1] * dist).toFixed(2)),
-        Number((center.z + dirNow[2] * dist).toFixed(2))
-      ]
-      this.applyCamera(true)
-      return true
+      restore()
+      return false
     }
     let curAt: [number, number, number] = [at0[0], at0[1], at0[2]]
     const wantHalf = Math.max(0.12, fill / 2) // 目标包围盒半高（NDC，0..1）
@@ -1577,9 +1642,24 @@ export class FXEngine {
       Number((curAt[1] + dir[1] * curDist).toFixed(2)),
       Number((curAt[2] + dir[2] * curDist).toFixed(2))
     ]
-    this.renderFrame(prevTime)
-    this.applyCamera(true)
-    return true
+    // 自检：按新机位、拟合所用的时刻渲一帧，读回可见像素。像素拟合在「各取样时刻都空」的
+    // 特效上会退化成噪声机位（paladin：拉进 0.4 单位落进粒子内部，画面全黑），这里必须拦住。
+    // 判据相对原始机位：新机位至少要看到原机位的六成内容（稀疏特效的绝对覆盖率本来就很低）。
+    const needCover = Math.max(0.0015, baseCover * 0.6)
+    if (this.checkCameraCover(time) >= needCover) {
+      this.renderFrame(prevTime)
+      return true
+    }
+    const box = this.worldContentBox()
+    if (box) {
+      this.fitToWorldBox(box, dir, fill)
+      if (this.checkCameraCover(time) >= needCover) {
+        this.renderFrame(prevTime)
+        return true
+      }
+    }
+    restore()
+    return false
   }
 
   captureCamera() {
@@ -1648,3 +1728,4 @@ export class FXEngine {
     this.renderer.dispose()
   }
 }
+

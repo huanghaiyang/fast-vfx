@@ -2072,3 +2072,9 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - 新增 `uDbgTexRgb`（`SpriteBatch.ts:400` / `uberfxMaterial.ts:113` 装配，`tile_fragment:369` 直出 `texelColor.rgb*0.35`、a=1）。
 - base 横向 32 段两端归零；`dbgTexRgb` 32 段全非零、右肩长 ⇒ uv 映射没问题，问题在采样后的乘法链。
 - 否掉旧猜想：`UBERFX_NO_FEATHER` 在本层（gammaSpace）恒注入 ⇒ 贴边淡出不在链上；`?feather=` 单变量逐像素不变，已回退该改动。
+
+【r280】跨特效切换第一轮：抽样扫描 57 个 preset（19 group × 3），并用团结批渲取了 `ARPG_Paladin_Empower` 真值。
+修掉视角自适应的三处硬故障（取样时刻偏前密、拉近阶梯加下限、拟合结果加相对自检并在不过关时还原原机位；`frameEffect` 同步）。
+回归：cage/aura/embers 三个的 fit 均正常，poison 不再出现「自适应后贴脸全黑」。
+paladin 剩余差异已定位到 Mesh 层姿态（竖直白墙 vs 地面环）与网格跨度（span 2 vs Unity 的 1）：下一步从 `alignMeshAxis` + `parseMeshBuffer` 的归一化口径入手，用 `?dbgMeshFlat` 一类单变量开关做 A/B。
+台账细节见 ROADMAP §10.r280。
