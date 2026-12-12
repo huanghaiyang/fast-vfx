@@ -1981,3 +1981,15 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **残差（下一轮若继续）**：① 我方整体比 Unity 暗且略小（t=0.33 并排 `.qa-p28\r266-sbs.png`）；
   ② `Fuzz_Warp`（`Piloto Studio/Piloto Warp`）未支持，该层不可见；③ 7 层 `rendererEnabled=false` 属 Unity 本意，不要“修”成可见。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r266。
+
+### 【r267】视角自适应 + XYZ 轴指示器；cage 残差复核为「机位差」而非渲染差
+
+- **新功能**：视口 `⤢ 自适应`（`F` 键，`Engine.autoFitView()`）按实测像素的**竖直包围盒**框住内容并居中，
+  改机位进撤销栈；右上角 **XYZ 指示器**（X 红 / Y 绿 / Z 蓝）随相机旋转，数据源 `camera.matrixWorld`。
+- **迭代记录（别再走回头路）**：面积覆盖率拟合会被「贴地蓝雾」拖成越拉越近的死循环（`.qa-p28\r267-ui2` 贴到 dist 5.4）；
+  宽高双约束的包围盒拟合会越退越远（dist 5.3→39.5）。竖直包围盒 + 单轮 2× 限幅才稳。
+- **cage 残差结论**：同机位（`0,4,12`/`0,1.5,0`/fov46）同刻（t=0.33）逐项比对：
+  cover `0.5549 vs 0.5592`、meanLum `60.78 vs 57.86`、meanMax `101.18 vs 102.31` ⇒ **差 <5%，已闭合**；
+  r266 并排里的「略小略淡」来自机位距离（16.3 vs 12），不是渲染。复核脚本 `.qa-p28\_cmp267.py`。
+- **未支持材质**：`Fuzz_Warp` = `Piloto Studio/Piloto Warp`（抓屏折射），黑底贡献≈0，不做伪实现。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r267。

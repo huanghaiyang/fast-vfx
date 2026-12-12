@@ -1303,6 +1303,64 @@ export class FXEngine {
    * 再用亮像素质心把 target 挪到效果中心。机位本身正常（覆盖率 ≥6%）时一根手指都不动，
    * 因此 aura 等已标定机位不受影响。测完把时间轴恢复成调用前的状态。
    */
+  /* ------------------------------ 机位量测 / 视角自适应 ------------------------------ */
+
+  /**
+   * 读回当前画面：亮度 >12 的像素覆盖率 + NDC 包围盒（x 向右、y 向上，范围 -1..1）。
+   * 阈值 12 与台账既有「可见像素」口径一致（背景 (5,5,8) 不算内容）。
+   */
+  private measureBright(): { cover: number; nx0: number; ny0: number; nx1: number; ny1: number; w: number; h: number } {
+    const w = this.renderer.domElement.width
+    const h = this.renderer.domElement.height
+    // 画布过小（还没首次 resize）时读不到有意义的内容，按「已充满」处理，不改机位
+    if (w < 8 || h < 8) return { cover: 0.25, nx0: -0.5, ny0: -0.5, nx1: 0.5, ny1: 0.5, w, h }
+    const gl = this.renderer.getContext()
+    const px = new Uint8Array(w * h * 4)
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    let n = 0
+    let x0 = w
+    let x1 = -1
+    let y0 = h
+    let y1 = -1
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const i = (y * w + x) * 4
+        if (Math.max(px[i], px[i + 1], px[i + 2]) > 12) {
+          n++
+          if (x < x0) x0 = x
+          if (x > x1) x1 = x
+          if (y < y0) y0 = y
+          if (y > y1) y1 = y
+        }
+      }
+    }
+    const total = Math.ceil(h / 2) * Math.ceil(w / 2)
+    if (!n) return { cover: 0, nx0: 0, ny0: 0, nx1: 0, ny1: 0, w, h }
+    // readPixels 行序自下而上，NDC 的 y 也向上 ⇒ 同向，无需翻转
+    return {
+      cover: n / total,
+      nx0: (x0 / w) * 2 - 1,
+      nx1: ((x1 + 1) / w) * 2 - 1,
+      ny0: (y0 / h) * 2 - 1,
+      ny1: ((y1 + 1) / h) * 2 - 1,
+      w,
+      h
+    }
+  }
+
+  /** 把相机摆到 target + dir·dist 渲一帧指定时刻，返回亮像素量测（会推进一步模拟） */
+  private probeView(dist: number, at: [number, number, number], dir: [number, number, number], time: number) {
+    this.camera.fov = this.state.doc.camera.fov
+    this.camera.far = Math.max(500, dist * 4)
+    this.camera.near = Math.max(0.05, dist / 2000)
+    this.camera.updateProjectionMatrix()
+    this.camera.position.set(at[0] + dir[0] * dist, at[1] + dir[1] * dist, at[2] + dir[2] * dist)
+    this.controls.target.set(at[0], at[1], at[2])
+    this.controls.update()
+    this.renderFrame(time)
+    return this.measureBright()
+  }
+
   frameEffect(): boolean {
     const doc = this.state.doc
     const cam = doc.camera
@@ -1310,53 +1368,26 @@ export class FXEngine {
     const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
     // 探针时刻：效果的「有内容」窗口通常在开头 burst 之后；取时长 15% 并夹在 [0.25s, 0.8s]
     const tProbe = Math.max(0.25, Math.min(0.8, num(doc.duration, 1) * 0.15))
-    const gl = this.renderer.getContext()
-    const measure = (dist: number, at: [number, number, number], dir: [number, number, number]) => {
-      this.camera.position.set(at[0] + dir[0] * dist, at[1] + dir[1] * dist, at[2] + dir[2] * dist)
-      this.controls.target.set(at[0], at[1], at[2])
-      this.camera.fov = cam.fov
-      this.camera.far = Math.max(500, dist * 4)
-      this.camera.near = Math.max(0.05, dist / 2000)
-      this.camera.updateProjectionMatrix()
-      this.controls.update()
-      this.renderFrame(tProbe)
-      // 读回整帧像素，2px 抽样算「亮像素占比」（阈值 12 与台账既有口径一致）
-      const w = this.renderer.domElement.width
-      const h = this.renderer.domElement.height
-      // 画布过小（还没首次 resize）时读不到有意义的覆盖率，按「可见」处理，不动机位
-      if (w < 8 || h < 8) return { cover: 0.25, w, h }
-      const px = new Uint8Array(w * h * 4)
-      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px)
-      let n = 0
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          const i = (y * w + x) * 4
-          if (Math.max(px[i], px[i + 1], px[i + 2]) > 12) n++
-        }
-      }
-      const total = Math.ceil(h / 2) * Math.ceil(w / 2)
-      return { cover: n / total, w, h }
-    }
-
     const at: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
     const d: [number, number, number] = [num(cam.position[0]) - at[0], num(cam.position[1]) - at[1], num(cam.position[2]) - at[2]]
     const dl = Math.hypot(d[0], d[1], d[2])
     const dir: [number, number, number] = dl > 1e-6 ? [d[0] / dl, d[1] / dl, d[2] / dl] : [0, 0.32, 0.95]
     // 半角正切：机位距离 d 下，画面高度对应的世界尺寸 = 2·d·tan(fov/2)
     const prevTime = this.state.time
-    let ok = measure(dl, at, dir)
+    let ok = this.probeView(dl, at, dir, tProbe)
     let changed = false
     if (ok.cover < 0.06) {
       // 失明：沿原视线逐级 8× 拉近，直到能看见（最多 3 级，覆盖 1030→16 量级）
       let dist = dl
       for (let k = 0; k < 3; k++) {
         dist = Math.max(0.5, dist / 8)
-        ok = measure(dist, at, dir)
+        ok = this.probeView(dist, at, dir, tProbe)
         if (ok.cover >= 0.02) break
       }
       if (ok.cover >= 0.02) {
-        // 平方反比：覆盖率 ∝ 1/d²，把覆盖率校到 25%（四角留余量）
-        const fit = Math.min(dist, Math.max(dist / 6, dist * Math.sqrt(ok.cover / 0.25)))
+        // 平方反比：覆盖率 ∝ 1/d²，把覆盖率校到 40%（内容占画幅约四成，成片观感合适；
+        // cage 实测 40% ⇒ 机位 12.9，与 Unity 参考机位（0,4,12）同量级）
+        const fit = Math.min(dist, Math.max(dist / 6, dist * Math.sqrt(ok.cover / 0.4)))
         cam.position = [
           Number((at[0] + dir[0] * fit).toFixed(2)),
           Number((at[1] + dir[1] * fit).toFixed(2)),
@@ -1369,6 +1400,68 @@ export class FXEngine {
     this.renderFrame(prevTime)
     if (changed) this.applyCamera(true)
     return changed
+  }
+
+  /**
+   * 视角自适应（工具栏「自适应」按钮）：把当前可见内容按目标**面积覆盖率**（fill）框住并居中。
+   *
+   * 量法同样是实测像素：读回当前帧的亮像素覆盖率与包围盒，按「覆盖率 ∝ 1/距离²」迭代两次校正距离，
+   * 再按包围盒中心平移 target；视线方向保持用户当前朝向。当前时刻没有可见内容时，
+   * 退回效果的起爆探针时刻（有起爆延迟的预设照样按得动）。
+   */
+  autoFitView(fill = 0.86): boolean {
+    const doc = this.state.doc
+    const cam = doc.camera
+    const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+    const prevTime = this.state.time
+    const at0: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
+    const dRaw: [number, number, number] = [num(cam.position[0]) - at0[0], num(cam.position[1]) - at0[1], num(cam.position[2]) - at0[2]]
+    const dl = Math.hypot(dRaw[0], dRaw[1], dRaw[2])
+    const dir: [number, number, number] = dl > 1e-6 ? [dRaw[0] / dl, dRaw[1] / dl, dRaw[2] / dl] : [0, 0.32, 0.95]
+    let curAt: [number, number, number] = [at0[0], at0[1], at0[2]]
+    let curDist = dl > 1e-6 ? dl : 8
+    let time = prevTime
+    let m = this.probeView(curDist, curAt, dir, time)
+    if (m.cover < 0.02) {
+      // 当前帧空：用起爆探针时刻再试一次（与 frameEffect 同口径）
+      time = Math.max(0.25, Math.min(0.8, num(doc.duration, 1) * 0.15))
+      m = this.probeView(curDist, curAt, dir, time)
+    }
+    if (m.cover < 0.005) {
+      this.renderFrame(prevTime)
+      return false
+    }
+    const wantHalf = Math.max(0.12, fill / 2) // 目标包围盒半高（NDC，0..1）
+    const fovHalf = (Math.max(5, Math.min(120, num(cam.fov, 45))) * Math.PI) / 360
+    for (let i = 0; i < 2; i++) {
+      // 按**竖直方向包围盒**拟合（视在尺寸 ∝ 1/距离），单轮限幅 2×：
+      // 用面积覆盖率拟合会被「贴地一层薄雾」拖成越拉越近的死循环，宽度也不该约束宽扁特效。
+      const halfH = Math.max(0.01, (m.ny1 - m.ny0) / 2)
+      const k = Math.min(2, Math.max(0.5, wantHalf / halfH))
+      curDist = Math.max(curDist / 3, Math.min(curDist * 3, curDist / k))
+      // 包围盒中心（NDC）→ 世界平移量：把内容中心移到画面中心（right/up 取当前相机基向量）
+      const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0)
+      const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1)
+      const halfWorldH = curDist * Math.tan(fovHalf)
+      const halfWorldW = halfWorldH * (m.h / Math.max(1, m.w))
+      const cx = (m.nx0 + m.nx1) / 2
+      const cy = (m.ny0 + m.ny1) / 2
+      curAt = [
+        curAt[0] + right.x * cx * halfWorldW + up.x * cy * halfWorldH,
+        curAt[1] + right.y * cx * halfWorldW + up.y * cy * halfWorldH,
+        curAt[2] + right.z * cx * halfWorldW + up.z * cy * halfWorldH
+      ]
+      m = this.probeView(curDist, curAt, dir, time)
+    }
+    cam.target = [Number(curAt[0].toFixed(2)), Number(curAt[1].toFixed(2)), Number(curAt[2].toFixed(2))]
+    cam.position = [
+      Number((curAt[0] + dir[0] * curDist).toFixed(2)),
+      Number((curAt[1] + dir[1] * curDist).toFixed(2)),
+      Number((curAt[2] + dir[2] * curDist).toFixed(2))
+    ]
+    this.renderFrame(prevTime)
+    this.applyCamera(true)
+    return true
   }
 
   captureCamera() {

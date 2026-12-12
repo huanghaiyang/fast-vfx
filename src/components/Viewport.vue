@@ -13,8 +13,30 @@
           <button class="chip" :class="{ on: S.doc.bloom }" @click="toggle('bloom')">✦ 泛光</button>
           <button class="chip" :class="{ on: S.doc.grid }" @click="toggle('grid')">▦ 网格</button>
           <button class="chip" :class="{ on: S.showPaths }" title="显示位移轨道的轨迹线" @click="togglePaths">◈ 路径</button>
+          <button class="chip" title="按可见内容自动框住视角 (F)" @click="A.autoFitView()">⤢ 自适应</button>
           <button class="chip" @click="A.captureCamera()">◎ 机位</button>
         </div>
+      </div>
+
+      <!-- 坐标系指示器：跟着相机转，X 红 / Y 绿 / Z 蓝（Unity 视口习惯） -->
+      <div class="vp-axis" v-if="axis.length">
+        <svg viewBox="0 0 76 76">
+          <line
+            v-for="a in axis"
+            :key="a.label"
+            x1="38"
+            y1="38"
+            :x2="a.x"
+            :y2="a.y"
+            :stroke="a.color"
+            :stroke-width="a.w"
+            :opacity="a.op"
+            stroke-linecap="round"
+          />
+          <circle v-for="a in axis" :key="a.label + 'd'" :cx="a.x" :cy="a.y" :r="a.r" :fill="a.color" :opacity="a.op" />
+          <text v-for="a in axis" :key="a.label + 't'" :x="a.tx" :y="a.ty" :fill="a.color" :opacity="a.op">{{ a.label }}</text>
+          <circle cx="38" cy="38" r="2" fill="#8b93a7" />
+        </svg>
       </div>
 
       <div class="vp-left">
@@ -46,6 +68,66 @@ const selLabel = computed(() => {
   return `${o.name} · ${o.kind === 'particles' ? '粒子' : '模型'}`
 })
 
+/* ------------------------------ 坐标系指示器 ------------------------------ */
+// 世界三轴投到相机基向量上：投影长度 = 正冲着相机就短，垂直视线就长（跟 Unity 视口的小 gizmo 同语义）。
+// 颜色固定 X 红 / Y 绿 / Z 蓝；朝向观察者的轴端点更大更亮。
+type AxisItem = { label: string; color: string; x: number; y: number; tx: number; ty: number; r: number; w: number; op: number }
+const axis = ref<AxisItem[]>([])
+let axisRaf = 0
+let axisKey = ''
+
+function updateAxis() {
+  const cam = engine?.camera
+  if (!cam) return
+  const q = cam.quaternion
+  const key = `${q.x.toFixed(3)},${q.y.toFixed(3)},${q.z.toFixed(3)},${q.w.toFixed(3)}`
+  if (key === axisKey) return
+  axisKey = key
+  const m = cam.matrixWorld.elements
+  const right = [m[0], m[1], m[2]]
+  const up = [m[4], m[5], m[6]]
+  const back = [m[8], m[9], m[10]] // 相机 +Z 是「朝观察者」的反向 ⇒ 用它判前后
+  const raw = [
+    { label: 'X', color: '#ff6b6b', v: [1, 0, 0] },
+    { label: 'Y', color: '#5ad07a', v: [0, 1, 0] },
+    { label: 'Z', color: '#5c9dff', v: [0, 0, 1] }
+  ]
+  const list: AxisItem[] = raw.map((a) => {
+    const sx = a.v[0] * right[0] + a.v[1] * right[1] + a.v[2] * right[2]
+    const sy = a.v[0] * up[0] + a.v[1] * up[1] + a.v[2] * up[2]
+    const sz = -(a.v[0] * back[0] + a.v[1] * back[1] + a.v[2] * back[2])
+    const len = Math.hypot(sx, sy)
+    const near = (Math.max(-1, Math.min(1, sz)) + 1) / 2 // 1 = 朝观察者
+    const L = 22 + 5 * near
+    const clamp = (v: number) => Math.max(5, Math.min(71, v))
+    const x = clamp(38 + sx * L)
+    const y = clamp(38 - sy * L)
+    // 标签放在端点外侧一点；轴几乎正对相机时（len≈0）落在圆心旁，避免三轴标签叠死
+    const dirx = len > 1e-4 ? sx / len : 0
+    const diry = len > 1e-4 ? -sy / len : 0
+    const reach = Math.hypot(x - 38, y - 38) + 9
+    const tx = clamp(38 + dirx * reach)
+    const ty = clamp(38 + diry * reach + 3)
+    return {
+      label: a.label,
+      color: a.color,
+      x,
+      y,
+      tx,
+      ty,
+      r: 2.2 + 1.3 * near,
+      w: 1.5 + 1.8 * near,
+      op: 0.5 + 0.5 * near
+    }
+  })
+  axis.value = list
+}
+
+function axisLoop() {
+  updateAxis()
+  axisRaf = requestAnimationFrame(axisLoop)
+}
+
 function toggle(key: 'bloom' | 'grid') {
   pushHistory()
   S.doc[key] = !S.doc[key]
@@ -72,6 +154,7 @@ onMounted(() => {
   })
   engine.onBeforeEdit = pushHistory
   registerEngine(engine)
+  axisRaf = requestAnimationFrame(axisLoop)
 })
 
 watch(
@@ -94,6 +177,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  cancelAnimationFrame(axisRaf)
   registerEngine(null)
   engine?.dispose()
   engine = null
@@ -177,6 +261,26 @@ onBeforeUnmount(() => {
   font-size: 10.5px;
   color: #5c6479;
   pointer-events: none;
+}
+.vp-axis {
+  position: absolute;
+  right: 12px;
+  top: 44px;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  background: rgba(8, 10, 16, 0.5);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+}
+.vp-axis svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
 }
 .vp-selected {
   position: absolute;

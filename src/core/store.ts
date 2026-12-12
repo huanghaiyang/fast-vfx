@@ -414,6 +414,26 @@ export const A = {
     toast('机位已记录', 'ok')
   },
 
+  /** 视角自适应：按当前可见内容实测像素框住并居中（引擎内部读数，见 Engine.autoFitView） */
+  autoFitView() {
+    const cam = S.doc.camera
+    const prev = { position: [...cam.position] as number[], target: [...cam.target] as number[], fov: cam.fov }
+    const ok = engineRef?.autoFitView() ?? false
+    if (!ok) {
+      toast('当前时刻看不到内容，无法自适应', 'warn')
+      return
+    }
+    // 机位属于文档状态：把「改前」的快照压进撤销栈，再写回新机位（失败分支已经提前返回）
+    const fitted = { position: [...cam.position] as number[], target: [...cam.target] as number[] }
+    cam.position = prev.position as any
+    cam.target = prev.target as any
+    pushHistory()
+    cam.position = fitted.position as any
+    cam.target = fitted.target as any
+    S.version++
+    toast('视角已自适应', 'ok')
+  },
+
   resetCamera() {
     const cam = S.doc.camera
     cam.position = [0, 2.2, 6]

@@ -63,6 +63,7 @@ function onKey(e: KeyboardEvent) {
   if (e.key.toLowerCase() === 'w') S.mode = 'translate'
   else if (e.key.toLowerCase() === 'e') S.mode = 'rotate'
   else if (e.key.toLowerCase() === 'r') S.mode = 'scale'
+  else if (e.key.toLowerCase() === 'f') A.autoFitView()
   else if (e.key.toLowerCase() === 'k' && S.selectedId) A.addKeyframe('position')
 }
 
