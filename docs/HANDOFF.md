@@ -2044,3 +2044,11 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - 否掉：运行时改 sampler wrap（diff=0）、运行时把 `uMainST` 改 (1,1)（diff=0）、`?aoZoom=0.74`（宽度不动）。
 - 下一步：直读 `program.getUniforms()` 的 `uMainST`/`mapUv` 实际值（JS 侧 `material.uniforms` 读空，
   口径不可靠），再拆 `_DetailMultiplyChannel=0.15` 与 `c_AlphaOverrideChannel=(5,0,0,0)`。
+
+【r273】wrap 新证：我方 Clamp vs Unity repeat（无产品改动，仅复测 + 台账）
+- `rt.qs.rendererSettings.material.map`：`wrap=(1000,1000)`、`repeat=[1.7,0.83]`、512×512；
+  索引 `TX_Trail_01` = `wrapU/wrapV "repeat"`、Unity `.tga.meta` = `wrapU:0/wrapV:0`（0=Repeat）
+  ⇒ 采样器口径错。同帧只改 wrap 为 Repeat：x 跨度 172→142，剖面从窄钟形变宽平（但整柱实心），
+  与 Unity 的软柱仍有差距 ⇒ 只是部分成因。
+- `tex.repeat` 在 Stretch 上是死参数（1.7→1 逐列剖面零变化）⇒ ST 只走 `uMainST`，不存在双施加。
+- 对照图 `.qa-p28\r273-panels.png`。下一步：把 preset 贴图 wrap 落到索引真值，再查 quad 内 alpha 落点。

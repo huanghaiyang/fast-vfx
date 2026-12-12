@@ -5213,3 +5213,24 @@ Unity 侧一次批渲出 5 个绝对时刻（`-vfxTimes "0.2,0.4,0.6,0.8,1.0"`�
   `uMainST` 改 (1,1)（同样 diff=0）；`?aoZoom=0.74`（宽度 164→164，只改纵向）。
 - **下一入口**：用 `renderer.properties`/`program.getUniforms()` 直读 `uMainST` 与 `mapUv` 的实际取值，
   再按「quad 内 alpha 落点」拆 `_DetailMultiplyChannel=0.15` 与 `c_AlphaOverrideChannel=(5,0,0,0)`。
+
+### 10.r273 主贴图采样器 wrap：我方 ClampToEdge vs Unity repeat（新证）
+
+- 直读 idx6 系统自带材质 `rt.qs.rendererSettings.material.map`：
+  `wrap=(1000,1000) ClampToEdge`、`repeat=[1.7,0.83]`、`image=512×512`。
+  而 `public/unity-presets/textures-index.json` 的 `TX_Trail_01` 条目是
+  `wrap/wrapU/wrapV = "repeat"`，Unity 侧 `.tga.meta` 也是 `wrapU:0 / wrapV:0`（0=Repeat）
+  ⇒ **我方把 Unity 的 Repeat 贴图当 Clamp 采**，而同一材质又在 `_MainTex_ST=(1.7,0.83)` 下
+  把 uv 乘到 0..1.7 ⇒ 越界部分被夹成右边缘一行 texel，横向内容被压窄、右侧拖丝。
+- 单变量 A/B（同一帧、seeded、仅就地把 `map.wrapS/T` 改 1001 Repeat，其它不动）：
+  x 跨度 172→142 px（阈值口径），剖面由「窄钟形（100→46→31→22）」变成
+  「宽平但右偏（100→95→88→73→63→54→41→27）」；看图是**实心柱**（Repeat 把钟形平铺后叠满），
+  与 Unity 的「宽而带横向噪纹的软柱」仍不同 ⇒ wrap 只解开一部分，不是全部。
+- 三格对照图 `.qa-p28\r273-panels.png`（Unity t=0.4 / 我方 clamp / 我方 wrap=Repeat）。
+- **结论修正**：`tex.repeat` 在 Stretch 路径上是**死参数**（把 repeat 从 1.7 改成 1、其它不变，
+  逐列剖面完全一致）⇒ ST 只由着色器侧 `uMainST` 生效；`tex.repeat` 的双重施加不存在的，
+  之前担心的「双 ST」不成立。
+- **下一入口**：修 `unityDocFromApi.ts` / `textures.ts` 的主贴图 wrap 来源，让 preset 贴图按
+  `textures-index.json` 的 `wrapU/wrapV` 落地（现在运行时是 Clamp，索引是 repeat），
+  再复测；之后才谈「quad 内 alpha 落点」（`_DetailMultiplyChannel=0.15` +
+  `c_AlphaOverrideChannel=(5,0,0,0)`）。
