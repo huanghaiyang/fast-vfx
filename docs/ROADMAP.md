@@ -4785,3 +4785,40 @@ idx9 -18% 面积、idx10 形态（我方横椭圆 163×93，Unity 竖细带 22×
 rotationQ（r149）与 meshColor/meshUv2（r151）。
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。
+
+## 8.r229 Aura_Vertical_Back(idx6) 逐项对拍：材质全等、差异在能量分布
+
+**目标层**：idx6 `Aura_Vertical_Back`（`Paladin_Aura_Vertical_02_M`，RenderMode=Stretch，5 粒子）。
+
+**真值**（`.qa-p28\_uni229.cmd` → `r229-uni6\`、`logs\uni-r229.log`，`-vfxQuadDump/-vfxTexSlots/-vfxDumpProps/-vfxPartDump`）：
+`_MainTex=TX_Trail_01 512²`、`_AlphaOverride=gradient_004`、`_DetailNoise=TX_Noise_23`；
+`_MainTextureChannel=[1,1,1,1]`、`_MainAlphaChannel=[0,0,0,1]`、`_AlphaOverrideChannel=**[5,0,0,0]**`、
+`_DetailMultiplyChannel=[0.15,0.15,0.15,0]`、`_DetailVertexOffsetChannel=[1,0,0,0]`、
+`_DetailDisolveChannel=[1,0,0,0]`、`_MainTexturePanning=[0.25,0,0,0]`、`_Cull=2`、`_ZWrite=0`、
+`_SrcBlend=5/_DstBlend=1`、`_USERAMP=0`、`_USEUVOFFSET=1`；`custom1` = 曲线 1→0 × `curveMultiplier 5`。
+`[RTP]` n=5、rot3 z=82.79；`[RTQ]` quadEdge=(2.642,2.048)、col=(23,4,166,255)。
+
+**我方**（`.qa-p28\_probe_obj6.mjs` → `r229-ours6.json`）：`render.mode`/`align`/`maxPS 25`/
+`uvScale=[1.7,0.83]`、`mat.channel=[1,1,1,1]`、`alphaCh=[0,0,0,1]`、`alphaOv=[5,0,0,0]`、
+`detailMul=[0.15,…]`、`vertexOffsetCh=[1,0,0,0]`、`dissolveCh=[1,0,0,0]`、`pan=[0.25,0]`、
+`blendSrc 5 / blendDst 1`、`kw=_USEALPHAOVERRIDE,_USEUVOFFSET` —— **逐项与 Unity 相等**。
+
+**结论：不是材质记错、不是几何错。** 双方轮廓一致（bbox 172×259 vs 187×263），整层积分只差
++10%/+2%/+6%（mean `6.22/5.20/13.34` vs `5.68/5.10/12.58`），但**核心区域亮 2.1×/1.75×/1.16×**
+（(480..540)² 均值 `81.9/18.5/251.0` vs `38.6/10.6/216.9`）⇒ 能量分布集中：我方核心过曝、
+外围偏淡；Unity 核心带竖向条纹（细节乘链可见）。
+
+**排除项（本轮实测，别再重跑）**
+- `brightness`：`doc.ts` 默认 1.4 对 Unity 预设层**无效**（把 idx6 `brightness=1` 后整帧逐像素相同，
+  `.qa-p28\r230-idx6-b1\` vs `r229-idx6-b1\`）——uberfx 路径的 vColor 来自梯度 LUT，不吃该字段。
+- 色彩链路：`ProjectSettings.asset` **`m_ActiveColorSpace: 0` = Gamma**。preset 路径
+  （`setUnityPreset`：NoToneMapping + exposure 1.0 + `outputColorSpace=LinearSRGB` +
+  `ColorManagement.enabled=false` + 贴图 NoColorSpace + 8-bit 目标）与 Unity 的「采样→算术→直写」
+  一致 ⇒ r152 里 `?aoLin`/`?texSRGB` 两个方向必过冲，**不必再把 sRGB 解码当默认**。
+- 贴图导入：`TX_Trail_01.tga.meta` = sRGB 1 / mip 1 / filter 1 / wrapU=V=0(repeat)，
+  与 texture-index v2 记录一致。
+
+**未收口**：核心过曝只剩两条可能——① `custom1` 逐粒子取值（Unity 增益 `×(Custom1.x+1)`，
+idx6 是 `5×curve(t)`，需用 `[RTP]` 逐粒子 age 钉死我方 custom1，再判是否多算）；
+② 细节乘链在 billboard 路径下的实际系数（`UBERFX_VO/DETAIL` define 命中情况）。
+下一轮：给 `[RTP]` 增补 `c1` dump，先钉死 ①。
