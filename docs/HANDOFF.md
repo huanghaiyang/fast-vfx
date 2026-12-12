@@ -1959,3 +1959,8 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **下一轮第一个实验（很便宜）**：Unity `-vfxUvCh 2`（uv0.x）探针图，看渐变方向 —— 决定「Unity 网格 uv.x 是宽度还是长轴」。
   若是宽度 ⇒ 正解是几何层转置 uv（PlaneGeometry uv.x/y 互换），不是转 ST；若是长轴 ⇒ 回亮度链继续找 1.5× 乘子。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r265。
+
+- **addendum（判别实验已完成）**：Unity `-vfxUvCh 2` 探针（`.qa-p28\r265-uni-uvx`）里 uv0.x 沿**竖直**单调变化、
+  沿水平恒定 ⇒ Unity 网格 uv.x = 长轴，与我方相同。**「uv 轴转置」整条线作废**，宽度/亮度差回到「采样值」：
+  我方 texel 亮带整段饱和到 255（贴图自身最大 250），占比 0.75 vs Unity 0.37 ⇒ 下一步比同像素 texel 数值，
+  查我方采样是否被多乘一次（离屏缓冲 sRGB 编码 / 值被抬过 1.0）。
