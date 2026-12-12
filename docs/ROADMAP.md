@@ -5275,3 +5275,20 @@ Unity 侧一次批渲出 5 个绝对时刻（`-vfxTimes "0.2,0.4,0.6,0.8,1.0"`�
 - **下一入口（收窄到一条）**：既然 AO 空转、ST 不改包络，剩下的只能是「quad 内 RGB 亮度沿 x 的落点」。
   下一步做「着色器把 `texelColor.rgb` 直接输出（不过通道/细节链）」的单变量帧，与 Unity 同机位真值比
   横向剖面：若我方仍窄 ⇒ 采样 uv 的 x 映射本身不对；若变宽 ⇒ 是 `chRGB` 之后某条链（detail 0.15 或 gamma）在吃宽度。
+
+### r276（2026-12-12）纯诊断开关 `?dbgTexRgb=1`：贴图铺满 quad，收窄发生在采样之后
+- 新增纯诊断（默认 0，行为逐位不变）：`uDbgTexRgb` 常声明 uniform + `tile_fragment.glsl.ts:369-373`
+  `if (uDbgTexRgb>0.5) { diffuseColor.rgb = texelColor.rgb*0.35; diffuseColor.a = 1.0; }`，
+  装配点在 `SpriteBatch.ts:400` 与 `uberfxMaterial.ts:113`（两处同构，缺省 0 ⇒ 不生效）。
+- **读数（同会话、同机位、seeded）**：
+  - base：x 283..552 **w=270**，横向剖面 32 段两端归零（0,0,2,3 … 100 … 2,1,0,0）；
+  - `?dbgTexRgb=1`：x 282..553 w=272，但剖面**32 段全非零**（5,9,14,19 … 96,100,97,83 … 16,10,7,1），
+    右肩明显更长 ⇒ **主贴图采样确实铺满整个 quad**，横向包络的收窄不发生在 uv 映射上。
+- **顺手否掉一条旧猜想**：`tile_fragment` 的「贴边淡出」`smoothstep(0, 0.11, min(edgeX,edgeY))`
+  在本层**根本没编译进去** —— `uberfxMaterial.ts:197` 在 `gammaSpace` 时注入 `UBERFX_NO_FEATHER`，
+  而本层 `uf.gammaSpace=true`。做了 `?feather=` 覆盖带宽的单变量，画面**逐像素不变**（能量、peak 全等），
+  正好反证这条不在链上。该开关已整体回退，代码里只留注释记录。
+- 回归：默认帧与 r275-base `diff_px=0 / max=0`（新开关未改任何默认行为）。
+- **结论**：残差在「采样之后的乘法链」——`diffuseColor.rgb *= chRGB` 之后那些逐项乘子把亮度沿 x 压到
+  base 的钟形，而 Unity 的肩部保留更多能量。下一入口：按 `?dbgTexRgb` 的同一把尺子，逐条裁掉
+  `chRGB`→`vCustom1.x+1`→gamma 三段，找出是哪一段把肩部吃掉。

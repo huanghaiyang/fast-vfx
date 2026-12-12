@@ -396,6 +396,11 @@ export class SpriteBatch extends BaseSpriteBatch {
             uniforms['uDbgTexA'] = new Uniform(
                 typeof location !== 'undefined' && /(?:^|[?&])dbgTexA=1(?:[&#]|$)/.test(location.search) ? 1 : 0
             );
+            // r276 纯诊断：?dbgTexRgb=1 直出主贴图 RGB，用于把贴图铺开度与成品包络分开量。
+            uniforms['uDbgTexRgb'] = new Uniform(
+                typeof location !== 'undefined' && /(?:^|[?&])dbgTexRgb=1(?:[&#]|$)/.test(location.search) ? 1 : 0
+            );
+
             // r100f：?noColorMask=1 —— 强制把主贴图遮罩从颜色里撤掉（单变量/调试用）。
             uniforms['uNoColorMask'] = new Uniform(
                 typeof location !== 'undefined' && /(?:^|[?&])noColorMask=1(?:[&#]|$)/.test(location.search) ? 1 : 0

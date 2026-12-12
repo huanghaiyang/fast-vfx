@@ -2067,3 +2067,8 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - `alphaTexId=null` 与 base **逐像素相同** ⇒ `_AlphaOverride` 在本层空转（`saturate(5×R)` ≈ 1），AO 不再列为成因。
 - quad 世界宽自证一致：Unity `quadEdge` 宽 2.048 ≈ 我方 `size.x 0.85 × group.scale 2.4`。
 - 变体帧 `.qa-p28\r275-variants\`。下一步：直出 `texelColor.rgb` 的单变量帧，定位是 uv.x 映射还是 `chRGB` 之后的链。
+
+【r276】纯诊断 `?dbgTexRgb=1`：贴图铺满 quad，收窄在采样之后（默认行为不变，diff=0）
+- 新增 `uDbgTexRgb`（`SpriteBatch.ts:400` / `uberfxMaterial.ts:113` 装配，`tile_fragment:369` 直出 `texelColor.rgb*0.35`、a=1）。
+- base 横向 32 段两端归零；`dbgTexRgb` 32 段全非零、右肩长 ⇒ uv 映射没问题，问题在采样后的乘法链。
+- 否掉旧猜想：`UBERFX_NO_FEATHER` 在本层（gammaSpace）恒注入 ⇒ 贴边淡出不在链上；`?feather=` 单变量逐像素不变，已回退该改动。

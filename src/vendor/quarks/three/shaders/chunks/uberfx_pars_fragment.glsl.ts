@@ -132,6 +132,9 @@ uniform float uDetailTime;
 // 实测 ?dbgTexA=1 的 define 确实写进了 material.defines（qa-mat 复核 9 个材质），
 // 但程序没有被重编译，块不执行（缺口 47）；改成运行时 uniform 就绕开这条装配路径。
 uniform float uDbgTexA;
+// r276 纯诊断：?dbgTexRgb=1 直接输出主贴图采到的 RGB（不过通道/细节/粒子色/融合链），
+// 用来把「quad 内贴图铺开度」与「成品包络」分开量；默认 0 ⇒ 行为不变。
+uniform float uDbgTexRgb;
 uniform float uNoColorMask;
 uniform float uMaskNoColor;
 

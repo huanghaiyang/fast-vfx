@@ -309,6 +309,8 @@ export default /* glsl */ `
         // （后者声明在 particle_frag.glsl.ts 里受 #ifdef UV_TILE 限制，不改它就会编译失败）。
         float edgeX = min( vRawUv.x, 1.0 - vRawUv.x );
         float edgeY = min( vRawUv.y, 1.0 - vRawUv.y );
+        // r276 复测：本层 defines 含 UBERFX_NO_FEATHER（uberfxMaterial.ts:197 在 gammaSpace 时注入），
+        // 所以这条「贴边淡出」在 aura 上根本没编译进去 ⇒ 它不是 0.79 vs 0.98 的来源，带宽维持 0.11。
         diffuseColor.a *= smoothstep( 0.0, 0.11, min( edgeX, edgeY ) );
     #endif
     #endif
@@ -361,6 +363,12 @@ export default /* glsl */ `
 // 画主体贴图 alpha 当灰度、alpha 置 1 ⇒ 读出的 bbox 就是「遮罩在本 quad 上的铺开度」。
 if ( uDbgTexA > 0.5 ) {
     diffuseColor.rgb = vec3( texelColor.a );
+    diffuseColor.a = 1.0;
+}
+// r276 纯诊断：?dbgTexRgb=1 直出主贴图 RGB，跳过后面全部乘法链。
+// 与 uDbgTexA 同构（常声明 uniform 短路，避免 define 不重编译的坑）。
+if ( uDbgTexRgb > 0.5 ) {
+    diffuseColor.rgb = texelColor.rgb * 0.35;
     diffuseColor.a = 1.0;
 }
 // r100 工具缺口 42 兜底：上面那批 DEBUG_* 诊断块全部包在 UBERFX_CHANNEL 的 #ifdef 里，

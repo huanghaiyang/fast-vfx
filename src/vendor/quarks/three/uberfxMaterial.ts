@@ -109,6 +109,11 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
         uniforms['uDbgTexA'] = new Uniform(
             /(?:^|[?&])dbgTexA=1(?:[&#]|$)/.test(location.search) ? 1 : 0
         );
+        // r276 纯诊断：?dbgTexRgb=1 直出主贴图 RGB（非 Stretch 的 uberfx 路径同款开关）。
+        uniforms['uDbgTexRgb'] = new Uniform(
+            /(?:^|[?&])dbgTexRgb=1(?:[&#]|$)/.test(location.search) ? 1 : 0
+        );
+
     }
     uniforms['uAlpha'] = new Uniform(uf?.alpha ?? 1);
     uniforms['uClip'] = new Uniform(uf?.clip ?? 0);
