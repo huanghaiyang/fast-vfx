@@ -2029,3 +2029,18 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 ②关 `_AlphaOverride` 只 +10% 能量、宽度不动。方法学：改 doc 字段必须销毁并重建 quarks 系统，
 否则读数完全不变——r270「sizeCurve 回填 diff=0」因此不成立。下一步查 quad 内 alpha/RGB 的横向落点
 （uv1 偏移 / `_DetailNoise` 乘性 / 通道码 5 映射），不碰任何整体缩放。
+
+【r272】idx6 宽度来源：逐粒子直读 + 颜色掩码单变量（无渲染改动，仅台账）
+- 我方 5 粒 `pos=(0,-0.022,0)` / `size=(0.856~0.916, 1.05~1.17, 1)` / `vel=(0,-0.017,0)`，与 Unity
+  `[RTP]`（`size 0.816~0.96`、`s3.y 1.017~1.174`）同量级 ⇒ 几何与尺寸不是差异源；我方 `rot=null`，
+  Unity 每粒有 `rot3.z`（10°~359°），但 `[RTQ]` 四角轴对齐 ⇒ 暂不作为成因。
+- 宽度只被「主贴图 RGB 当颜色掩码」压住：`?noColorMask=1` 让 x 跨度 172→210（Unity 221），剖面由窄钟形
+  变宽平，但能量 3.45M→16.1M（Unity 5.55M）⇒ 需要的是「更宽的 alpha 落点 + 更低的整体增益」，
+  不是把颜色掩码整个撤掉。
+- 内容/quad 占比：我方 0.80 / Unity 0.98；能量比 Unity/我方 = 1.61；x 172 vs 221、y 269 vs 271。
+- `?noAlphaOv` 在代码里**不存在**（vendor 全目录无此字符串），r271 的 +10% 是噪声，该结论作废。
+- STRETCH 批次材质 defines 含 `UBERFX_MAINUV/CHANNEL/ALPHAMAP/DISTORT/DETAIL/VO`，`renderMode=1` ⇒
+  `_MainTex_ST=(1.7,0.83)` 链已编译；`?uvOffsetU=0.5` 能改画面 ⇒ `tile_fragment` 在用。
+- 否掉：运行时改 sampler wrap（diff=0）、运行时把 `uMainST` 改 (1,1)（diff=0）、`?aoZoom=0.74`（宽度不动）。
+- 下一步：直读 `program.getUniforms()` 的 `uMainST`/`mapUv` 实际值（JS 侧 `material.uniforms` 读空，
+  口径不可靠），再拆 `_DetailMultiplyChannel=0.15` 与 `c_AlphaOverrideChannel=(5,0,0,0)`。

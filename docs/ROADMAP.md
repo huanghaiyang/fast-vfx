@@ -5188,3 +5188,28 @@ Unity 侧一次批渲出 5 个绝对时刻（`-vfxTimes "0.2,0.4,0.6,0.8,1.0"`�
   不是 quad 几何；优先查 `_MainTex` 的 uv1 偏移（`_USEUVOFFSET`）与 `_DetailNoise` 的横向乘性，
   再查 `c_AlphaOverrideChannel=(5,…)` 的通道码 5 映射。
 - 长度轴已对齐，任何「整体缩放」类改动（scale/lossyScale/SPRITE_SIZE_CAL）都会立刻破坏高度对齐，不要动。
+
+### 10.r272 idx6 宽度：逐粒子直读 + 颜色掩码单变量（无渲染改动）
+
+- **逐粒子直读对上了 Unity `[RTP]`**：`_probe272p.mjs` 读 `rt.qs.particles` 得 5 粒 `pos=(0,-0.022,0)`、
+  `size.x=0.856/0.916/0.911…`、`size.y=1.075/1.056/1.17`、`vel=(0,-0.017,0)`，与 Unity
+  `pos=(0,-0.022,0)`、`size=0.816~0.96`、`s3=(…,1.169,1)` 同一量级 ⇒ **几何/尺寸两侧对齐**。
+  唯一差异：我方 `rot=null`，Unity 每粒 `rot3 z=10.4°~358.94°`（但 `[RTQ]` 单 quad 四角是轴对齐矩形
+  ⇒ Unity 的 z 旋转并没有转 quad，暂不作为成因）。
+- **`?noColorMask=1` 是把宽度打开的唯一开关**：横向 bbox 172→210（Unity 221 / 比 0.95），剖面从
+  窄钟形（100→46→31→22）变成宽平（99→96→93→88→81）；代价是能量 3.45M→16.1M（Unity 5.55M）。
+  ⇒ 横向"窄"来源是 `diffuseColor *= texel.rgb`（主贴图 RGB 钟形），不是 quad 几何、不是 AO 遮罩。
+- **宽/高口径（bg 中位数扣除后）**：我方 x 跨度 172 px、y 269 px；Unity x 221 px、y 271 px；
+  内容/quad 占比 我方 0.80、Unity 0.98；能量比 1.61（Unity 高）。
+- **`?noAlphaOv` 已不存在**：`src/vendor/quarks` 无该字符串，r271 记录的那次 +10% 属 run-to-run 噪声，
+  **不要再引用为 AO 遮罩结论**。
+- **STRETCH 批次材质确实是 UberFX 全链**：读 `_renderer.systemToBatchIndex.get(qs)` → batch 7 的
+  `material.defines` 含 `UBERFX, UBERFX_MAINUV, UBERFX_CHANNEL, UBERFX_ALPHAMAP, UBERFX_DISTORT,
+  UBERFX_DISSOLVE, UBERFX_DETAIL, UBERFX_VO, ZERO_SPEED_STRETCH`，`renderMode=1` ⇒ `_MainTex_ST=(1.7,0.83)`
+  的变换链有编译进去；`?uvOffsetU=0.5` 能改剖面 ⇒ `tile_fragment` 确为在用片元。
+- **未解**：从 JS 侧读不到 `uMainST` 的实际值（`material.uniforms` 在该 batch 上读空，疑似读的是
+  settings 副本而非 program 侧），所以「1.7 是否真的进 program」仍要换口径验证。
+- **仍然否掉（本轮新增）**：sampler wrap 强制 Repeat/Clamp（对可见帧逐像素 diff=0）；运行时把
+  `uMainST` 改 (1,1)（同样 diff=0）；`?aoZoom=0.74`（宽度 164→164，只改纵向）。
+- **下一入口**：用 `renderer.properties`/`program.getUniforms()` 直读 `uMainST` 与 `mapUv` 的实际取值，
+  再按「quad 内 alpha 落点」拆 `_DetailMultiplyChannel=0.15` 与 `c_AlphaOverrideChannel=(5,0,0,0)`。
