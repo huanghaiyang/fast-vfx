@@ -5234,3 +5234,23 @@ Unity 侧一次批渲出 5 个绝对时刻（`-vfxTimes "0.2,0.4,0.6,0.8,1.0"`�
   `textures-index.json` 的 `wrapU/wrapV` 落地（现在运行时是 Clamp，索引是 repeat），
   再复测；之后才谈「quad 内 alpha 落点」（`_DetailMultiplyChannel=0.15` +
   `c_AlphaOverrideChannel=(5,0,0,0)`）。
+
+### r274（2026-12-12）wrap 常量读反的纠正 + ST 生效复证（无产品改动）
+- **r273 结论反转（重要）**：`three` 的常量是 `RepeatWrapping=1000`、`ClampToEdgeWrapping=1001`，
+  r273 把 1000 当成 Clamp，整条推断（「我方把 Repeat 当 Clamp 采」）是错的。
+  `node -e "require('three').RepeatWrapping"` 与运行时 `[TEXW]` 双证：
+  - `public/unity-presets/textures/TX_Trail_01.png` 的 doc 资产
+    `{ clamp:false, clampU:false, clampV:false, mip:1, fm:1, srgb:true }`；
+  - `getTexture()` 走 `textures.ts:1158-1161`，`clampU/clampV` 均为 false ⇒ `wrapS=wrapT=1000`；
+  - 运行时 `material.map.wrap=(1000,1000)` ⇒ **我方采样器本来就是 Repeat，与 Unity `.tga.meta wrapU:0/wrapV:0` 一致**。
+  ⇒ 主贴图 wrap 口径**没有缺陷**，r273 的「下一入口」作废，不必改 `unityDocFromApi.ts` / `textures.ts`。
+- **r273 那张 A/B 的真实含义**：所谓「wrap=Repeat」的一栏实际写的是 1001 = **Clamp**。
+  真值倒过来：基线（Repeat）x 跨度 172、剖面窄钟形；Clamp 态 142、剖面宽平右偏、整柱实心
+  ⇒ Clamp 才是更窄更实的那一支，与 Unity 的宽软柱差得更远。`r273-panels.png` 的中/右格标签需按此理解。
+- **ST 仍生效（二次复证）**：doc 改 `uvScale=[1,1]` 重建后 bbox 132×、基线 172×（r271 数据）
+  ⇒ `UBERFX_MAINUV + uMainST=(1.7,0.83)` 确实在乘 uv；`[3,3]` 出三峰亦为证。
+  故 idx6 残差**不是** wrap、**不是** ST 未接通，仍在 quad 内 alpha/RGB 落点。
+- **新线索（待验）**：`c_AlphaOverrideChannel=(5,0,0,0)` 在 Unity 是 `dot(texel.rgba, mask)` 的
+  通道权重向量（5×R 饱和后近二值 ⇒ 横向平带）；我方 `uAlphaOv` 若被转成「只用 A」（gradient_004
+  alpha mean 0.4）就会出横向前弱的钟形。下一个单变量：把 `uAlphaOv` 按原样 `(5,0,0,0)` 喂进去，
+  看亮度剖面是否由钟形变平带（预期跨度 >200 px 且能量比向 1 收敛）。

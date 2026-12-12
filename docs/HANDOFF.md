@@ -2052,3 +2052,11 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   与 Unity 的软柱仍有差距 ⇒ 只是部分成因。
 - `tex.repeat` 在 Stretch 上是死参数（1.7→1 逐列剖面零变化）⇒ ST 只走 `uMainST`，不存在双施加。
 - 对照图 `.qa-p28\r273-panels.png`。下一步：把 preset 贴图 wrap 落到索引真值，再查 quad 内 alpha 落点。
+
+【r274】wrap 常量读反的纠正（无产品改动，仅台账）
+- `RepeatWrapping=1000` / `ClampToEdgeWrapping=1001`；运行时 `map.wrap=(1000,1000)` ⇒ 我方**本来就是 Repeat**，
+  与索引 `wrapU/wrapV "repeat"`、Unity `.tga.meta wrapU:0` 一致 ⇒ r273「把 Repeat 当 Clamp」结论作废，
+  r273 那张 A/B 的「Repeat 栏」实际是 Clamp（142 px、实心柱才是 Clamp 态）。
+- `[TEXW]` 临时日志（`?dbgTexW=1`）读数后已删除；`getTexture` 的 clampU/clampV 推导正确，不必改。
+- ST 生效复证：`uvScale=[1,1]` 重建 132× vs 基线 172× ⇒ 残差仍在 quad 内 alpha 落点。
+- 下一入口：`uAlphaOv` 是否被转成「只用 A」而非 Unity 的 `(5,0,0,0)` 通道点乘（预期把钟形剖面变平带）。
