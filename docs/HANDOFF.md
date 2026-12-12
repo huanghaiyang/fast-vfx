@@ -1945,3 +1945,17 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   但 `-vfxSolo 1` 输出只有空 `_composite`、不带 solo 又多层混叠 ⇒ 先把「探针只落目标层 + solo 出图」修通再取真值。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §9.r264。
 - **不要再重跑**：roll、Fresnel、uv 相位（u/v 各三档）、mip、v 窗缩放、detail 装配真值（probe264 已证明 uniform 与 Unity JSON 逐项一致）。
+
+### 【r265 结论】Unity texel 探针可用；「ST 转置」被图否掉（无产品改动）
+
+- **拿到 Unity 侧主贴图采样真值**：`UvProbe.shader` 模式 12（`-vfxUvCh 12`，`_ProbeST` 用材质自己的 `_MainTex_ST`，
+  逐渲染器独立材质，`.qa-p28\r265-uni-tex`）。Unity 亮带核心 ≈0.37×quad 宽，我方 `?dbgStage=3` ≈0.75× ⇒
+  Unity 宽度轴有效窗 ≈1.7、我方 ≈0.83。
+- **试过并否决**：Stretch 路径把 ST/OF/pan 的 x/y 转置。idx6 thr40 宽 117→182（Unity 184）看着「对上了」，
+  但 `.qa-p28\r265-sbs.png` 显示是**两根并排柱子**（1.7 窗口 + Repeat 把亮带复制了）⇒ 宽度对上属假象。已回退。
+  顺带 idx5 也过宽（96→158 vs Unity 119）⇒ 反证转置不是 Unity 语义。
+- **复合均值 `(9.24,8.16,21.76)` vs Unity `(9.51,8.60,22.00)`（差 <3%）** ⇒ 均值指标对 idx6 这类局部差几乎不敏感，
+  后续判定统一用「阈值扫描 bbox + 逐列剖面」，不用全帧均值。
+- **下一轮第一个实验（很便宜）**：Unity `-vfxUvCh 2`（uv0.x）探针图，看渐变方向 —— 决定「Unity 网格 uv.x 是宽度还是长轴」。
+  若是宽度 ⇒ 正解是几何层转置 uv（PlaneGeometry uv.x/y 互换），不是转 ST；若是长轴 ⇒ 回亮度链继续找 1.5× 乘子。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r265。

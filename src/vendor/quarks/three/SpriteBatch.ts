@@ -352,6 +352,10 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
             // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
             defines['ZERO_SPEED_STRETCH'] = ''
+            // r265 否定结论：把贴图 ST 的 x/y 转置在 Stretch 上**不是** Unity 语义 ——
+            // 转置后 idx6 的 bbox 宽度确实从 117 涨到 183（≈Unity 184），但看图是
+            // **两根并排的柱子**（v 窗口 1.7 > 1 且 Repeat，主贴图亮带被复制成两份）。
+            // 所以「宽度差」的真实成因不是 ST 分量错位，已回退，未留开关。
             // r79 / P2-8 本体：渲染判速只认「发射初速」。Unity StretchedBillBoard 的长轴不是拿
             // quarks 的积分速度（含 Velocity-over-Lifetime 叠加）算的 —— QuadProbe 实证 holy idx4
             // velocityOL 让速度到 0.011，Unity 仍画零速 quad（长轴本地 -Z、长 20.342）。若继续吃
