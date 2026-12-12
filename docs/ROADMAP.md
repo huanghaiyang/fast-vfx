@@ -5131,3 +5131,12 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
   - 回归：cage 默认机位仍是侧视（`frameEffect` 逐级拉近只沿当前视线），自适应后 dist ≈18~22、cover 0.18~0.38；
     aura 机位方向不变（dist 9.7、cover 0.15~0.24，UI 里内容充满画幅）。
 - **门禁**：vue-tsc 0 / qa-trace diffs 0 / vite build ✓。
+
+#### 10.r269 · Unity 属性页把 Stretch 读成 billboard
+
+- **现象**：Unity 属性页「渲染模式」对 2826 个拉伸层（api `render.mode = 1` / `renderModeName = "Stretch"`）显示 `billboard`，「Unity 渲染模式」显示裸数字 `1`，看不出这是 StretchedBillboard；下游任何读 `render.mode` 的代码也把它当普通贴片。
+- **根因**：`unityDocFromApi.ts` 的 `RENDER_MODE` 表把 `1` 和 `0` 一起压成 `'billboard'`，真实语义只靠 `render.unityMode`（原始数字）+ `size3D` 在 `quarksBridge.renderModeOf()` 里兜；`render.mode` 字符串本身是错的。
+- **修法**：`1 → 'stretch'`；`renderModeOf()` 先认字符串（`mode === 'stretch' && size3D`）；`types.ts` 的 `render.mode` 联合类型加 `'stretch'`；属性面板两个模式行改为中文（`拉伸贴片（沿长度轴）` / `拉伸贴片 StretchedBillboard`，其余枚举同名），渲染模式下拉补「拉伸贴片」一项。
+- **为什么不顺手改路由**：全库 1556 个 `size3D=false` 的 Stretch 层（多为 velocity=0 的圆形 flare）走 StretchedBillBoard 时，单层画面亮度统计漂 ~2%（`1_character_speed_buff` idx2 实测；该层本身 run-to-run 有随机，差值在噪声内），且手上没有这层的 Unity 真值 ⇒ 不做无真值的改动，`mode` 字符串只承担面板/导出语义。
+- **排除的假设**：converter 漏 `startSizeX`。审计 `public/unity-presets/unity-api` 全部 17728 个 system（其中 3036 个 `size3D`）：`size` 与 `sizeX` 的 max 差异为 **0** —— X 轴没有丢值，idx6 宽度残差不是「丢 sizeX」。
+- **验证**：`?` 无。像素 A/B（同机位 `0,4,12 / 0,1.5,0 / fov46`、1024、t 固定、`_shot.mjs`）：`arpg_arcane_aura` idx6 `diff=0`、`arpg_arcane_cage` t=0.4/1.1 `diff=0`、`holy_trail` t=1.2 `diff=0`；UI 实测属性页文案为「拉伸贴片（沿长度轴）」+「拉伸贴片 StretchedBillboard」。门禁：`vue-tsc` 0 错、`qa-trace` rows 1905 / 一致 1779 / 派生 104 / 无出处 22 / diffs 0、`vite build` js 1,553.19 kB / gzip 438.35 kB。

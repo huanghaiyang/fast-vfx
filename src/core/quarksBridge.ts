@@ -970,17 +970,21 @@ export function shouldRenderAsMesh(doc: AnyDoc): boolean {
 function renderModeOf(doc: AnyDoc): any {
   const r = doc.render || {}
   const modeNum = Number(r.mode)
-  // r43 缺口 22：api dump 的 RenderMode=Stretch(1) 被 converter 映射成字符串
-  // 'billboard'（unityDocFromApi.ts:141-148），modeNum=NaN；spin.stretch 恒 0（:694）。
-  // render.unityMode 是 api 原始数字（unityDocFromApi.ts:936）。size3D 层的 startSizeY
-  // 是 Unity 的「长度轴」真值，只有 StretchedBillBoard 会按 size.y*lengthFactor 消费；
-  // 落到 BillBoard 时 particle_vert 把 size.xy 当 quad 宽高，20.34 长的贴片被画成
-  // 竖直大长条（holy idx4 8×20.34 → ours H/W 2.54，idx5 2.74×11.12 → 4.09，
-  // 与 Unity solo 的小方块 W/H≈1 不符）。
+  // r43 缺口 22：api dump 的 RenderMode=Stretch(1) 曾被 converter 映射成字符串
+  // 'billboard'，modeNum=NaN。r269 起 converter 按 Unity 语义记作 'stretch'
+  // （unityDocFromApi.ts 的 RENDER_MODE），所以这里先认字符串，再看 unityMode。
+  // render.unityMode 是 api 原始数字，兼容旧文档（旧存盘里 mode 仍是 'billboard'）。
   const unityStretch3D = Number((r as any).unityMode) === 1 && !!doc.size3D
   // RenderMode 枚举：Billboard 0 / Stretch 1 / Horizontal 2 / Vertical 3 / Mesh 4 / None 5
   if (r.mode === 'mesh' || modeNum === 4) return Q.RenderMode.Mesh
-  if (modeNum === 1 || unityStretch3D || Number(doc.spin?.stretch) > 0) return Q.RenderMode.StretchedBillBoard
+  if (r.mode === 'stretch' && !!doc.size3D) return Q.RenderMode.StretchedBillBoard
+  if (modeNum === 1 || unityStretch3D || Number(doc.spin?.stretch) > 0) {
+    return Q.RenderMode.StretchedBillBoard
+  }
+  // 说明：size3D=false 的 Stretch 层（全库 1556 个，多为 velocity=0 的圆形 flare）沿用 BillBoard 路径 ——
+  // 两轴尺寸此时相等（sizeYGen 回落到 sizeXGen），Unity 侧零速拉伸画出来就是同尺寸方片，
+  // 单层 A/B 实测改动会让画面亮度/分布漂 2%（1_character_speed_buff idx2），在没有该层真值的前提下
+  // 不做无真值的改动；doc 上的 'stretch' 字符串用于面板与导出表达 Unity 语义。
   if (modeNum === 2 || r.mode === 'horizontal' || r.orient === 'flat') {
     return Q.RenderMode.HorizontalBillBoard
   }

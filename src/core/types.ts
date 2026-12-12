@@ -120,8 +120,9 @@ export interface ParticleRenderSettings {
   fadeIn: number // 生命周期占比
   fadeOut: number
   /** billboard = 面向相机的贴片；mesh = 实例化实体几何（碎石/方块/晶体）
-   * flat = 水平躺地的贴花片（Unity 的 Ground / Decal 类），不朝相机 */
-  mode?: 'billboard' | 'mesh'
+   * flat = 水平躺地的贴花片（Unity 的 Ground / Decal 类），不朝相机
+   * stretch = Unity 的 StretchedBillboard：长度轴沿速度拉伸（r269 起与 billboard 分开记录） */
+  mode?: 'billboard' | 'mesh' | 'stretch'
   /** Unity Render Mode：horizontal = 水平躺地，vertical = 竖直绕 Y 轴朝相机 */
   orient?: 'billboard' | 'flat' | 'vertical'
   /** Render Mode = None：只画 Trail，本体不渲染 */

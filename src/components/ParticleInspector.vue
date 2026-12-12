@@ -662,12 +662,12 @@
       <Section title="渲染器 / 贴图" start-collapsed>
         <div class="row2">
           <span class="rl">渲染模式</span>
-          <span class="tb">{{ p.render.mode || '—' }}</span>
+          <span class="tb">{{ modeLabel(p.render.mode) }}</span>
         </div>
         <div class="api-line">派生：renderer.mode → 内部模式</div>
         <div class="row2">
           <span class="rl">Unity 渲染模式</span>
-          <span class="tb">{{ p.render.unityMode ?? '—' }}</span>
+          <span class="tb">{{ unityModeLabel(p.render.unityMode) }}</span>
         </div>
         <div class="api-line">api: render.mode</div>
         <template v-if="p.render.mesh">
@@ -837,6 +837,7 @@
         <span class="rl">渲染模式</span>
         <select :value="p.render.mode || 'billboard'" @change="setMode($event)">
           <option value="billboard">贴片（面向相机）</option>
+          <option value="stretch">拉伸贴片（沿长度轴，Unity Stretch）</option>
           <option value="mesh">实体几何（碎片/方块）</option>
         </select>
       </div>
@@ -1273,7 +1274,31 @@ const isFlipTexture = computed(() => {
 
 function setMode(e: Event) {
   edit()
-  props.p.render.mode = (e.target as HTMLSelectElement).value as 'billboard' | 'mesh'
+  props.p.render.mode = (e.target as HTMLSelectElement).value as 'billboard' | 'mesh' | 'stretch'
+}
+
+// r269：Unity 属性页里这两个模式以前直接打英文 / 原始数字，拉伸层（renderMode=1）被显示成
+// 「billboard / 1」，看不出是 StretchedBillboard。这里统一转中文，且保留 Unity 原枚举名。
+const MODE_LABEL: Record<string, string> = {
+  billboard: '贴片（面向相机）',
+  stretch: '拉伸贴片（沿长度轴）',
+  horizontal: '水平贴地',
+  vertical: '竖直竖牌',
+  mesh: '实体几何'
+}
+const UNITY_MODE_LABEL: Record<number, string> = {
+  0: '贴片 Billboard',
+  1: '拉伸贴片 StretchedBillboard',
+  2: '水平贴地 HorizontalBillboard',
+  3: '竖直竖牌 VerticalBillboard',
+  4: '网格 Mesh',
+  5: '不渲染 None'
+}
+function modeLabel(m: any) {
+  return MODE_LABEL[String(m)] || (m ? String(m) : '—')
+}
+function unityModeLabel(m: any) {
+  return UNITY_MODE_LABEL[Number(m)] || (m === undefined || m === null ? '—' : String(m))
 }
 
 function setMeshGeo(e: Event) {

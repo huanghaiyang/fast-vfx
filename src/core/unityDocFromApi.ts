@@ -138,9 +138,12 @@ const SHAPE: Record<number, string> = {
 }
 const SHELL_TYPES = [1, 3, 7, 9, 11, 15, 16]
 
+// r269：Unity ParticleSystemRenderMode 的 1 是 **StretchedBillboard**（api 里 renderModeName:"Stretch"），
+// 以前把它和 0 一样记成 'billboard'，Unity 属性面板因此把拉伸层显示成「贴片（面向相机）」，
+// 任何读 render.mode 的下游（导出、保存再读）也跟着当普通贴片。这里按 Unity 语义拆开。
 const RENDER_MODE: Record<number, string> = {
   0: 'billboard',
-  1: 'billboard',
+  1: 'stretch',
   2: 'horizontal',
   3: 'vertical',
   4: 'mesh',

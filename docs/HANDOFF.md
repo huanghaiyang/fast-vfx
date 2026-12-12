@@ -2005,3 +2005,11 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   包围盒改用**亮核 th=64**（低阈值会被贴地薄雾把框撑到出画，cage 会退到 dist 29）；量测完 `lastCameraKey=''` 复位机位。
 - **验证**：`_probe268b/268c/268k`；cage 侧视机位保留（✅），aura 方向不变（✅），embers/scythe_slash/waterhit_big 均可自适应。
 - **门禁**：vue-tsc 0 / qa-trace diffs 0 / vite build ✓。台账：ROADMAP §10.r268。
+
+### 【r269】Unity 属性页 Stretch 语义修正
+
+- **改了什么**：`RENDER_MODE[1] = 'stretch'`（`src/core/unityDocFromApi.ts`）；`renderModeOf()` 增加 `mode === 'stretch' && size3D` 分支 + 注释更新（`src/core/quarksBridge.ts`）；`ParticleDoc.render.mode` 类型加 `'stretch'`（`src/core/types.ts`）；属性面板「渲染模式 / Unity 渲染模式」两行改中文、下拉补「拉伸贴片」（`src/components/ParticleInspector.vue`，新增 `modeLabel() / unityModeLabel()`）。
+- **为什么只有面板语义**：`size3D=false` 的 1556 个 Stretch 层若改走 StretchedBillBoard，单层亮度统计漂 ~2% 且无 Unity 真值可校（`1_character_speed_buff` idx2，该层 run-to-run 自带随机），故路由保持原判定，`render.mode` 只负责表达 Unity 语义。
+- **量到的边界**：全库 17728 个 system、3036 个 size3D，`size` 与 `sizeX` 完全一致（差 0）⇒ 之前怀疑「converter 丢 startSizeX」不成立；idx6 宽度残差（宽 0.74×）另有来源。
+- **验证口径**：`_shot.mjs` 同机位 1024 出帧 + `_diff269.py`（anaconda python）逐像素比：aura idx6 / cage t=0.4,1.1 / holy t=1.2 全部 `diff_px=0`；`_probe269g.mjs` 读 UI 文案。三件套全绿。
+- **下一轮待办**：idx6 宽度残差仍无可信「我方单粒子 quad 世界足迹」取数途径（`?dbgConst/?dbgUv` 已清、`_probe269c` 读的是单位 quad）。可考虑给 solo 渲出一份「常数色 + 无贴图」的诊断渲染开关（纯诊断旋钮），先量准我方 quad，再谈短轴系数。
