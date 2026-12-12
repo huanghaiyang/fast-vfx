@@ -1912,3 +1912,21 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **新脚本**：`.qa-p28\_probe255.mjs`（逐粒子位置/size/emitter rate+bursts 探针，可复用）、
   `.qa-p28\_axis254.py`（uv 轴向粗测，已被 `[RTQ]` 直接取代，可弃用）。
 
+
+### 【r263 结论】uv1 偏移作用域修正 + idx6 亮度/宽度差的排除清单（已提交）
+
+- **唯一产品改动**：`UBERFX_UV1OFFSET` 的 uv1 偏移只在**主贴图采样**处加（`tile_fragment.glsl.ts` 的 `mapUv += vCustom1.zw`），
+  顶点端 `vUv` 恢复纯 uv0（`stretched_bb_particle_vert.glsl.ts` 删掉 `vUv += vCustom1.zw`）。
+  依据 `docs\uberfxsg.hlsl`：L844-850 只把偏移加进主贴图 uv，`_DetailNoise`(L822-830) 与 `_AlphaOverride`(L1039) 用纯 `IN.uv0`。
+- **效果**：idx6 t=0.4 `0.04169/404..604/sum 3619` → `0.04041/404..605/sum 3668`（Unity `0.0523/397..626/5519`）。
+  指标几乎不动 ⇒ **证明「逐粒子相位把 AO 错开」不是那 1.5× 暗差的成因**；改动保留是因为语义正确、无回归（idx5 0.01847 未变）。
+- **已排除（单变量实测，勿重跑）**：主贴图 u 相位（`?uvOffsetU` 0.25/0.5/0.75）、v 相位（`?uvOffsetV` 0.35/0.65/0.83）、
+  mip（`?noMips=1`）、v 采样窗缩放（`?uvScaleV=1.2`）。加法型总量对 uv 相位不敏感 ⇒ 亮度差不可能来自 uv 相位。
+- **当前两个未闭合项（下一轮按此打）**：
+  ① **detail 乘子**：无 detail `sum 8057872`（= Unity 的 1.43×）、带 detail `3718596`（= 0.66×），
+     而 mask 0.15×噪声均值 0.485 = 0.073 两侧公式一致 ⇒ 实测强度与公式不符，需要在两侧逐像素取中间量定位。
+  ② **逐粒子 roll**：Unity `[RTP]` 五颗粒子 `rot3 z` 各不相同（41.66/358.94/10.4/23.9°），可见 union 229 > 单 quad 200.8；
+     r236 的「这批 Stretch 不吃 startRotation」结论要重开（当时把长轴一起转了才炸）。
+- **另一类差异（本轮确认，不再是假设）**：`?uvOffsetU=0.25` 等相位改动会把 bbox 从 404..605 推到 402..620
+  ⇒ 宽度差里有一部分来自**采样窗口**，不是纯几何。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §8.r263。

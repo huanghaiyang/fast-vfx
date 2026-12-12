@@ -24,6 +24,11 @@ const DBG_NO_AO =
     typeof location !== 'undefined' && /(?:^|[?&])dbgNoAo=1(?:[&#]|$)/.test(location.search);
 const DBG_NO_DISSOLVE =
     typeof location !== 'undefined' && /(?:^|[?&])dbgNoDissolve=1(?:[&#]|$)/.test(location.search);
+// r259 诊断（默认关）：`?dbgNoDetail=1` 不装配 detail 乘/加链（UBERFX_DETAIL）。
+// 用途：idx6 的 chRGB 阶（dbgStage=4）亮度只有 raw texel 阶的 22%，需要单变量确认
+// 「detail 乘 0.15 是否 Unity 真的生效」——Unity 该材质 kw 里没有 _USEDETAIL。
+const DBG_NO_DETAIL =
+    typeof location !== 'undefined' && /(?:^|[?&])dbgNoDetail=1(?:[&#]|$)/.test(location.search);
 
 // r84 诊断（默认关）：`?erosionW=<f>` 强行覆盖侵蚀输入 uv0.w（= Custom1.y），
 // 用来反推 Unity 里真正生效的窗口落点。负数表示不覆盖、按 Custom1.y 走。
@@ -289,7 +294,7 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
     const voc = Array.isArray(uf.vertexOffsetCh) ? uf.vertexOffsetCh : null;
     const hasVertexOffset =
         voc && voc.some((v: number) => Math.abs(Number(v) || 0) > 0.001);
-    if (uf.detailColor !== false && uf.detailMap && (hasDetail || hasVertexOffset)) {
+    if (uf.detailColor !== false && uf.detailMap && (hasDetail || hasVertexOffset) && !DBG_NO_DETAIL) {
         defines['UBERFX_DETAIL'] = '';
         uniforms['uDetailMap'] = new Uniform(uberfxTexGet(uf.detailMap));
         const dmv = dm || [0, 0, 0, 0];

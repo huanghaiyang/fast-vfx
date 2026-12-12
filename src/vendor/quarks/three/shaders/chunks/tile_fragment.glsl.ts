@@ -24,6 +24,12 @@ export default /* glsl */ `
     vec4 texelColor = vec4( 1.0 );
     #ifdef USE_MAP
         vec2 mapUv = vUv;
+        // r263：_USEUVOFFSET 的 uv1 偏移只作用于**主体贴图**（Unity HLSL L844-850）。
+        // _DetailNoise（L822-830）与 _AlphaOverride（L1039）都用纯 IN.uv0，所以这个偏移
+        // 不能再加在顶点端的 vUv 上，否则逐粒子相位会把 alpha 遮罩错开、叠加后整体变暗。
+        #ifdef UBERFX_UV1OFFSET
+            mapUv += vCustom1.zw;
+        #endif
         #ifdef UBERFX_DISTORT
             // _DetailNoise 扰动 UV（HLSL L821–850）：
             // 噪声 UV 先经 _DetailNoise_ST 平铺/偏移，再加 _DetailNoisePanning×时间；

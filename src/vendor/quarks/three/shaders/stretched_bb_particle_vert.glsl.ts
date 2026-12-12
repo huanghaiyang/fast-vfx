@@ -135,13 +135,12 @@ void main() {
 	#endif
 	// 实测 idx6 solo：不换轴 0.02089 / 118×269；换轴 0.02605 / 204×247，再跑一次 0.02254 / 219×158，
 	// 而 Unity 是 0.03366 / 187×263 ⇒ 换轴把内容从「窄高」变成「宽扁」，方向不对，已回退（见 ROADMAP §8.r241）。
-	// r240：Unity HLSL L860-880 —— _USEUVOFFSET 时主贴图 UV = uv0 + IN.uv1.xy；billboard/stretch
-	// 渲染器没有独立的 UV2 流，IN.uv1.xy 就是 Custom1 的 z/w（Custom1XYZW 四分量后半段）。
-	// 实测（idx6 solo，同机位同刻）：单独补这一路面积 0.01942 → 0.02089、bbox 123×261 → 118×269，
-	// Unity 是 0.03366 / 187×263 ⇒ 相位不是面积差的成因（见 ROADMAP §8.r240），但语义必须对齐。
-	#ifdef UBERFX_UV1OFFSET
-		vUv += vCustom1.zw;
-	#endif
+	// r240 → r263：Unity HLSL L860-880 —— _USEUVOFFSET 时主贴图 UV = uv0 + IN.uv1.xy。
+	// r240 曾在这里直接把 vCustom1.zw 加到 vUv，但 vUv 同时被 _DetailNoise（L822-830 用纯 IN.uv0）
+	// 和 _AlphaOverride（L1039 用纯 IN.uv0）复用 ⇒ 偏移被泄漏到遮罩与噪声上，5 片粒子的 alpha
+	// 各按自己的相位错开，叠加后核心被摊薄（idx6 实测比 Unity 暗 2.25×、宽 62% vs 81%）。
+	// r263 起偏移只在片元的「主贴图采样」处加（tile_fragment 的 UBERFX_UV1OFFSET 分支），
+	// 顶点端保持纯 uv0。
 	#include <soft_vertex>
 }
 `;
