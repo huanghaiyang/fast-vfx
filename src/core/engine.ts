@@ -1306,10 +1306,12 @@ export class FXEngine {
   /* ------------------------------ 机位量测 / 视角自适应 ------------------------------ */
 
   /**
-   * 读回当前画面：亮度 >12 的像素覆盖率 + NDC 包围盒（x 向右、y 向上，范围 -1..1）。
-   * 阈值 12 与台账既有「可见像素」口径一致（背景 (5,5,8) 不算内容）。
+   * 读回当前画面：亮度 > th 的像素覆盖率 + NDC 包围盒（x 向右、y 向上，范围 -1..1）。
+   * 默认阈值 12 与台账既有「可见像素」口径一致（背景 (5,5,8) 不算内容）；
+   * 拟合包围盒时用更高的阈值（64）取**亮核**，避免贴地薄雾/暗罩把包围盒撑到整幅，
+   * 把机位越推越远（cage 实测：低阈值包围盒高度 1.6 已出画，按它拟合会退到 dist 29）。
    */
-  private measureBright(): { cover: number; nx0: number; ny0: number; nx1: number; ny1: number; w: number; h: number } {
+  private measureBright(th = 12): { cover: number; nx0: number; ny0: number; nx1: number; ny1: number; w: number; h: number } {
     const w = this.renderer.domElement.width
     const h = this.renderer.domElement.height
     // 画布过小（还没首次 resize）时读不到有意义的内容，按「已充满」处理，不改机位
@@ -1325,7 +1327,7 @@ export class FXEngine {
     for (let y = 0; y < h; y += 2) {
       for (let x = 0; x < w; x += 2) {
         const i = (y * w + x) * 4
-        if (Math.max(px[i], px[i + 1], px[i + 2]) > 12) {
+        if (Math.max(px[i], px[i + 1], px[i + 2]) > th) {
           n++
           if (x < x0) x0 = x
           if (x > x1) x1 = x
@@ -1348,8 +1350,8 @@ export class FXEngine {
     }
   }
 
-  /** 把相机摆到 target + dir·dist 渲一帧指定时刻，返回亮像素量测（会推进一步模拟） */
-  private probeView(dist: number, at: [number, number, number], dir: [number, number, number], time: number) {
+  /** 把相机摆到 target + dir·dist 渲一帧指定时刻，返回亮像素量测（会推进模拟；th 见 measureBright） */
+  private probeView(dist: number, at: [number, number, number], dir: [number, number, number], time: number, th = 12) {
     this.camera.fov = this.state.doc.camera.fov
     this.camera.far = Math.max(500, dist * 4)
     this.camera.near = Math.max(0.05, dist / 2000)
@@ -1358,7 +1360,57 @@ export class FXEngine {
     this.controls.target.set(at[0], at[1], at[2])
     this.controls.update()
     this.renderFrame(time)
-    return this.measureBright()
+    return this.measureBright(th)
+  }
+
+  /** 取样时刻：当前时刻 + 整段时长均匀 5 点（长延时预设的起爆窗口也能被扫到） */
+  private sampleTimes(): number[] {
+    const dur = Math.max(0.2, typeof this.state.doc.duration === 'number' ? this.state.doc.duration : 1)
+    const out = [this.state.time]
+    for (let i = 1; i <= 5; i++) out.push(Math.min(dur * 0.95, (dur * i) / 6))
+    return out
+  }
+
+  /**
+   * 在「时刻 × 方向」网格上找覆盖率最高的一帧，作为机位量测依据。
+   *
+   * 只量当前这一帧会在三种情况下读出 0：停在起爆前的空帧、用户把相机环绕到背面、
+   * 内容的出现窗口靠后（`arpg_arcane_embers` 的亮点在 t≈4.2s，时长 5s）。autoFitView 与
+   * frameEffect 共用这套扫描，覆盖率够高（stopAt）就提前收手。
+   */
+  private findContent(
+    dist: number,
+    at: [number, number, number],
+    dirs: [number, number, number][],
+    times: number[],
+    stopAt = 0.12
+  ): { m: ReturnType<FXEngine['measureBright']>; dir: [number, number, number]; time: number } {
+    let best = { m: this.probeView(dist, at, dirs[0], times[0]), dir: dirs[0], time: times[0] }
+    if (best.m.cover >= stopAt) return best
+    for (const d of dirs) {
+      for (const t of times) {
+        if (d === dirs[0] && t === times[0]) continue
+        const m = this.probeView(dist, at, d, t)
+        if (m.cover > best.m.cover) best = { m, dir: d, time: t }
+        if (m.cover >= stopAt) return best
+      }
+    }
+    return best
+  }
+
+  /** 可见内容的几何包围盒（兜底用：内容稀疏到实测像素一个都读不到时，按几何框机位） */
+  private worldContentBox(): THREE.Box3 | null {
+    const box = new THREE.Box3()
+    let any = false
+    for (const rt of this.runtimes.values()) {
+      if (!rt.group.visible) continue
+      box.expandByObject(rt.group)
+      any = true
+    }
+    if (!any || box.isEmpty()) return null
+    const sz = box.getSize(new THREE.Vector3())
+    if (!(sz.x > 1e-4 || sz.y > 1e-4 || sz.z > 1e-4)) return null
+    return box
   }
 
   frameEffect(): boolean {
@@ -1366,48 +1418,65 @@ export class FXEngine {
     const cam = doc.camera
     if (!doc.objects.some((o) => o.kind === 'particles' && o.visible)) return false
     const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
-    // 探针时刻：效果的「有内容」窗口通常在开头 burst 之后；取时长 15% 并夹在 [0.25s, 0.8s]
-    const tProbe = Math.max(0.25, Math.min(0.8, num(doc.duration, 1) * 0.15))
     const at: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
     const d: [number, number, number] = [num(cam.position[0]) - at[0], num(cam.position[1]) - at[1], num(cam.position[2]) - at[2]]
     const dl = Math.hypot(d[0], d[1], d[2])
-    const dir: [number, number, number] = dl > 1e-6 ? [d[0] / dl, d[1] / dl, d[2] / dl] : [0, 0.32, 0.95]
-    // 半角正切：机位距离 d 下，画面高度对应的世界尺寸 = 2·d·tan(fov/2)
+    const norm = (v: [number, number, number]): [number, number, number] => {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1
+      return [v[0] / l, v[1] / l, v[2] / l]
+    }
+    const dirNow = dl > 1e-6 ? norm([d[0], d[1], d[2]]) : norm([0, 0.32, 0.95])
+    const dirs: [number, number, number][] = [dirNow, norm([0, 0.32, 0.95]), norm([0.55, 0.28, 0.79])]
+    const times = this.sampleTimes()
     const prevTime = this.state.time
-    let ok = this.probeView(dl, at, dir, tProbe)
-    let changed = false
-    if (ok.cover < 0.06) {
-      // 失明：沿原视线逐级 8× 拉近，直到能看见（最多 3 级，覆盖 1030→16 量级）
-      let dist = dl
-      for (let k = 0; k < 3; k++) {
+    let dist = dl > 1e-6 ? dl : 8
+    // 只按**当前视线**做 8× 逐级拉近：远处 1000 单位时其它方向也会读到几个噪声像素，
+    // 若一路上「谁高听谁」，会把 authored 的侧视机位换成正面（cage 上就是这么丢掉侧视的）。
+    // 逐级拉近只抽 3 个时刻（整段时长 1/3、1/2、5/6），每次点击的总渲帧数控制在 20 上下。
+    const ladderTimes = times.filter((_, i) => i % 2 === 1)
+    let found = this.findContent(dist, at, [dirNow], times, 0.08)
+    for (let k = 0; k < 3 && found.m.cover < 0.06; k++) {
+      dist = Math.max(0.5, dist / 8)
+      found = this.findContent(dist, at, [dirNow], ladderTimes, 0.06)
+    }
+    // 当前视线在整段时长里都看不见（相机被转到背面/侧面）才换备选视线，保持 r266 的机位取向
+    if (found.m.cover < 0.02) {
+      dist = dl > 1e-6 ? dl : 8
+      found = this.findContent(dist, at, dirs.slice(1), ladderTimes, 0.06)
+      for (let k = 0; k < 3 && found.m.cover < 0.02; k++) {
         dist = Math.max(0.5, dist / 8)
-        ok = this.probeView(dist, at, dir, tProbe)
-        if (ok.cover >= 0.02) break
+        found = this.findContent(dist, at, [found.dir], ladderTimes, 0.06)
       }
-      if (ok.cover >= 0.02) {
-        // 平方反比：覆盖率 ∝ 1/d²，把覆盖率校到 40%（内容占画幅约四成，成片观感合适；
-        // cage 实测 40% ⇒ 机位 12.9，与 Unity 参考机位（0,4,12）同量级）
-        const fit = Math.min(dist, Math.max(dist / 6, dist * Math.sqrt(ok.cover / 0.4)))
-        cam.position = [
-          Number((at[0] + dir[0] * fit).toFixed(2)),
-          Number((at[1] + dir[1] * fit).toFixed(2)),
-          Number((at[2] + dir[2] * fit).toFixed(2))
-        ]
-        changed = true
-      }
+    }
+    let changed = false
+    if (found.m.cover >= 0.02) {
+      // 平方反比：覆盖率 ∝ 1/d²，把覆盖率校到 40%（内容占画幅约四成，成片观感合适；
+      // cage 实测 40% ⇒ 机位 12.9，与 Unity 参考机位（0,4,12）同量级）
+      const fit = Math.min(dist, Math.max(dist / 6, dist * Math.sqrt(found.m.cover / 0.4)))
+      cam.position = [
+        Number((at[0] + found.dir[0] * fit).toFixed(2)),
+        Number((at[1] + found.dir[1] * fit).toFixed(2)),
+        Number((at[2] + found.dir[2] * fit).toFixed(2))
+      ]
+      changed = true
     }
     // 恢复调用前的时间轴状态（探针渲过若干帧，seek 是确定性的，回放语义不变）
     this.renderFrame(prevTime)
-    if (changed) this.applyCamera(true)
+    // 量测把相机挪到探针位置：不管有没有改机位，都要按 doc 里的机位重新校准一次，
+    // 否则失败分支会让视口停在探针距离上（近到几乎全空，接着点「自适应」就会读到 0）
+    this.lastCameraKey = ''
+    this.applyCamera(true)
     return changed
   }
 
   /**
-   * 视角自适应（工具栏「自适应」按钮）：把当前可见内容按目标**面积覆盖率**（fill）框住并居中。
+   * 视角自适应（工具栏「自适应」按钮）：把可见内容按目标框住并居中。
    *
-   * 量法同样是实测像素：读回当前帧的亮像素覆盖率与包围盒，按「覆盖率 ∝ 1/距离²」迭代两次校正距离，
-   * 再按包围盒中心平移 target；视线方向保持用户当前朝向。当前时刻没有可见内容时，
-   * 退回效果的起爆探针时刻（有起爆延迟的预设照样按得动）。
+   * 量法全是实测像素：读回亮像素的覆盖率与 NDC 包围盒，按竖直包围盒两轮校距离、按包围盒中心平移 target。
+   * **取样不只当前这一帧**：先试当前时刻，再沿整段时长均匀取 5 个时刻，并依次试 3 条视线方向
+   * （当前朝向 → 标准斜俯 → 侧斜），取覆盖率最大的一帧来拟合。这样「刚好停在起爆前的空帧」
+   * 或「用户已经环绕到背面」都不会误报没有内容。逐帧都空才返回 false（对象可能被全部隐藏）。
+   * 视线方向与时刻只用于量测，最终机位写入 doc，时间轴复原成调用前状态。
    */
   autoFitView(fill = 0.86): boolean {
     const doc = this.state.doc
@@ -1417,35 +1486,84 @@ export class FXEngine {
     const at0: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
     const dRaw: [number, number, number] = [num(cam.position[0]) - at0[0], num(cam.position[1]) - at0[1], num(cam.position[2]) - at0[2]]
     const dl = Math.hypot(dRaw[0], dRaw[1], dRaw[2])
-    const dir: [number, number, number] = dl > 1e-6 ? [dRaw[0] / dl, dRaw[1] / dl, dRaw[2] / dl] : [0, 0.32, 0.95]
-    let curAt: [number, number, number] = [at0[0], at0[1], at0[2]]
+    const norm = (v: [number, number, number]): [number, number, number] => {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1
+      return [v[0] / l, v[1] / l, v[2] / l]
+    }
+    const dirNow = dl > 1e-6 ? norm([dRaw[0], dRaw[1], dRaw[2]]) : norm([0, 0.32, 0.95])
+    const dirs: [number, number, number][] = [dirNow, norm([0, 0.32, 0.95]), norm([0.55, 0.28, 0.79])]
     let curDist = dl > 1e-6 ? dl : 8
-    let time = prevTime
-    let m = this.probeView(curDist, curAt, dir, time)
-    if (m.cover < 0.02) {
-      // 当前帧空：用起爆探针时刻再试一次（与 frameEffect 同口径）
-      time = Math.max(0.25, Math.min(0.8, num(doc.duration, 1) * 0.15))
-      m = this.probeView(curDist, curAt, dir, time)
+    const dur = Math.max(0.2, num(doc.duration, 1))
+    const times: number[] = [prevTime]
+    for (let i = 1; i <= 5; i++) times.push(Math.min(dur * 0.95, (dur * i) / 6))
+    // 扫一遍「时刻 × 方向」，取覆盖率最大的帧当拟合依据；一帧就够（≥12%）立即收手
+    // 先只看用户当前朝向：有内容就沿这个方向拟合（保持 r267 的观感），
+    // 当前朝向逐帧全空时才换两条备选视线（避免像 r267 那样在背面/侧面读 0 后直接报「看不见」）
+    let found = this.findContent(curDist, at0, [dirNow], times, 0.12)
+    if (found.m.cover < 0.005) found = this.findContent(curDist, at0, dirs.slice(1), times, 0.12)
+    const dir = found.dir
+    let time = found.time
+    let m = found.m
+    // 内容稀薄或离得远（几颗 spark/embers 在画面里不到一个像素）时覆盖率为 0，量不出包围盒：
+    // 沿最佳方向逐级 8× 拉近（与 frameEffect 同口径，最多 3 级），只在拿到更高覆盖率时采纳；
+    // 同样只抽 3 个时刻，控制一次点击的总渲帧数
+    const ladderTimes = times.filter((_, i) => i % 2 === 1)
+    for (let k = 0; k < 3 && m.cover < 0.06; k++) {
+      curDist = Math.max(0.4, curDist / 8)
+      const f = this.findContent(curDist, at0, [dir], ladderTimes, 0.06)
+      if (f.m.cover > m.cover) {
+        m = f.m
+        time = f.time
+      }
+      if (m.cover >= 0.06) break
     }
     if (m.cover < 0.005) {
+      // 兜底：像素里一个都读不到（内容过于稀疏/透明，或整层贴图在空黑背景上贡献≈0）时，
+      // 退回几何包围盒框机位，保证按钮永远给出一个能看内容的机位，而不是一句「看不见」
+      const box = this.worldContentBox()
+      if (!box) {
+        this.renderFrame(prevTime)
+        this.lastCameraKey = ''
+        this.applyCamera(true)
+        return false
+      }
       this.renderFrame(prevTime)
-      return false
+      this.lastCameraKey = ''
+      this.applyCamera(true)
+      const center = box.getCenter(new THREE.Vector3())
+      const size = box.getSize(new THREE.Vector3())
+      const radius = Math.max(0.25, size.length() / 2)
+      const fovHalf = (Math.max(5, Math.min(120, num(cam.fov, 45))) * Math.PI) / 360
+      const dist = radius / (Math.tan(fovHalf) * Math.max(0.2, fill / 2))
+      cam.target = [Number(center.x.toFixed(2)), Number(center.y.toFixed(2)), Number(center.z.toFixed(2))]
+      cam.position = [
+        Number((center.x + dirNow[0] * dist).toFixed(2)),
+        Number((center.y + dirNow[1] * dist).toFixed(2)),
+        Number((center.z + dirNow[2] * dist).toFixed(2))
+      ]
+      this.applyCamera(true)
+      return true
     }
+    let curAt: [number, number, number] = [at0[0], at0[1], at0[2]]
     const wantHalf = Math.max(0.12, fill / 2) // 目标包围盒半高（NDC，0..1）
     const fovHalf = (Math.max(5, Math.min(120, num(cam.fov, 45))) * Math.PI) / 360
+    m = this.probeView(curDist, curAt, dir, time)
     for (let i = 0; i < 2; i++) {
+      // 包围盒取**亮核**（th=64）：暗罩/贴地薄雾会把低阈值包围盒撑到出画，按它拟合会把机位越推越远
+      const mb = this.probeView(curDist, curAt, dir, time, 64)
+      const fit = mb.cover >= 0.008 ? mb : m
       // 按**竖直方向包围盒**拟合（视在尺寸 ∝ 1/距离），单轮限幅 2×：
       // 用面积覆盖率拟合会被「贴地一层薄雾」拖成越拉越近的死循环，宽度也不该约束宽扁特效。
-      const halfH = Math.max(0.01, (m.ny1 - m.ny0) / 2)
+      const halfH = Math.max(0.01, (fit.ny1 - fit.ny0) / 2)
       const k = Math.min(2, Math.max(0.5, wantHalf / halfH))
-      curDist = Math.max(curDist / 3, Math.min(curDist * 3, curDist / k))
+      curDist = Math.max(0.4, Math.min(curDist * 3, curDist / k))
       // 包围盒中心（NDC）→ 世界平移量：把内容中心移到画面中心（right/up 取当前相机基向量）
       const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0)
       const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1)
       const halfWorldH = curDist * Math.tan(fovHalf)
-      const halfWorldW = halfWorldH * (m.h / Math.max(1, m.w))
-      const cx = (m.nx0 + m.nx1) / 2
-      const cy = (m.ny0 + m.ny1) / 2
+      const halfWorldW = halfWorldH * (fit.h / Math.max(1, fit.w))
+      const cx = (fit.nx0 + fit.nx1) / 2
+      const cy = (fit.ny0 + fit.ny1) / 2
       curAt = [
         curAt[0] + right.x * cx * halfWorldW + up.x * cy * halfWorldH,
         curAt[1] + right.y * cx * halfWorldW + up.y * cy * halfWorldH,

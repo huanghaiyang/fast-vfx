@@ -1993,3 +1993,15 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   r266 并排里的「略小略淡」来自机位距离（16.3 vs 12），不是渲染。复核脚本 `.qa-p28\_cmp267.py`。
 - **未支持材质**：`Fuzz_Warp` = `Piloto Studio/Piloto Warp`（抓屏折射），黑底贡献≈0，不做伪实现。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r267。
+
+
+### 【r268】「自适应」误报「看不到内容」修掉：取样=整段时长 × 当前视线，稀薄内容走几何兜底
+
+- **根因**：①`autoFitView` 只量当前帧 + 一个固定 `tProbe`，内容出现晚的预设（`arpg_arcane_embers` 亮点在 t≈4.17s / 5.01s）
+  两处都是 0 ⇒ 误报；②相机在背面或内容稀薄到不足一像素；③`frameEffect` 失败时相机被留在探针位置（dist≈0.47），
+  且 `lastCameraKey` 让 `applyCamera` 跳过 ⇒ 视口空、接着点「自适应」必读 0。
+- **修法**：`findContent()` 扫「时刻 × 方向」（当前时刻 + 时长均匀 5 点；先只走当前朝向，全空才换备选视线）；
+  稀薄内容按 8× 逐级拉近（3 级、每级 3 个时刻）；仍读不到像素则用 `worldContentBox()` 几何包围盒兜底；
+  包围盒改用**亮核 th=64**（低阈值会被贴地薄雾把框撑到出画，cage 会退到 dist 29）；量测完 `lastCameraKey=''` 复位机位。
+- **验证**：`_probe268b/268c/268k`；cage 侧视机位保留（✅），aura 方向不变（✅），embers/scythe_slash/waterhit_big 均可自适应。
+- **门禁**：vue-tsc 0 / qa-trace diffs 0 / vite build ✓。台账：ROADMAP §10.r268。

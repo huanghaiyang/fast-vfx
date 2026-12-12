@@ -420,7 +420,7 @@ export const A = {
     const prev = { position: [...cam.position] as number[], target: [...cam.target] as number[], fov: cam.fov }
     const ok = engineRef?.autoFitView() ?? false
     if (!ok) {
-      toast('当前时刻看不到内容，无法自适应', 'warn')
+      toast('整段时长里都没有可见像素（对象可能被隐藏），无法自适应', 'warn')
       return
     }
     // 机位属于文档状态：把「改前」的快照压进撤销栈，再写回新机位（失败分支已经提前返回）
