@@ -1930,3 +1930,18 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
 - **另一类差异（本轮确认，不再是假设）**：`?uvOffsetU=0.25` 等相位改动会把 bbox 从 404..605 推到 402..620
   ⇒ 宽度差里有一部分来自**采样窗口**，不是纯几何。
 - **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §8.r263。
+
+### 【r264 结论】idx6 取证边界收紧 + roll/Fresnel 双双否定（已提交，无产品改动）
+
+- **判读口径修正**：两侧背景统一是 `(5,5,8)`，旧的 `max>8` 阈值把背景算作可见像素（`>=8` 与 `>8` 差一点就全中）。
+  本轮统一 `thr>12` 起扫：Unity 225/204/184/134/105（12/20/40/80/140），我方 164/133/117/88/77，比值恒定 ~0.65；
+  高度 388..657 vs 391..657 几乎相同 ⇒ 差别是**水平结构**，不是整体缩放。
+- **roll 否定**：`?stretchRoll=1`（只转基向量、长度与锚点沿转后长轴，面积不变）→ thr40 宽 247、thr12 宽 347、
+  `sum 3984→2703`、纵向越界 699 ⇒ Unity 的 stretch quad **不**吃 startRotation。r236 结论保持，旋钮已删。
+- **Fresnel 否定**：idx6 真值 `_FresnelColor=(1,1,1,1)`、`_Tint_Fresnel=0`、`_Invert=0`、Power/Scale=1 ⇒ 目标纯白、
+  权重 `saturate(fresnel)`，而朝视点的 quad `fresnel≈0`、Unity 实测也未白化 ⇒ 该项对 idx6 恒等，不实现。
+- **下一轮的硬前置（不是新假设，是工具缺口）**：必须拿到 Unity 侧**主贴图 texel 采样图**。
+  `UvProbe.shader` 已加模式 12（`-vfxUvCh 12`，按 `_ProbeST` 采样、逐渲染器独立材质），
+  但 `-vfxSolo 1` 输出只有空 `_composite`、不带 solo 又多层混叠 ⇒ 先把「探针只落目标层 + solo 出图」修通再取真值。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §9.r264。
+- **不要再重跑**：roll、Fresnel、uv 相位（u/v 各三档）、mip、v 窗缩放、detail 装配真值（probe264 已证明 uniform 与 Unity JSON 逐项一致）。

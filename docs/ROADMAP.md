@@ -4991,3 +4991,27 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
   而 `[RTQ]` 四角只打了 p0 那颗（`358.94°≈-1°`）⇒ 看起来是轴对齐的，实际上另外 4 颗是**转过的**：
   Unity 可见 union 宽 229 > 单 quad 宽 200.8。r236 的「不吃 startRotation」结论下得太早（当时的实现把长轴一起转了）。
 - **门禁**：`npx vue-tsc --noEmit` 0 错 / `node tools/qa-trace.mjs` 1905 行 diffs 0 / `npx vite build` ✓。
+
+#### 9.r264 idx6 亮度/宽度差的取证边界收紧（无产品改动，诊断提交）
+
+- **前提修正（重要）**：Unity/我方帧的背景不是纯黑，统一是 `(5,5,8)`。此前用 `max>8` 判可见像素会把
+  **整块背景都算成可见**，所以 r234/r252 那类「bbox 201 vs 229」的读数偏乐观。本轮统一改成 `thr>12` 起的阈值扫描。
+- **阈值扫描（idx6 solo t=0.4，1024，`.qa-p28\r147-uni-solo` vs `.qa-p28\r263-uvoff`）**：
+  thr 12/20/40/80/140 下，Unity 宽 225/204/184/134/105，我方 164/133/117/88/77，**比值恒为 ~0.65**；
+  高度两者几乎相同（Unity 388..657、我方 391..657）⇒ 不是「整体小一圈」，而是**水平方向的结构差**。
+  ⇒ 推论：可见宽度是阈值化的结果，而两者亮度差 ~1.5× 会让同一贴图的暗裙边落到阈值以下，
+  所以「宽度差」与「亮度差」目前仍是同一件事的两面，不能分开归因。
+- **逐粒子 roll 单变量实测（`?stretchRoll=1`，绕视线轴转长/短基向量、长度与锚点沿转后长轴）**：
+  thr40 宽 247（超 Unity 的 184）、thr12 宽 347、`sum 3984→2703` 更暗、纵向越界到 y=699。
+  ⇒ **否定**「Unity 对 stretch quad 施加 startRotation」，r236 的结论在语义上仍然成立（当时的炸是长轴一起转）。
+  旋钮已删除，不留死旋钮（仓库里没有 `UBERFX_STRETCH_ROLL` 残留）。
+- **Fresnel 判定为 no-op（不再挂账）**：`docs\uberfxsg.hlsl` L971-991 确实有 Fresnel 混合，但 idx6 真值
+  `_FresnelColor=(1,1,1,1)/_Tint_Fresnel=0/_Invert_Fresnel=0/_FresnelPower=1/_FresnelScale=1`；
+  目标色是**纯白** ⇒ 只可能提亮；而邻近相机的拉伸 quad 法线朝视点 ⇒ `Unity_FresnelEffect=pown(1-saturate(N·V),1)≈0`，
+  Unity 实测也没有整体白化 ⇒ 该环节对 idx6 是恒等变换。**暂不实现**（等某个层出现非白 `_FresnelColor` 再回看）。
+- **Unity 侧新探针（工具落地，流程未跑通）**：给 `Assets\Debug\UvProbe.shader` 加模式 12
+  （`-vfxUvCh 12`）：按 `_ProbeST` 采样主贴图、RGB 直出，用来跟我方 `?dbgStage=3`（texelColor）逐像素比「采样窗口/带宽」。
+  同时 `BatchRenderVFX.cs` 改成**逐渲染器独立材质**（共享 dbgMat 只会留下最后一张贴图）。
+  坑：`-vfxSolo 1` 时输出目录里只有 `_composite`（且这次是空的），不带 solo 时多层材质混叠 ⇒ 模式 12 的取证流程还没跑通，
+  下一轮先修「solo 输出为空 / 探针材质只落到目标层」再取真值。
+- **无产品改动**：本轮只做否定性取证 + Unity 侧探针工具，`npx vue-tsc --noEmit` 0 错 / `node tools/qa-trace.mjs` 1905 行 diffs 0 / `npx vite build` ✓。
