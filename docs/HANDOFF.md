@@ -1964,3 +1964,20 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   沿水平恒定 ⇒ Unity 网格 uv.x = 长轴，与我方相同。**「uv 轴转置」整条线作废**，宽度/亮度差回到「采样值」：
   我方 texel 亮带整段饱和到 255（贴图自身最大 250），占比 0.75 vs Unity 0.37 ⇒ 下一步比同像素 texel 数值，
   查我方采样是否被多乘一次（离屏缓冲 sRGB 编码 / 值被抬过 1.0）。
+
+### 【r266 结论】cage「不显示」= 导入机位在 1045 单位外 + far 硬编码 500（不是数据/渲染缺失）
+
+- **根因**：`effects/arpg_arcane_cage.vfx.json` 的 camera 是 Unity demo 场景现场相机
+  `(-309.72,185.83,980.79) → (0,0,0)`，距 1045；引擎 `PerspectiveCamera` far 硬编码 500 ⇒ 全部裁掉 ⇒ 纯黑。
+  Unity 侧用同一机位批渲同样纯黑（`.qa-p28\r266-uni-authored`），换 `0,4,12` 才有画面（`.qa-p28\r266-uni-near`）
+  ⇒ 机位本身是错的，我方渲染没丢层。
+- **改动**：`applyCamera` 近/远裁面按机位距离自适应（`far = max(500, 4×dist)`、`near = max(0.05, dist/2000)`）；
+  新增 `Engine.frameEffect()`（`loadUnityPreset` 预热后调用）用**实测像素覆盖率**做机位自愈：
+  `<6%` 判失明 → 8× 逐级拉近 → 平方反比校到 ≈25% → 写回 `doc.camera.position`，完毕把时间轴还原。
+  ≥6% 的机位不动（aura 实测逐字未变）。
+- **口径**：判据只有两个实测量（覆盖率、机位距离），不含任何预设专属常数；覆盖率阈值 12 与既有台账一致。
+- **复现**：`node .qa-p28\_probe266.mjs "<url>" arpg_arcane_cage .qa-p28\r266-fix4`（默认态截帧，现为完整画面）；
+  `node .qa-p28\_probe266e.mjs "<url>" <preset>` 观察 BEFORE/AFTER 机位是否被改写。
+- **残差（下一轮若继续）**：① 我方整体比 Unity 暗且略小（t=0.33 并排 `.qa-p28\r266-sbs.png`）；
+  ② `Fuzz_Warp`（`Piloto Studio/Piloto Warp`）未支持，该层不可见；③ 7 层 `rendererEnabled=false` 属 Unity 本意，不要“修”成可见。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。台账：ROADMAP §10.r266。

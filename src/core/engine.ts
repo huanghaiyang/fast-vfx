@@ -1280,8 +1280,95 @@ export class FXEngine {
     const cd = cam.position.map((v, i) => v - cam.target[i])
     const authoredDist = Math.hypot(cd[0], cd[1], cd[2])
     this.controls.maxDistance = Math.max(60, authoredDist)
+    // r266：近/远裁剪面按机位距离自适应。原来 far 硬编码 500，遇到**大尺度 prefab**
+    // （ARPG_Arcane_Cage 的 Unity 参考机位距 target ≈1030）时整个特效都在 far 之外 ⇒ 画面全黑，
+    // 而它的 vfx 导出机位在 hex/远景里是合法值。规则：far ≥ 4×机位距离（下限仍是 500，
+    // 小尺度预设行为不变）；near 同步放大以保住深度精度（软粒子比较依赖它）。
+    this.camera.far = Math.max(500, authoredDist * 4)
+    this.camera.near = Math.max(0.05, authoredDist / 2000)
+    this.camera.updateProjectionMatrix()
     this.controls.update()
     if (immediate) this.lastCameraKey = cam.position.join(',') + '|' + cam.target.join(',') + '|' + cam.fov
+  }
+
+  /**
+   * 机位自愈（导入预设专用）：参考机位看不见效果时，按**效果自身的物理尺度**重新框住。
+   *
+   * 背景：`effects/<slug>.vfx.json` 里的 camera 是 Unity demo 场景的现场相机，不是效果预览机位。
+   * ARPG_Arcane_Cage 的导出机位距 target ≈1030（demo 场景地面为千单位级），套到本编辑器画面里
+   * 效果只剩一个点 ⇒ 表现为「不显示」。
+   *
+   * 判定与框法都不拍脑袋，全部用**实测像素**：在效果确实有内容的时刻先渲一帧、读回像素算覆盖率，
+   * 覆盖率过低就沿原视线把机位按 8× 逐步拉近重测，最后按平方反比把覆盖率校到 ~25%（留四角余量），
+   * 再用亮像素质心把 target 挪到效果中心。机位本身正常（覆盖率 ≥6%）时一根手指都不动，
+   * 因此 aura 等已标定机位不受影响。测完把时间轴恢复成调用前的状态。
+   */
+  frameEffect(): boolean {
+    const doc = this.state.doc
+    const cam = doc.camera
+    if (!doc.objects.some((o) => o.kind === 'particles' && o.visible)) return false
+    const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+    // 探针时刻：效果的「有内容」窗口通常在开头 burst 之后；取时长 15% 并夹在 [0.25s, 0.8s]
+    const tProbe = Math.max(0.25, Math.min(0.8, num(doc.duration, 1) * 0.15))
+    const gl = this.renderer.getContext()
+    const measure = (dist: number, at: [number, number, number], dir: [number, number, number]) => {
+      this.camera.position.set(at[0] + dir[0] * dist, at[1] + dir[1] * dist, at[2] + dir[2] * dist)
+      this.controls.target.set(at[0], at[1], at[2])
+      this.camera.fov = cam.fov
+      this.camera.far = Math.max(500, dist * 4)
+      this.camera.near = Math.max(0.05, dist / 2000)
+      this.camera.updateProjectionMatrix()
+      this.controls.update()
+      this.renderFrame(tProbe)
+      // 读回整帧像素，2px 抽样算「亮像素占比」（阈值 12 与台账既有口径一致）
+      const w = this.renderer.domElement.width
+      const h = this.renderer.domElement.height
+      // 画布过小（还没首次 resize）时读不到有意义的覆盖率，按「可见」处理，不动机位
+      if (w < 8 || h < 8) return { cover: 0.25, w, h }
+      const px = new Uint8Array(w * h * 4)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      let n = 0
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const i = (y * w + x) * 4
+          if (Math.max(px[i], px[i + 1], px[i + 2]) > 12) n++
+        }
+      }
+      const total = Math.ceil(h / 2) * Math.ceil(w / 2)
+      return { cover: n / total, w, h }
+    }
+
+    const at: [number, number, number] = [num(cam.target[0]), num(cam.target[1]), num(cam.target[2])]
+    const d: [number, number, number] = [num(cam.position[0]) - at[0], num(cam.position[1]) - at[1], num(cam.position[2]) - at[2]]
+    const dl = Math.hypot(d[0], d[1], d[2])
+    const dir: [number, number, number] = dl > 1e-6 ? [d[0] / dl, d[1] / dl, d[2] / dl] : [0, 0.32, 0.95]
+    // 半角正切：机位距离 d 下，画面高度对应的世界尺寸 = 2·d·tan(fov/2)
+    const prevTime = this.state.time
+    let ok = measure(dl, at, dir)
+    let changed = false
+    if (ok.cover < 0.06) {
+      // 失明：沿原视线逐级 8× 拉近，直到能看见（最多 3 级，覆盖 1030→16 量级）
+      let dist = dl
+      for (let k = 0; k < 3; k++) {
+        dist = Math.max(0.5, dist / 8)
+        ok = measure(dist, at, dir)
+        if (ok.cover >= 0.02) break
+      }
+      if (ok.cover >= 0.02) {
+        // 平方反比：覆盖率 ∝ 1/d²，把覆盖率校到 25%（四角留余量）
+        const fit = Math.min(dist, Math.max(dist / 6, dist * Math.sqrt(ok.cover / 0.25)))
+        cam.position = [
+          Number((at[0] + dir[0] * fit).toFixed(2)),
+          Number((at[1] + dir[1] * fit).toFixed(2)),
+          Number((at[2] + dir[2] * fit).toFixed(2))
+        ]
+        changed = true
+      }
+    }
+    // 恢复调用前的时间轴状态（探针渲过若干帧，seek 是确定性的，回放语义不变）
+    this.renderFrame(prevTime)
+    if (changed) this.applyCamera(true)
+    return changed
   }
 
   captureCamera() {

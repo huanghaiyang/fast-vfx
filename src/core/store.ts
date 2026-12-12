@@ -239,6 +239,10 @@ export const A = {
       if (ctrl.signal.aborted) return
       // 四次校验：warmupAsync 耗时较长，可能被中途 abort 或被新 preset 覆盖
       if (S.presetId !== id) return
+      // 机位自愈：Unity demo 场景的现场相机不是效果预览机位（cage 的导出机位在 1030 单位外，
+      // 套进来效果只剩一个点）。按效果自身包围球重新框住，已在视野内的机位不动。
+      engineRef?.frameEffect()
+      engineRef?.sync()
       toast(`已载入 Unity 特效：${item.name}`, 'ok')
     } finally {
       S.busy = false

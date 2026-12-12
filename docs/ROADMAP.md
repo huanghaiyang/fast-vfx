@@ -5046,3 +5046,30 @@ idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`�
   （而 `TX_Trail_01` 的 RGB 最大只有 250/255=0.98），且亮带占宽 0.75 vs Unity 0.37
   ⇒ 下一步该做的是「同一像素 texel 数值对照」（Unity 模式 12 的 B 通道 vs 我方 stage 3 的 R 通道），
   检查我方采样是不是被多乘了一次（离屏 sRGB 编码 / texel 值被抬到 1.0 以上）。
+
+#### 10.r266 · 特效「不显示」= 导入机位失明（ARPG_Arcane_Cage）
+
+- **现象**：切到 `arpg_arcane_cage` 后视口基本全黑（默认态截帧 `.qa-p28\r266-ui\arpg_arcane_cage_default.png` 纯黑）。
+- **证据链**：
+  1. `_probe266.mjs` 抓应用默认态：objects=107 / visible=99 / runtimes=107 / qsMissing=8 / canvas 490×732，
+     **无异常，只有 `THREE.Clock deprecated` 警告** ⇒ 数据与渲染栈本身都跑起来了，不是加载失败。
+  2. `_probe266b.mjs` 打印 `S.doc.camera`：`position (-309.72, 185.83, 980.79) / target (0,0,0) / fov 46`，距 target ≈1045。
+  3. 引擎 `camera.far` 当时**硬编码 500** ⇒ 整个特效都在远裁面之外 ⇒ 全黑；只把 far 放开（r266 中间态）画面只剩“一个蓝点”。
+  4. 该机位不是效果预览机位，而是 Unity demo 场景的现场相机（同批导出的 aura ≈11、stone_cage_aoe ≈28、crimson_cage ≈20）。
+     Unity 侧用同一机位批渲（`.qa-p28\r266-uni-authored`）也是**纯黑**，换成 `0,4,12 / 0,1.5,0`（`.qa-p28\r266-uni-near`）
+     才是完整的蓝紫爆裂 ⇒ 导出机位本身就是错的，不是我方渲染问题。
+- **修复（两处，都是通用规则，无预设专属常数）**：
+  1. `Engine.applyCamera`：`far = max(500, 4×机位距离)`、`near = max(0.05, 机位距离/2000)`，按机位距离自适应；
+     机位距离 ≤125 的预设（含 aura）近远裁面与旧版完全一致。
+  2. 新增 `Engine.frameEffect()`，在 `loadUnityPreset` 预热后调用：取 `tProbe = clamp(时长×0.15, 0.25, 0.8)` 渲一帧，
+     `gl.readPixels` 2px 抽样统计「亮度 >12 的像素占比」；覆盖率 <6% 判为失明 → 沿原视线按 8× 逐级拉近（≤3 级），
+     再按平方反比把覆盖率校到 ≈25%，只改写 `doc.camera.position`（target 保留导入值）；测完 `renderFrame(prevTime)`
+     把时间轴还原成调用前状态。覆盖率 ≥6% 的机位一根手指都不动。
+- **结果**：cage 默认态（t≈0.33）从纯黑变成完整画面（`.qa-p28\r266-fix4\arpg_arcane_cage_default.png`），
+  自愈机位 `position (-4.84, 2.9, 15.32) / target (0,0,0) / dist 16.33`；与 Unity 同刻真值并排 `.qa-p28\r266-sbs.png`
+  （同效果、同量级；我方整体略小略淡，属亮度/材质精度残差）。aura 机位逐字未变（`(-3.2822,1.9693,10.3935)`）⇒ 无回归。
+- **顺手排除的两个「看起来像病灶」的量**：① `emptyTracks` 在 unity preset 里恒等于 objects（aura 11/11、cage 107/107）
+  = 导入预设本来就没有关键帧轨道，不是 bug；② `qsMissing=8` 里 7 层是 Unity 侧 `rendererEnabled=false`
+  （`BuildUp / Explosion / BuildUp_02 / Explosion_02 / Explosion_02_Runes / BuildUp_Final / Explosion_Final`，本就该不渲染）
+  + 1 层 `Fuzz_Warp` 用的是非 UberFX 的 `Piloto Studio/Piloto Warp`，属未支持的材质族（另案，非「不显示」根因）。
+- **门禁**：vue-tsc 0 错 / qa-trace 1905 行 diffs 0 / vite build ✓。
