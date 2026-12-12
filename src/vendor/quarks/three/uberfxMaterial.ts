@@ -34,6 +34,15 @@ const DBG_EROSION_W = ( () => {
     return m ? parseFloat( m[ 1 ] ) : -1;
 } )();
 
+// r235 诊断（默认关）：`?mainOffU=<f>` 在主贴图 UV 上叠加一个 U 偏移，模拟 HLSL 里
+// `_USEUVOFFSET` 的 `uv0 + IN.uv1.xy`（IN.uv1.xy = Custom1.z/Custom1.w；idx6 实测 c1.z≈0.94）。
+// 用途单一：验证 idx6 面积/形态差是「缺 uv1 偏移」还是「alpha 链」。
+const DBG_MAIN_OFF_U = ( () => {
+    if ( typeof location === 'undefined' ) return 0;
+    const m = /(?:^|[?&])mainOffU=(-?[0-9.]+)(?:[&#]|$)/.exec( location.search );
+    return m ? parseFloat( m[ 1 ] ) : 0;
+} )();
+
 // r85 诊断（默认关）：`?dbgConst=<v>` 把片元 rgb 直接写成常数 v、alpha 写 1。
 // 用途：一次性标定「着色器写出值 → PNG 读回值」的输出变换（恒等 / sRGB 编码 / 解码），
 // 否则无法判断遮罩采样值 0.09 与图集 0.213 的差是采样错还是输出变换错。
@@ -149,11 +158,12 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
             Math.abs(o0) > 1e-6 ||
             Math.abs(o1) > 1e-6 ||
             Math.abs(p0) > 1e-6 ||
-            Math.abs(p1) > 1e-6;
+            Math.abs(p1) > 1e-6 ||
+            Math.abs(DBG_MAIN_OFF_U) > 1e-6;
         if (nonIdentity) {
             defines['UBERFX_MAINUV'] = '';
             uniforms['uMainST'] = new Uniform(new Vector2(Number.isFinite(s0) ? s0 : 1, Number.isFinite(s1) ? s1 : 1));
-            uniforms['uMainOff'] = new Uniform(new Vector2(o0, o1));
+            uniforms['uMainOff'] = new Uniform(new Vector2(o0 + DBG_MAIN_OFF_U, o1));
             uniforms['uMainPan'] = new Uniform(new Vector2(p0, p1));
         }
     }

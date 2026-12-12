@@ -1838,3 +1838,26 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   `quarksBridge.ts`、`uberfxMaterial.ts`、`tile_fragment.glsl.ts`、`types.ts`、`unityDocFromApi.ts`、
   `textures.ts`、`engine.ts`（`?texSRGB` 旋钮）、`public\unity-presets\textures-index.json`、
   `public\unity-presets\meshes\*`（144 个 fmt=2 + index）。
+
+### 【r229 结论】Stretch 层 UberFX 装配门控（已提交）
+
+- **根因**：`SpriteBatch.ts` StretchedBillBoard 分支的装配条件是 `uf.rampOn===true`；idx6
+  `Aura_Vertical_Back` 的 kw 只有 `_USEALPHAOVERRIDE,_USEUVOFFSET`、`_USERAMP=0` ⇒ 整层**没装配**
+  uberfx 片元链（无遮罩乘、无 detail 乘），核心按原贴图直出 ⇒ 过曝 2.1× 且丢竖向条纹。
+- **修复**：门控改数据判据 `uf && (rampOn || alphaOv 任一维非零 || detail 掩码任一维非零)`；
+  保留 r116 的教训（无条件装配会砍掉 holy idx4 / rock_pulsing_wall idx19/21 的 cover）。
+- **收益**：idx6 核心 `(33.7/10.8/195.3)` vs Unity `(38.6/10.6/216.9)`（原 `81.9/18.5/251.0`）；
+  整层 mean `5.38/5.07/10.63` vs `5.68/5.10/12.58`（原 `6.22/5.20/13.34`）。
+- **新残差**：面积 `0.01942` vs `0.03366`（−42%）、bbox `123×261` vs `187×263`；合成 mean 由
+  `9.583/8.139/21.93` 降到 `8.87/8.01/20.87`（Unity `9.51/8.60/22.01`）⇒ 从「过曝」变「过压」。
+- **已排除（别重跑）**：`?erosionW=1` 完全无变化（侵蚀对本层不生效）；`?mainOffU=0.94`（≈Unity `c1.z`）
+  只让面积 0.01942→0.02000 ⇒ **不是缺 `uv0+IN.uv1.xy`**。`IN.uv1.xy` = Shuriken 的 `Custom1.z/.w`
+  （四分量打包：x,y→uv0.zw、z,w→uv1.xy），idx6 `c1.z` 是逐粒子 `TwoConstants 0..1` 随机相位，
+  我方 billboard 路径尚无这条流（仅 Mesh 模式吃 `meshUv2`）。
+- **下一步**（按性价比）：① 先量「Unity 宽度 187 / 我方 123」的几何来源：`[RTQ] quadEdge=(2.642,2.048)`
+  的哪一轴进屏幕宽，逐粒子 size.x 与我方 `size` 逐项对数；② alpha 链顺序核对 HLSL L1030-1060
+  （`_AlphaOverride`→detail 乘→dissolve 的书写顺序是否被我方重排）；③ `custom1.zw` 流补齐（需扩
+  `BatchLayouts` 的 `custom1` 到 itemSize 4，牵动 5 张表 + WebGPU 镜像，单独一轮）。
+- **其余层无回归**：idx2 `0.03988/407×130`、idx3 `0.11787/395×397`、idx4 `0.00718/166×138`、
+  idx5 `0.01482/88×264/0.826`、idx7 `0.00819/203×60/0.721`、idx9 `0.00075/105×133`、idx10 `0.00154/163×93`。
+- **门禁**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。

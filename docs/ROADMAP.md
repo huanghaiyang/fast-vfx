@@ -4822,3 +4822,47 @@ rotationQ（r149）与 meshColor/meshUv2（r151）。
 idx6 是 `5×curve(t)`，需用 `[RTP]` 逐粒子 age 钉死我方 custom1，再判是否多算）；
 ② 细节乘链在 billboard 路径下的实际系数（`UBERFX_VO/DETAIL` define 命中情况）。
 下一轮：给 `[RTP]` 增补 `c1` dump，先钉死 ①。
+
+### 8.r229 UberFX 装配门控：Stretch 层「材质有遮罩就装配」
+
+**症状**：idx6 `Aura_Vertical_Back` 核心过曝 2.1×/1.75×/1.16×（`81.9/18.5/251.0` vs Unity `38.6/10.6/216.9`），
+Unity 的竖向细节条纹在我方完全缺失，但整层积分只差 +10%/+2%/+6%。
+
+**根因**：`SpriteBatch.ts` 的 StretchedBillBoard 分支里，UberFXSG 的装配条件是
+`if (uf && uf.rampOn === true)`。idx6 的 keyword 只有 `_USEALPHAOVERRIDE,_USEUVOFFSET`、`_USERAMP=0`
+⇒ `uf` 有值但整层**根本没装配 uberfx 片元链**：没有 `_AlphaOverride` 遮罩乘、没有 detail 乘链，
+于是核心按原贴图 + vColor 直出 ⇒ 过曝且丢掉竖向噪声结构。
+
+**修复（r229）**：门控改成数据判据——`uf` 存在且满足任一：`rampOn===true` / `alphaOv` 有一维非零 /
+detail 乘或加成掩码有一维非零。这条判据保留了 r116 的教训（无条件装配会让 holy idx4、
+rock_pulsing_wall idx19/21 的 cover 掉一半），因为那些材质既无 ramp 也无遮罩。
+
+**实测（t=0.4，1024²，idx6 solo）**
+- 核心 `(480..540)²`：`33.7/10.8/195.3` vs Unity `38.6/10.6/216.9`（修复前 `81.9/18.5/251.0`）⇒ 过曝消失，
+  竖向条纹出现（`.qa-p28\r234-idx6-sbs.png` vs 修复前 `\r228-idx6-sbs.png`）。
+- 整层 mean `5.38/5.07/10.63` vs `5.68/5.10/12.58`（修复前 `6.22/5.20/13.34`，即从 +9% 变 −5%）。
+
+**新残差（未收口）**：面积 `0.01942` vs Unity `0.03366`（−42%），bbox `123×261` vs `187×263`
+⇒ 遮罩/alpha 链把外围削得比 Unity 狠，能量还剩但足迹窄了。合成整帧因此从
+`9.583/8.139/21.93` 变 `8.87/8.01/20.87`（Unity `9.51/8.60/22.01`，由 +0~+1% 变 −5%~−7%）。
+这是「过曝换成过压」的交换，**结构对了、覆盖没对**。
+
+**本轮排除项（别再重跑）**
+- 侵蚀：`?erosionW=1`（关侵蚀）逐项数字完全不变（`r235-idx6-noero` = `r234-idx6`）⇒ 侵蚀因子对本层不生效
+  （`dissolveCh=[1,0,0,0]` 命中但 `dissolveRange` 缺省，实参为 0 贡献）。
+- `_USEUVOFFSET` 的 U 偏移：新增诊断旋钮 `?mainOffU=<f>` 直接给主贴图 UV 加 U 偏移，
+  `0.94`（≈ Unity `[RTP]` 里 `c1.z` 实测值）后 `0.01942→0.02000`、bbox `123→128`，几乎不动
+  ⇒ **面积差不来自缺 `uv0+IN.uv1.xy`**。注：`IN.uv1.xy` 在 Shuriken 里装的是 `Custom1.z/.w`
+  （`Custom1XYZW` 四分量：x,y → uv0.zw、z,w → uv1.xy），idx6 `c1.z` 是逐粒子 `TwoConstants 0..1`
+  随机相位，我方 billboard 路径目前没有这条流（只在 Mesh 模式吃 `meshUv2`），留作后续层。
+- `_MainTex` 贴图 ST：`TX_Trail_01` = sRGB/mip/filter 默认、wrap repeat，index v2 记录一致。
+
+**其余层复核（r234 相对 r227 无回归）**：idx2 `0.03988/407×130/0.096`（U `0.04124/412×134/0.099`）、
+idx3 `0.11787/395×397`（U `0.1179/395×396`）、idx4 `0.00718/166×138`（U `0.01083/185×190`）、
+idx5 `0.01482/88×264/0.826`（U `0.0174/110×243/1.0`）、idx7 `0.00819/203×60/0.721`（U `0.00914/218×71/0.634`）、
+idx9 `0.00075/105×133`（U `0.00091/143×141`）、idx10 `0.00154/163×93/0.8`（U `0.00049/22×156/0.62`）。
+
+**门禁**：`npx vue-tsc --noEmit` 0 错 / `node tools/qa-trace.mjs` 1905 行 diffs 0 / `npx vite build` ✓（r235 重跑）。
+
+**改动**：`src\vendor\quarks\three\SpriteBatch.ts`（门控判据）、
+`src\vendor\quarks\three\uberfxMaterial.ts`（`?mainOffU=` 诊断旋钮，仅诊断不进产品路径）。

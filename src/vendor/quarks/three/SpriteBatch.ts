@@ -326,7 +326,19 @@ export class SpriteBatch extends BaseSpriteBatch {
             // 缺口 46 仍开着：`_MainTextureChannel` / `_MainAlphaChannel` 的 swizzle 语义未标定前，
             // 该分支不再无条件装配（r57 的 alpha 压 0.34× 与 r116 的 cover 压 0.54× 是同一处）。
             const uf = (this.settings.material as any).userData?.uberfx;
-            if (uf && uf.rampOn === true) applyUberfx(defines, uniforms, uf);
+            // r229：装配条件从「只看 _USERAMP」改成「材质自身有没有 UberFXSG 语义」。
+            // idx6 `Paladin_Aura_Vertical_02_M` 的 Unity 真值是
+            //   `_AlphaOverrideChannel=[5,0,0,0]`（遮罩恒饱和）、`_DetailMultiplyChannel=[0.15,…]`、
+            //   `_MainAlphaChannel=[0,0,0,1]`，但 kw 里没有 `_USERAMP` ⇒ r116 的 gate 直接不装配，
+            //   结果整层退化成「贴图 × 顶点色」的裸 Stretch：Unity 的竖向噪声条纹、遮罩压边全丢，
+            //   核心比 Unity 亮 2.1×（实测 r229）。判据改为逐材质数据：
+            //   有 ramp / 有遮罩贴图（_USEALPHAOVERRIDE）/ detail 掩码非零 —— 这三种都是 Unity 侧
+            //   确实在算的项，缺一个就会静默退化。
+            const alphaOvOn = Array.isArray(uf?.alphaOv) && uf.alphaOv.some((v: any) => Math.abs(Number(v) || 0) > 1e-6);
+            const detailOn = ((Array.isArray(uf?.detailMul) ? uf.detailMul : []) as any[])
+                .concat(Array.isArray(uf?.detailAdd) ? uf.detailAdd : [])
+                .some((v: any) => Math.abs(Number(v) || 0) > 1e-6);
+            if (uf && (uf.rampOn === true || alphaOvOn || detailOn)) applyUberfx(defines, uniforms, uf);
             // 缺口 24：恒定注入零速 Stretch fallback（stretched_bb_particle_vert.glsl.ts 的
             // ZERO_SPEED_STRETCH 分支）。只在本分支注入，其它 RenderMode 的 program 缓存键不受影响。
             defines['ZERO_SPEED_STRETCH'] = ''
