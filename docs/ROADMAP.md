@@ -4706,3 +4706,82 @@ magFilter=LinearFilter`）；原来的诊断旋钮 `?aoMips=1` 反转成 `?aoNoM
 ② idx05/06/07/10 的残差（宽/面积/peak）本轮未动；③ WebGPU 镜像仍未同步 rotationQ（r149 遗留）。
 
 **门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。
+
+### 8.r151 Unity 顶点流真值驱动 Mesh 层（顶点色 alpha / uv2 / fmt=2 网格 bin）
+
+**目标层**：arpg_arcane_aura idx7 Ground_Noise（Mesh `RingOutward_Closer`）。此前面积 +32.7%、
+bbox 259×84 vs Unity 213×71、peak 0.922 vs 0.613。`?dbgConst=1` 证明几何足迹正确（实心盘 + 极小
+中心孔），差异落在着色/顶点流。
+
+**真值链**
+- 团结 `-vfxStreams 1 -vfxPartDump 1 -vfxQuadDump 1`：`[RTQ] sys=Ground_Noise mode=Mesh verts=342
+  quadEdge=(0.465,0.283)`；`col0=(204,204,204,0)` / `col1=(204,204,204,89)`（**逐顶点 alpha 0/0.35 交替**）、
+  `uv2=(0,0.03)` 恒定。
+- Unity 侧新增 `Assets\Editor\MeshDump.cs`：`Dump`（单网格 JSON）证实 `RingOutward_Closer`
+  hasColor=True / hasUv2=False；`DumpAll` 遍历 `Assets/Piloto Studio/` 全部 `t:Mesh`，写 **fmt=2 二进制**
+  （12 字节头 verts/indices/flags；流顺序 pos→normal→uv0→[uv2]→[color]→indices；顶点色是 4×float），
+  另出 `manifest.json`。`.qa-p28\_uni196.cmd` → 150 个网格（25 带顶点色 / 7 带 uv2）到 `r196-bins`。
+- 装载：`.qa-p28\_install_meshes.py` 把 bin 装进 `public\unity-presets\meshes\`，index/byGuid 写
+  `fmt:2 / hasColor / hasUv2` + 新 bbox。
+
+**实现**：`src\core\unityMeshes.ts`（`MeshEntry.fmt`、fmt=2 解析 flags、`meshColor`(vec4)/`meshUv2`(vec2)
+独立属性名避开 three 内置 `color`）、`BaseSpriteBatch.ts` 透传、`particle_vert.glsl.ts`
+（`UBERFX_MESHCOLOR` 乘顶点色、`UBERFX_UV1OFFSET` 把 uv2 加进 vUv）、`SpriteBatch.ts` 按
+`material.userData` 注入 define、`quarksBridge.ts` Mesh 分支统一 `geoForInstance` 并打标。
+
+**坑**：首次 idx7 全黑而 idx2 正常 —— 误按 16 字节头解析；实际 12 字节（pos 从 12 开始、uv 从 2748 可验）。
+
+**A/B（r199，t=0.4）**：idx7 面积 0.01207 vs Unity 0.01145（+5.4%，从 +33% 收窄），bbox 383..641×613..696，
+peak 仍 245 vs 166、中心区亮度整体抬高 ≈ +0.11。`?aoNoMips=1` 逐像素无差（该层与 mip 无关）。
+
+### 8.r152 贴图采样的三条 Unity 口径：逐轴 wrap / mipmap+filterMode / sRGB（诊断）
+
+r151 之后 idx7 仍「平顶」而 Unity「前段陡升 + 大暗心」。逐环带剖面（16 带）真值：
+Unity `[0.021,0.027,0.087,0.134,0.118,0.099,0.083,0.076,...]`，我方 `[0.095,0.141,0.143,0.136,...]`。
+`[RTQSLOTS]/[RTQPROPS]` 证明 idx7 材质属性逐项与我方 uniform 一致（`ARPG_Arcane_Trail_02_M`、
+`_MainTex=Tx_SmokeTrail_06_Clamped`、st=[1,1.5]/of=[0,-0.25]…），差异只能在**采样器**口径。
+
+1. **逐轴 wrap（真因）**：Unity 的 `wrapU`/`wrapV` 是两轴独立。`Tx_SmokeTrail_06_Clamped.png.meta`
+   是 `wrapU=0`(Repeat) + `wrapV=1`(**Clamp**)。主贴图 ST 把 v 推到 [-0.25,1.25]，Unity 夹边取 0
+   ⇒ 中心/边缘成大暗心；我方单值 `wrap` 当两轴 Repeat，越界 v 绕回图内中间亮度 ⇒ 整盘平顶。
+   - 数据：`_sync_wrap.py` 按 index 的 `path` 读 `.meta` 的 `wrapU/wrapV/filterMode/enableMipMap` 写回
+     `public\unity-presets\textures-index.json`（version 2）：772 张写入、9 张缺 meta 跳过、
+     **33 张两轴不同**、78 张 clampV、52 张会被单值 wrap 记错。
+   - 代码：`types.ts` `clampU/clampV`；`unityDocFromApi.ts` 逐轴写；`textures.ts` `wrapS/wrapT` 逐轴 +
+     cache key 加 `u/v` 位；`quarksBridge.ts` 的 ST 克隆块不再无条件 `RepeatWrapping`（wrap 是采样器
+     属性，Tiling 无权改写）。
+2. **mipmap / filterMode**：650/772 张 Unity `enableMipMap=1`，我方原实现一律 `generateMipmaps=false +
+   LinearFilter` ⇒ 高频噪声图被大拉伸后走样成硬边碎块（idx7 环上「亮短划」）。改为按 index：
+   `minFilter` = mip ? (filterMode==2 ? LinearMipmapLinear : LinearMipmapNearest) : Linear，
+   `magFilter` = filterMode==0 ? Nearest : Linear。旋钮 `?noMips=1`（反向 A/B）。
+3. **sRGB**：`?aoLin=1`（`_AlphaOverride` 手工 sRGB→Linear）与 `?texSRGB=1`（跳过 `presetTextureSpace`
+   的 colorSpace 抹平）都只作**诊断**保留 —— 实测 `aoLin` 把 idx7 mean 5.341→5.268（低于 Unity）、
+   `texSRGB` 把 idx8 面积 0.0172→0.0052（低于 Unity 0.0131），两个方向都过冲，全局解码口径未定，
+   不转产品默认。
+
+**装载 bug（r151 遗留，本轮修）**：`_install_meshes.py` 原来按「网格名」匹配，而 Unity 有同名不同
+mesh（`UV_Distorted_PolarCords` = PolarCord(497 顶点) 与 PolarCord_InOut(1842 顶点)，guid 不同），
+结果 497 顶点版本覆盖进了 1842 顶点的 InOut bin ⇒ idx8 Radial_Noise 脚印从 292×92 放大到 489×159。
+改为按 manifest 的 **bin 文件名（含 guid 后缀）** 对齐后：idx8 回到 **0.0129 / 292×92**（Unity
+0.01311 / 293×95），idx7 不受影响。
+
+**A/B（t=0.4，1024²，seed 锁定）**
+- idx7 Ground_Noise：面积 **0.00819** vs Unity 0.00914（-10%，从 +33% 一路收到 -10%）、
+  bbox **203×60** vs 218×71、peak **0.721** vs 0.634、mean `5.380/5.344/8.383` vs `5.341/5.304/8.348`（+0.6%）；
+  中心孔出现（r3px 内均值 35.8 vs Unity 8.2 → r26px 37.9 vs 29.9）；并排
+  `.qa-p28\r215-sbs.png`（Unity 上 / 我方下）宽带环 + 暗心形态一致。
+- idx2 Fuzz_Dark_Ground：**0.03988 / 407×130 / 0.096** vs Unity 0.04124 / 412×134 / 0.099（r171 时代是
+  0.0338 / 375×121，本轮一并收近）。
+- idx3 Fuzz_Dark：0.11787 / 395×397 / 0.202 vs 0.1179 / 395×396 / 0.202（不变）。
+- idx8 Radar_Noise：见上，回到 292×92（修装载 bug 后）。
+- 合成整帧：面积 **0.12817** vs Unity 0.12724（+0.7%）、bbox 407×401 vs 418×397、
+  mean `9.583/8.139/21.93` vs `9.505/8.599/22.01`（G -0.46、B -0.08）。
+- holy_trail 回归：t=0.6 `14.0841/15.8574/22.6324` vs 基线 `14.0838/15.8572/22.6326`；
+  t=2.0 `14.0095/15.5432/22.7107` vs `14.023/15.5565/22.7225`（±0.02，无回归）。
+
+**遗留**：① idx7 仍差 -10% 面积 / peak +14%（环带外缘略暗、中心略亮，且 `texSRGB` 方向过冲，
+sRGB 采样口径待定）；② idx4 Trails 面积 -34%、idx5 宽 88 vs 110、idx6 peak 0.242 vs 0.174、
+idx9 -18% 面积、idx10 形态（我方横椭圆 163×93，Unity 竖细带 22×156）；③ WebGPU 镜像仍未同步
+rotationQ（r149）与 meshColor/meshUv2（r151）。
+
+**门禁**：`npx vue-tsc --noEmit` 0；`node tools/qa-trace.mjs` 1905 行（一致 1779 / 派生 104 / 无出处 22 / diffs 0）；`npx vite build` ✓。

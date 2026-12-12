@@ -1801,3 +1801,40 @@ t=2.4 拖尾 **uv0.x：min 0.000 / p10 0.314 / mean 1.031 / p90 1.716 / max 2.00
   修 idx07 Ground_Noise +33% 面积 / peak 0.92 vs 0.61、idx05 宽度 159 vs 105。
 - **门禁全绿**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
 - **改动清单**：`src\vendor\quarks\three\uberfxMaterial.ts`（单文件）。
+
+### 【r151/r152 结论】Mesh 顶点流真值 + 贴图采样器口径（逐轴 wrap / mipmap）收掉 idx7 的「平顶」
+
+- **一句话**：idx7 Ground_Noise 从「整盘平顶噪声」变成 Unity 的「宽带环 + 大暗心」，
+  面积 +33% → **-10%**；同轮把 r151 的网格装载撞名 bug 修掉，idx8 回到 Unity 原尺寸。
+- **r151（Mesh 顶点流）**：Unity `MeshDump.cs` 导 fmt=2 网格 bin（12 字节头；pos→normal→uv0→[uv2]→[color]
+  →indices；顶点色 4×float），25 张带顶点色、7 张带 uv2。`RingOutward_Closer` 的顶点 alpha 按 uv.v
+  分带（0 / 0.502 / 1 / 1 / 0.502 / 0），我方此前不吃顶点色 ⇒ 环带边缘全亮。
+  着色器加 `UBERFX_MESHCOLOR`（乘顶点色）+ `UBERFX_UV1OFFSET`（uv2 进 vUv），`meshColor/meshUv2`
+  用独立属性名避开 three 内置 `color`。首版按 16 字节头解析导致全黑，实际 12 字节。
+- **r152（采样器口径）三件**：
+  1. **逐轴 wrap**（真因）：Unity `wrapU`/`wrapV` 独立，`Tx_SmokeTrail_06_Clamped` 是 Repeat×**Clamp**；
+     主贴图 ST v∈[-0.25,1.25] 被夹边 ⇒ Unity 大暗心。我方单值 wrap 两轴 Repeat ⇒ v 绕回图内中间亮度。
+     `textures-index.json` 升 version 2（772 张逐轴 + filterMode + enableMipMap；33 张两轴不同），
+     `getTexture` 逐轴设 `wrapS/wrapT`，`quarksBridge` 的 ST 克隆不再强行 Repeat。
+  2. **mipmap/filterMode**：650/772 张 Unity 有 mip，我方一律关 ⇒ 高频噪声拉伸后成硬边碎块
+     （idx7 环上的「亮短划」）。改为按 index 给 `generateMipmaps/minFilter/magFilter`；`?noMips=1` 反向旋钮。
+  3. **sRGB 仍只做诊断**：`?aoLin=1`、`?texSRGB=1` 两个方向都过冲（aoLin 让 idx7 mean 5.341→5.268，
+     texSRGB 让 idx8 面积 0.0172→0.0052 vs Unity 0.0131），全局解码口径未定，不转默认。
+- **装载 bug（必须记住）**：`_install_meshes.py` 按**名字**匹配会撞同名的不同 mesh
+  （`UV_Distorted_PolarCords` 有 PolarCord 497 顶点 / PolarCord_InOut 1842 顶点两个 guid），
+  曾把 InOut 的 bin 换成 497 顶点版本，idx8 脚印 292×92 → 489×159。现在按 **bin 文件名（含 guid 后缀）**
+  匹配，身份按 guid 唯一。
+- **数字**（t=0.4，1024²，seed 锁定）：idx7 `0.00819 / 203×60 / 0.721` vs Unity `0.00914 / 218×71 / 0.634`，
+  mean `5.380/5.344/8.383` vs `5.341/5.304/8.348`；idx2 `0.03988/407×130` vs `0.04124/412×134`；
+  idx8 `0.0129/292×92` vs `0.01311/293×95`；**合成面积 0.12817 vs 0.12724（+0.7%）**、
+  bbox 407×401 vs 418×397、mean `9.583/8.139/21.93` vs `9.505/8.599/22.01`；
+  holy_trail 基线 ±0.02 无回归。
+- **下一步**：① idx4 Trails 面积 -34%、idx5 宽 88 vs 110、idx6 peak 0.242 vs 0.174、
+  idx9 -18%、idx10 形态（我方横椭圆 163×93 vs Unity 竖细带 22×156）；② sRGB 采样口径要单独一轮定稿
+  （先用 sRGB 解码后的 mip 生成 + 输出链路一致性做单变量，再判默认）；③ WebGPU 镜像补
+  rotationQ / meshColor / meshUv2。
+- **门禁全绿**：vue-tsc 0 / qa-trace 1905 行 diffs 0 / vite build ✓。
+- **改动清单**：`src\core\unityMeshes.ts`、`BaseSpriteBatch.ts`、`particle_vert.glsl.ts`、`SpriteBatch.ts`、
+  `quarksBridge.ts`、`uberfxMaterial.ts`、`tile_fragment.glsl.ts`、`types.ts`、`unityDocFromApi.ts`、
+  `textures.ts`、`engine.ts`（`?texSRGB` 旋钮）、`public\unity-presets\textures-index.json`、
+  `public\unity-presets\meshes\*`（144 个 fmt=2 + index）。

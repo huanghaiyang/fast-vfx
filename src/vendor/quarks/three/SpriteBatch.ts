@@ -224,6 +224,12 @@ export class SpriteBatch extends BaseSpriteBatch {
         // 否则纹理的 alpha 形状完全不参与输出（火焰/烟雾会变成一团没有细节的雾）。
         if ((this.settings.material as any).userData?.premulAdd) defines['PREMUL_ADDITIVE'] = '';
 
+        // r151：Mesh 渲染模式的逐顶点真值（桥接层按网格几何有没有对应属性打标）。
+        //   meshColorOn → 顶点色乘网格顶点色（环形/径向遮罩烘在 alpha 里）
+        //   meshUv1On   → _USEUVOFFSET：主贴图 UV 加第二套 UV
+        if ((this.settings.material as any).userData?.meshColorOn) defines['UBERFX_MESHCOLOR'] = '';
+        if ((this.settings.material as any).userData?.meshUv1On) defines['UBERFX_UV1OFFSET'] = '';
+
         // 软粒子（Unity _USESOFTALPHA）装配与 TrailBatch 共用同一份定义。
         const onBeforeRender = applySoftParticles(this.settings, defines, uniforms);
 

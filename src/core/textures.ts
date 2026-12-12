@@ -937,10 +937,18 @@ interface TexIndexEntry {
   srgb?: boolean
   normal?: boolean
   wrap?: string
+  /** r152：Unity 导入的逐轴 wrap（repeat / clamp / mirror）。26 张贴图两轴不同，单值 wrap 会记错。 */
+  wrapU?: string
+  wrapV?: string
+  filterMode?: number
+  enableMipMap?: number
 }
 
 let texIndex: Record<string, TexIndexEntry> | null = null
 let texIndexPromise: Promise<Record<string, TexIndexEntry>> | null = null
+
+/** r152 诊断旋钮 `?noMips=1`：强制关掉 Unity mipmap 口径，用来单变量判定 mip 对各层的影响 */
+const NO_MIPS = typeof location !== 'undefined' && /(?:^|[?&])noMips=1(?:[&#]|$)/.test(location.search)
 
 /**
  * 已知未审计项白名单：这些贴图的 A 通道消费路径尚未走完 Unity↔我方对照，此前回退旧行为
@@ -1116,7 +1124,7 @@ export function preloadImage(url: string, signal?: AbortSignal): Promise<void> {
 }
 
 export function getTexture(
-  asset: { id: string; gen: string; dataUrl?: string; params: Params; srgb?: boolean; clamp?: boolean; normal?: boolean } | undefined
+  asset: { id: string; gen: string; dataUrl?: string; params: Params; srgb?: boolean; clamp?: boolean; clampU?: boolean; clampV?: boolean; normal?: boolean; enableMipMap?: number; filterMode?: number } | undefined
 ): THREE.Texture {
   const fallbackKey = '__fallback'
   if (!asset) {
@@ -1128,7 +1136,7 @@ export function getTexture(
     }
     return texCache.get(fallbackKey)!
   }
-  const key = `${asset.id}|${asset.gen}|${asset.params?.seed}|${asset.params?.variant ?? 0}|${asset.dataUrl ? 'img' : 'gen'}|${asset.srgb === false ? 'lin' : 'srgb'}|${asset.clamp ? 'clamp' : 'rep'}`
+  const key = `${asset.id}|${asset.gen}|${asset.params?.seed}|${asset.params?.variant ?? 0}|${asset.dataUrl ? 'img' : 'gen'}|${asset.srgb === false ? 'lin' : 'srgb'}|${asset.clamp ? 'clamp' : 'rep'}|u${asset.clampU ? 1 : 0}v${asset.clampV ? 1 : 0}|m${asset.enableMipMap ? 1 : 0}f${asset.filterMode ?? ''}`
   const hit = texCache.get(key)
   if (hit) return hit
 
@@ -1143,12 +1151,24 @@ export function getTexture(
   }
   // Unity 的导入设置（textures-index.json）：法线/线性贴图不能走 sRGB，clamp 贴图不能 Repeat，
   // 否则法线会被伽马校正扭曲、边缘采样出现重复接缝。
+  // r152：wrapU / wrapV 是**独立两轴**。Unity 里 wrapU=0(Repeat)+wrapV=1(Clamp) 的贴图
+  // （如 Tx_SmokeTrail_06_Clamped、GhostTrail_Clamped2）在主贴图 ST 把 v 推出 [0,1] 时
+  // 会被夹边（中心/边缘取到 0 ⇒ 暗心），我方此前两轴都 Repeat，越界 v 绕回图内中间亮度。
   texture.colorSpace = asset.srgb === false || asset.normal ? THREE.NoColorSpace : THREE.SRGBColorSpace
-  const clamping = !!asset.clamp
-  texture.wrapS = texture.wrapT = clamping ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
-  texture.minFilter = THREE.LinearFilter
-  texture.magFilter = THREE.LinearFilter
-  texture.generateMipmaps = false
+  const clampU = asset.clampU ?? !!asset.clamp
+  const clampV = asset.clampV ?? !!asset.clamp
+  texture.wrapS = clampU ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
+  texture.wrapT = clampV ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping
+  // r152：mipmap / filterMode 也是 Unity 导入设置（650/772 张贴图 enableMipMap=1）。
+  // 此前一律 generateMipmaps=false + LinearFilter ⇒ 高频噪声贴图被大幅拉伸后走样成
+  // 硬边碎块（idx7 环上那些"亮短划"就是采样不足的锯齿），Unity 走 mip 采样是连续的。
+  const unityMip = asset.enableMipMap === 1 && !NO_MIPS
+  const fm = Number(asset.filterMode)
+  texture.generateMipmaps = unityMip
+  texture.minFilter = unityMip
+    ? (fm === 2 ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter)
+    : (fm === 0 ? THREE.NearestFilter : THREE.LinearFilter)
+  texture.magFilter = fm === 0 ? THREE.NearestFilter : THREE.LinearFilter
   texture.anisotropy = 1
   texture.needsUpdate = true
   texCache.set(key, texture)

@@ -35,7 +35,7 @@ export interface ConverterIndexes {
     meshes?: Record<string, { file?: string }>
   }
   texturesIndex?: {
-    textures?: Record<string, { guid?: string; file?: string; srgb?: boolean; normal?: boolean; wrap?: string }>
+    textures?: Record<string, { guid?: string; file?: string; srgb?: boolean; normal?: boolean; wrap?: string; wrapU?: string; wrapV?: string; filterMode?: number; enableMipMap?: number }>
   }
   manifest?: {
     effects?: Array<{ id: string; name: string; duration?: number; file: string }>
@@ -641,7 +641,12 @@ function pushLibTexture(reg: TextureRegistry, name: string): string {
       dataUrl: '/unity-presets/textures/' + encodeURIComponent(name) + '.png',
       srgb: entry?.srgb !== false,
       normal: !!entry?.normal,
-      clamp: entry?.wrap === 'clamp'
+      clamp: entry?.wrap === 'clamp',
+      // r152：逐轴还原 Unity 导入设置（wrapU / wrapV）。单轴 clamp 的贴图此前被当两轴 Repeat。
+      clampU: entry?.wrapU ? entry.wrapU === 'clamp' : entry?.wrap === 'clamp',
+      clampV: entry?.wrapV ? entry.wrapV === 'clamp' : entry?.wrap === 'clamp',
+      enableMipMap: entry?.enableMipMap,
+      filterMode: entry?.filterMode
     })
   }
   return id

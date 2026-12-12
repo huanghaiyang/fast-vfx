@@ -16,6 +16,18 @@ attribute vec3 size;
 attribute vec4 rotationQ;
 uniform float uBBRot3D;
 
+// r151：Unity Mesh 渲染模式的逐顶点真值。
+//   meshColor = 网格顶点色（Unity 烘焙把环形/径向遮罩烘在 alpha 上；
+//               RingOutward_Closer 的 alpha 是 0(外圈)→0.5→1→0.5(内圈)），
+//               最终顶点色 = 网格色 × 粒子色，丢掉它整盘会被画成全亮；
+//   meshUv2   = 第二套 UV（UberFXSG 在 _USEUVOFFSET 下把 IN.uv1.xy 加进主贴图 UV）。
+#ifdef UBERFX_MESHCOLOR
+    attribute vec4 meshColor;
+#endif
+#ifdef UBERFX_UV1OFFSET
+    attribute vec2 meshUv2;
+#endif
+
 #ifdef BB_PIVOT
     // Unity 的 m_Pivot：0.5 是中心，0 是左下角。四边形按 pivot 相对粒子中心展开，
     // 这样火焰/烟柱可以把「底边」钉在发射点上，而不是以中心为锚点上下各溢出一半。
@@ -91,6 +103,10 @@ void main() {
 #endif
 
 	vColor = color;
+#ifdef UBERFX_MESHCOLOR
+	// Unity 粒子顶点色 = 网格顶点色 × 粒子色（UberFXSG 的 color 顶点流即这个乘积）。
+	vColor *= meshColor;
+#endif
 
 	gl_Position = projectionMatrix * mvPosition;
 
@@ -99,6 +115,11 @@ void main() {
 	#include <clipping_planes_vertex>
 
 	#include <tile_vertex>
+	// r151：_USEUVOFFSET —— HLSL 主贴图 UV = uv0 + IN.uv1.xy (+ 扰动)。
+	// Unity 的 IN.uv1 在 Mesh 模式下是粒子网格 TEXCOORD1（BakeMesh 的 uv2）。
+#ifdef UBERFX_UV1OFFSET
+	vUv += meshUv2;
+#endif
 	#include <soft_vertex>
 }
 `;

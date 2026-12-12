@@ -118,6 +118,14 @@ export abstract class BaseSpriteBatch extends VFXBatch {
         if (this.settings.instancingGeometry.hasAttribute('uv')) {
             this.geometry.setAttribute('uv', this.settings.instancingGeometry.getAttribute('uv'));
         }
+        // Unity Mesh 渲染模式的逐顶点真值：顶点色（含美术烘进去的环形/径向 alpha）
+        // 与第二套 UV（_USEUVOFFSET 的偏移源）。用独立属性名避开 three 内置 color。
+        if (this.settings.instancingGeometry.hasAttribute('meshColor')) {
+            this.geometry.setAttribute('meshColor', this.settings.instancingGeometry.getAttribute('meshColor'));
+        }
+        if (this.settings.instancingGeometry.hasAttribute('meshUv2')) {
+            this.geometry.setAttribute('meshUv2', this.settings.instancingGeometry.getAttribute('meshUv2'));
+        }
         this.buildExpandableBuffers();
     }
 

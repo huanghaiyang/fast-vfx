@@ -519,6 +519,12 @@ export interface TextureAsset {
   srgb?: boolean
   normal?: boolean
   clamp?: boolean
+  /** r152：Unity 的 wrapU / wrapV 是**两个独立轴**（Repeat/Clamp/Mirror），必须逐轴还原。 */
+  clampU?: boolean
+  clampV?: boolean
+  /** r152：Unity 导入的 mipmap / filterMode（0 Point / 1 Bilinear / 2 Trilinear）。 */
+  enableMipMap?: number
+  filterMode?: number
 }
 
 export interface EffectDoc {

@@ -7,6 +7,8 @@ interface MeshEntry {
   verts: number
   tris: number
   bbox: { min: number[]; max: number[] }
+  /** 2 = MeshDump.DumpAll 新格式（16 字节头 + flags + 可选 uv2/顶点色） */
+  fmt?: number
 }
 
 interface MeshIndex {
@@ -101,7 +103,14 @@ function parseMeshBuffer(buf: ArrayBuffer, entry: MeshEntry): THREE.BufferGeomet
   const dv = new DataView(buf)
   const verts = dv.getUint32(0, true)
   const indices = dv.getUint32(4, true)
+  // fmt=2（MeshDump.DumpAll 导出）：第三个 u32 是 flags（bit0 顶点色、bit1 第二套 UV），
+  // 流顺序 position → normal → uv0 → [uv2] → [color] → indices。
+  // 老 bin 是 12 字节头、只有 position/normal/uv0（flags 位恒 0）。
+  const fmt2 = entry.fmt === 2
+  const flags = fmt2 ? dv.getUint32(8, true) : 0
   const header = 12
+  const hasColor = (flags & 1) === 1
+  const hasUv2 = (flags & 2) === 2
   const posBytes = verts * 12
   const norBytes = verts * 12
   const uvBytes = verts * 8
@@ -113,6 +122,16 @@ function parseMeshBuffer(buf: ArrayBuffer, entry: MeshEntry): THREE.BufferGeomet
   off += norBytes
   const uv = new Float32Array(buf, off, verts * 2).slice()
   off += uvBytes
+  let uv2: Float32Array | null = null
+  if (hasUv2) {
+    uv2 = new Float32Array(buf, off, verts * 2).slice()
+    off += uvBytes
+  }
+  let col: Float32Array | null = null
+  if (hasColor) {
+    col = new Float32Array(buf, off, verts * 4).slice()
+    off += verts * 16
+  }
   // FBX 导出的 UV 与 position 同处 0..255 量化空间（position 已在下方按包围盒归一化，
   // UV 若留在 0..255：ClampToEdge 贴图会被钳到边缘纹素、Repeat 贴图平铺 255 次，
   // AO 遮罩与 MainAlpha 通道全部采错。这里按 UV 自身极差归一化回 0..1（Unity mesh UV 口径）。
@@ -136,6 +155,12 @@ function parseMeshBuffer(buf: ArrayBuffer, entry: MeshEntry): THREE.BufferGeomet
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  // 顶点色与第二套 UV 用独立属性名，避开 three 内置 `color`（quarks 实例化批次里
+  // 顶点色来自 iColor 逐实例流，同名会互相顶掉）。着色器按 uniform 开关乘/加。
+  if (col) geo.setAttribute('meshColor', new THREE.BufferAttribute(col, 4))
+  if (uv2) geo.setAttribute('meshUv2', new THREE.BufferAttribute(uv2, 2))
+  geo.userData.hasMeshColor = !!col
+  geo.userData.hasMeshUv2 = !!uv2
   geo.setIndex(new THREE.BufferAttribute(idx, 1))
 
   // 只缩放、不平移：Unity 网格的枢轴就是节点原点，居中会让粒子几何整体偏位

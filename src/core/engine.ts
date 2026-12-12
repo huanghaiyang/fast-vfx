@@ -299,6 +299,9 @@ export class FXEngine {
 
   /** preset 模式下对进入渲染的贴图补做 Gamma 口径（缓存里后创建的贴图覆盖不到批量遍历） */
   private presetTextureSpace(t?: THREE.Texture | null) {
+    // r152 诊断旋钮 `?texSRGB=1`：保留 three 的 sRGB 采样器解码（Unity 硬件采样器的真实口径），
+    // 用来单变量判定「贴图是否该解码」对各层的影响。
+    if (typeof location !== 'undefined' && /(?:^|[?&])texSRGB=1(?:[&#]|$)/.test(location.search)) return
     if (this.unityPreset && t && t.colorSpace !== THREE.NoColorSpace) {
       this.savedTexColorSpace.set(t, t.colorSpace)
       t.colorSpace = THREE.NoColorSpace

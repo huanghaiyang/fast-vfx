@@ -1175,8 +1175,11 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
   if (tex && needRepeat) {
     tex = tex.clone()
     tex.needsUpdate = true
-    tex.wrapS = THREE.RepeatWrapping
-    tex.wrapT = THREE.RepeatWrapping
+    // r152：ST 平铺无权改写 Unity 的 wrap 模式——wrap 是采样器属性，和 Tiling 无关。
+    // 单轴 Clamp 的贴图（Tx_SmokeTrail_06_Clamped 等 26+7 张）必须逐轴保留，
+    // 否则被强制 Repeat 后越界 v 会绕回图内（本该夹边出暗心/暗边）。
+    if (tex.wrapS !== THREE.ClampToEdgeWrapping) tex.wrapS = THREE.RepeatWrapping
+    if (tex.wrapT !== THREE.ClampToEdgeWrapping) tex.wrapT = THREE.RepeatWrapping
     tex.repeat.set(uvScale[0], uvScale[1])
     tex.offset.set(uvOffset[0], uvOffset[1])
   }
@@ -2490,13 +2493,19 @@ export function buildQuarksSystem(doc: AnyDoc, texture: THREE.Texture | null, op
         && pvZ !== 0
         && !!b
       const boundsGeo = useUnityBounds ? alignedToUnityBounds(raw, b) : null
-      ;(system as any).rendererSettings.instancingGeometry = boundsGeo || transformedMesh(
+      const geoForInstance = boundsGeo || transformedMesh(
         raw,
         fixedFacing ? meshBoundsMaxAxis(doc.render) / 2 : meshBoundsMaxAxis(doc.render),
         (fixedFacing || nativeMeshDecal) ? 1 : lengthScale,
         pivot3,
         nativeAxisBounds
       )
+      ;(system as any).rendererSettings.instancingGeometry = geoForInstance
+      // r151：网格顶点色（美术烘的环形/径向 alpha）与第二套 UV（_USEUVOFFSET 的偏移源）
+      // 在 Unity 侧参与着色；桥接层按网格几何是否带这两条流给材质打标，着色器据此乘/加。
+      ;(material as any).userData = (material as any).userData || {}
+      ;(material as any).userData.meshColorOn = !!(geoForInstance as any).userData?.hasMeshColor
+      ;(material as any).userData.meshUv1On = !!(geoForInstance as any).userData?.hasMeshUv2
       ;(material as any).side = THREE.DoubleSide
     }
   }

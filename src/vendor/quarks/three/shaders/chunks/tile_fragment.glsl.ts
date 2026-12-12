@@ -174,6 +174,16 @@ export default /* glsl */ `
                 }
             #endif
             float aoTex = saturate( dot( texture2D( uAlphaMap, aoUv ).rgba, uAlphaOv ) );
+            #ifdef UBERFX_AOLIN
+                // r152：Unity 的 _AlphaOverride 按导入设置是 sRGB 贴图（.meta sRGBTexture 1），
+                // 硬件采样器返回**线性化**后的值；我方裸采样拿到的是 8-bit sRGB 编码值。
+                // 通道掩码 [1,1,1,0] 是对「三通道求和再 saturate」，解码前后差别极大
+                // （sRGB 128 → 线性 0.216，求和 0.65 vs 未解码 1.5⇒1），整盘遮罩被顶满。
+                // 这里按 Unity 采样口径做一次 sRGB→Linear，用于 A/B 单变量验证。
+                vec4 aoRGBA = texture2D( uAlphaMap, aoUv );
+                vec3 aoLin = pow( clamp( aoRGBA.rgb, 0.0, 1.0 ), vec3( 2.2 ) );
+                aoTex = saturate( dot( vec4( aoLin, aoRGBA.a ), uAlphaOv ) );
+            #endif
             chA *= aoTex;
             #ifdef DEBUG_AOTEX
             // r85：直接把 _AlphaOverride 的原始采样 texel 画出来（此时 diffuseColor.a 仍是

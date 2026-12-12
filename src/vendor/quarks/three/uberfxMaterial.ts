@@ -211,6 +211,11 @@ export function applyUberfx(defines: UberfxDefines, uniforms: UberfxUniforms, uf
             tx.needsUpdate = true;
         }
         uniforms['uAlphaMap'] = new Uniform(aoTex);
+        // r152 诊断：`?aoLin=1` 把 `_AlphaOverride` 的 RGB 先做 sRGB→Linear 再走通道求和，
+        // 复刻 Unity sRGB 采样器的返回口径（缺口：整盘遮罩是否被未解码值顶满）。
+        if (typeof location !== 'undefined' && /(?:^|[?&])aoLin=1(?:[&#]|$)/.test(location.search)) {
+            defines['UBERFX_AOLIN'] = '';
+        }
         if (!uniforms['uAlphaOv']) uniforms['uAlphaOv'] = new Uniform(new ThreeVector4(0, 0, 0, 1));
         // r95 诊断：遮罩窗口尺度单变量（默认关，`?aoZoom=<f>` 才编译进来）。
         if (AO_ZOOM > 0 && Math.abs(AO_ZOOM - 1) > 1e-4) {
